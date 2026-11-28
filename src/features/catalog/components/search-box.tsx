@@ -41,6 +41,35 @@ function useSuggestions(term: string, isOpen: boolean): SuggestionGroup[] | null
   return data.length || current ? data : null;
 }
 
+/** Between the panel and the bottom of what is visible. */
+const PANEL_GAP = 8;
+/** One suggestion: the panel gets no shorter, even if a keyboard then covers part of it. */
+const ROW_HEIGHT = 64;
+
+/**
+ * A ref for the panel: tells it, as `--room`, how much height is visible below its top. An
+ * on-screen keyboard covers the page without shrinking it, so CSS units cannot say this.
+ */
+function fitAboveKeyboard(panel: HTMLElement | null) {
+  const view = window.visualViewport;
+  if (!panel || !view) return;
+  const measure = () => {
+    // The panel's top is measured in the page's viewport, which the visible one moves over.
+    const bottom = view.offsetTop + view.height;
+    const room = bottom - panel.getBoundingClientRect().top - PANEL_GAP;
+    panel.style.setProperty("--room", `${Math.max(ROW_HEIGHT, Math.floor(room))}px`);
+  };
+  measure();
+  view.addEventListener("resize", measure);
+  view.addEventListener("scroll", measure);
+  window.addEventListener("scroll", measure, { passive: true });
+  return () => {
+    view.removeEventListener("resize", measure);
+    view.removeEventListener("scroll", measure);
+    window.removeEventListener("scroll", measure);
+  };
+}
+
 /** The header search box, with Search suggestions under it. Submitting opens the results page. */
 export function SearchBox() {
   const navigate = useNavigate();
@@ -193,7 +222,8 @@ export function SearchBox() {
         {expanded && (
           // biome-ignore lint/a11y/noStaticElementInteractions: only keeps focus where it is
           <div
-            className="absolute inset-x-0 top-full z-50 mt-1 max-h-[60dvh] overflow-y-auto overscroll-contain rounded-md border bg-card shadow-lg"
+            ref={fitAboveKeyboard}
+            className="absolute inset-x-0 top-full z-50 mt-1 max-h-[min(60dvh,var(--room,60dvh))] overflow-y-auto overscroll-contain rounded-md border bg-card shadow-lg"
             onMouseDown={(e) => e.preventDefault()}
           >
             {groups.length === 0 && (
