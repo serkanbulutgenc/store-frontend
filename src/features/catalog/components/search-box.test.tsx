@@ -95,6 +95,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -387,6 +388,95 @@ describe("Search suggestions", () => {
     await wait(10);
     expect(box.value).toBe("elb");
     expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
+  /**
+   * jsdom has no visual viewport (what an on-screen keyboard leaves visible) and no layout:
+   * both are faked, with the panel's top 160 px down.
+   */
+  const phone = (height: number) => {
+    const view = Object.assign(new EventTarget(), { height, offsetTop: 0 });
+    vi.stubGlobal("visualViewport", view);
+    const panelAt = (top: number) =>
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ top } as DOMRect);
+    panelAt(160);
+    const change = (to: Partial<typeof view>, event = "resize") =>
+      act(() => {
+        Object.assign(view, to);
+        view.dispatchEvent(new Event(event));
+      });
+    return { view, panelAt, change };
+  };
+  /** The height the panel is told it has room for. */
+  const room = () => screen.getByRole("listbox").parentElement?.style.getPropertyValue("--room");
+
+  it("keeps the panel above an on-screen keyboard, as it opens and closes", async () => {
+    suggest(DRESSES);
+    const { change } = phone(478);
+    const { box, user } = await open();
+    await user.type(box, "elb");
+    await settle();
+    expect(room()).toBe("310px"); // 478 - 160, less a gap of 8
+
+    await change({ height: 790 });
+    expect(room()).toBe("622px");
+    await change({ height: 500 });
+    expect(room()).toBe("332px");
+  });
+
+  it("measures again when the page or the visible area is scrolled", async () => {
+    suggest(DRESSES);
+    const { panelAt, change } = phone(478);
+    const { box, user } = await open();
+    await user.type(box, "elb");
+    await settle();
+
+    await change({ offsetTop: 100 }, "scroll"); // the visible area moved down the page
+    expect(room()).toBe("410px");
+
+    panelAt(60); // the page scrolled
+    act(() => void fireEvent.scroll(window));
+    expect(room()).toBe("510px");
+  });
+
+  it("keeps at least one row of height, however little is visible", async () => {
+    suggest(DRESSES);
+    const { change } = phone(478);
+    const { box, user } = await open();
+    await user.type(box, "elb");
+    await settle();
+
+    await change({ height: 200 }); // landscape: 32 px are left under the box
+    expect(room()).toBe("64px");
+  });
+
+  it("leaves the panel's height alone without a visual viewport", async () => {
+    suggest(DRESSES);
+    vi.stubGlobal("visualViewport", null);
+    const { box, user } = await open();
+    await user.type(box, "elb");
+    await settle();
+    expect(room()).toBe("");
+  });
+
+  it("stops measuring once the panel closes", async () => {
+    suggest(DRESSES);
+    const { view, change } = phone(478);
+    const added = vi.spyOn(window, "addEventListener");
+    const removed = vi.spyOn(window, "removeEventListener");
+    const watched = vi.spyOn(view, "addEventListener");
+    const unwatched = vi.spyOn(view, "removeEventListener");
+    const { box, user } = await open();
+    await user.type(box, "elb");
+    await settle();
+    const panel = screen.getByRole("listbox").parentElement;
+    await user.keyboard("{Escape}");
+
+    await change({ height: 790 });
+    expect(panel?.style.getPropertyValue("--room")).toBe("310px");
+    expect(unwatched.mock.calls).toEqual(watched.mock.calls.map(([type, fn]) => [type, fn]));
+    const scrolls = (calls: unknown[][]) => calls.filter(([t]) => t === "scroll").map((c) => c[1]);
+    expect(scrolls(removed.mock.calls)).toEqual(expect.arrayContaining(scrolls(added.mock.calls)));
   });
 
   it("keeps focus in the box while a row is pressed", async () => {
