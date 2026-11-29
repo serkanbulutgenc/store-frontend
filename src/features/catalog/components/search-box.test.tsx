@@ -121,6 +121,41 @@ describe("Search suggestions", () => {
     expect(screen.getByRole("option", { name: /Elbise/ })).toBeTruthy();
   });
 
+  it("names a sub-Category's parent under it, so same names can be told apart", async () => {
+    suggest([
+      {
+        type: "category",
+        items: [
+          { ...item("Üst", "/kategori/ust"), parent_name: "Kadın" },
+          { ...item("Üst", "/kategori/ust_2"), parent_name: "Erkek" },
+        ],
+      },
+    ]);
+    const { box, user } = await open();
+
+    await user.type(box, "üst");
+    await settle();
+
+    expect(screen.getByRole("option", { name: "Üst, Kadın, Kategori" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "Üst, Erkek, Kategori" })).toBeTruthy();
+    // On screen the parent is a line of its own; only the commas and the type are hidden.
+    expect(screen.getByText("Kadın").className).not.toContain("sr-only");
+    expect(screen.getByText("Kadın").className).toContain("block");
+  });
+
+  it.each([
+    ["null", { parent_name: null }],
+    ["not sent, by an older API", {}],
+  ])("shows no parent when it is %s", async (_, parent) => {
+    suggest([{ type: "category", items: [{ ...item("Elbise", "/kategori/elbise"), ...parent }] }]);
+    const { box, user } = await open();
+
+    await user.type(box, "el");
+    await settle();
+
+    expect(options()).toEqual(["Elbise, Kategori", "Tüm sonuçları gör"]);
+  });
+
   it("cancels a request that typing has overtaken, and ignores its late answer", async () => {
     const pending: { req: Request; reply: (groups: Group[]) => void }[] = [];
     serverFetch.mockImplementation(

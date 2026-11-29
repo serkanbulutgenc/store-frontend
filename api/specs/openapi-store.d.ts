@@ -2317,6 +2317,8 @@ export interface components {
             image_url: string | null;
             /** Name */
             name: string;
+            /** Parent Name */
+            parent_name?: string | null;
             /** Path */
             path: string;
         };
