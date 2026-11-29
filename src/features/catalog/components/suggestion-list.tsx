@@ -73,6 +73,14 @@ export function SuggestionList({
                   )}
                   <span>
                     {item.name}
+                    {item.parent_name && (
+                      <>
+                        <span className="sr-only">,</span>{" "}
+                        <span className="block text-xs text-muted-foreground">
+                          {item.parent_name}
+                        </span>
+                      </>
+                    )}
                     <span className="sr-only">, {LABELS[type].singular}</span>
                   </span>
                 </Option>
