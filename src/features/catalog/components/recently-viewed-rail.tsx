@@ -6,14 +6,17 @@ export function RecentlyViewedRail({
   products,
   currentSlug,
   onClear,
+  sixUp,
 }: {
   products: ProductCard[];
   currentSlug?: string;
   onClear: () => void;
+  sixUp?: boolean;
 }) {
   return (
     <ProductRail
       title="Son baktıklarınız"
+      sixUp={sixUp}
       products={products.filter((p) => p.slug !== currentSlug)}
       action={
         <button type="button" onClick={onClear} className="text-sm underline underline-offset-4">
