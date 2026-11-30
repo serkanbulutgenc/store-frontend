@@ -30,7 +30,7 @@ export function useSignOut() {
 export function AccountShell() {
   const signOut = useSignOut();
   return (
-    <div className="mx-auto max-w-5xl gap-8 px-4 py-8 md:grid md:grid-cols-[12rem_1fr]">
+    <div className="mx-auto max-w-7xl gap-8 px-4 py-8 md:grid md:grid-cols-[12rem_1fr]">
       <nav aria-label="Hesabım" className="mb-6 md:mb-0">
         <ul className="flex flex-wrap gap-1 md:flex-col">
           {LINKS.map((l) => (
