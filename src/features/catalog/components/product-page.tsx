@@ -1,12 +1,21 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, FileText, ListChecks, ShoppingBag, Truck } from "lucide-react";
-import { useEffect } from "react";
+import {
+  ChevronRight,
+  FileText,
+  ListChecks,
+  MessageSquare,
+  ShoppingBag,
+  Truck,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HeartButton } from "@/features/favorites/components/heart-button";
 import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { StarsInline } from "@/features/reviews/components/stars";
 import { formatAverage } from "@/features/reviews/format";
+import { reviewsQuery } from "@/features/reviews/queries";
 import { NotifyMe } from "@/features/stock-alerts/components/notify-me";
 import { addLabel } from "../product-options";
 import type { ProductCard, ProductDetail } from "../queries";
@@ -21,17 +30,41 @@ import { SizePickerExtras } from "./size-guide";
 import { ColourChips, HygieneNotice, QuantityStepper, SizeChips } from "./variant-picker/options";
 import { useVariantPick } from "./variant-picker/use-variant-pick";
 
-function ProductTabs({ product }: { product: ProductDetail }) {
+const tabClass =
+  "h-auto gap-2 py-3 text-base group-data-[orientation=horizontal]/tabs:after:bottom-[-1px]";
+
+function ProductTabs({
+  product,
+  tab,
+  onTabChange,
+}: {
+  product: ProductDetail;
+  tab: string;
+  onTabChange: (tab: string) => void;
+}) {
+  const { data: reviews } = useQuery(reviewsQuery(product.slug, 1));
   return (
-    <Tabs defaultValue="attributes" className="mt-12">
-      <TabsList variant="line" className="h-auto flex-wrap">
-        <TabsTrigger value="attributes">
-          <ListChecks className="size-4" aria-hidden="true" />
+    <Tabs id="yorumlar" value={tab} onValueChange={onTabChange} className="mt-12 scroll-mt-6">
+      {/* Two columns on a phone, one full-width row from `md` up. */}
+      <TabsList
+        variant="line"
+        className="grid w-full grid-cols-2 border-b border-border p-0 group-data-[orientation=horizontal]/tabs:h-auto md:flex"
+      >
+        <TabsTrigger value="attributes" className={tabClass}>
+          <ListChecks className="size-5" aria-hidden="true" />
           Ürün özellikleri
         </TabsTrigger>
-        <TabsTrigger value="description">
-          <FileText className="size-4" aria-hidden="true" />
+        <TabsTrigger value="description" className={tabClass}>
+          <FileText className="size-5" aria-hidden="true" />
           Açıklama
+        </TabsTrigger>
+        <TabsTrigger value="reviews" className={tabClass}>
+          <MessageSquare className="size-5" aria-hidden="true" />
+          Yorumlar{reviews ? ` (${reviews.count})` : ""}
+        </TabsTrigger>
+        <TabsTrigger value="shipping" className={tabClass}>
+          <Truck className="size-5" aria-hidden="true" />
+          Teslimat ve iade
         </TabsTrigger>
       </TabsList>
       <TabsContent value="attributes" className="pt-4">
@@ -55,6 +88,12 @@ function ProductTabs({ product }: { product: ProductDetail }) {
           <p className="text-muted-foreground">Açıklama yok.</p>
         )}
       </TabsContent>
+      {/* Stays mounted so a half-written review and the page number survive a tab switch. */}
+      <TabsContent value="reviews" forceMount className="pt-4 data-[state=inactive]:hidden">
+        <ReviewsSection key={product.slug} slug={product.slug} productId={product.id} />
+      </TabsContent>
+      {/* No content yet. */}
+      <TabsContent value="shipping" className="pt-4" />
     </Tabs>
   );
 }
@@ -69,6 +108,18 @@ export function ProductPage({
   const pick = useVariantPick(product);
   useEffect(() => recordViewed(product.slug), [product.slug]);
   const { colourId, sizes, size: activeSize, variant, needsSize } = pick;
+  // The picked tab belongs to one Product: moving to another starts at the first tab.
+  const [picked, setPicked] = useState({ slug: product.slug, tab: "attributes" });
+  const tab = picked.slug === product.slug ? picked.tab : "attributes";
+  const setTab = (next: string) => setPicked({ slug: product.slug, tab: next });
+
+  function showReviews() {
+    setTab("reviews");
+    // Scroll once the reviews are on screen, so the page is already tall enough.
+    requestAnimationFrame(() =>
+      document.getElementById("yorumlar")?.scrollIntoView({ behavior: "smooth" }),
+    );
+  }
 
   return (
     <main className="mx-auto max-w-page px-4 py-6">
@@ -110,9 +161,7 @@ export function ProductPage({
               <h1 className="text-2xl font-semibold">{product.title}</h1>
               <button
                 type="button"
-                onClick={() =>
-                  document.getElementById("yorumlar")?.scrollIntoView({ behavior: "smooth" })
-                }
+                onClick={showReviews}
                 className="mt-1 inline-flex items-center gap-2 text-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {product.rating_average !== null && product.rating_count > 0 ? (
@@ -180,10 +229,7 @@ export function ProductPage({
           {product.is_hygiene && <HygieneNotice />}
         </div>
       </div>
-      <ProductTabs product={product} />
-      <div id="yorumlar" className="mt-12 scroll-mt-6">
-        <ReviewsSection key={product.slug} slug={product.slug} productId={product.id} />
-      </div>
+      <ProductTabs product={product} tab={tab} onTabChange={setTab} />
       <div className="mt-12 empty:hidden">
         <SimilarProducts products={similar} />
       </div>
