@@ -10,7 +10,7 @@ import { RecentlyViewedRail } from "./recently-viewed-rail";
  * Once history is known, a block of the rail's height is held while the cards load, so the
  * content below does not jump.
  */
-export function RecentlyViewed({ currentSlug }: { currentSlug?: string }) {
+export function RecentlyViewed({ currentSlug, sixUp }: { currentSlug?: string; sixUp?: boolean }) {
   const [slugs, setSlugs] = useState<string[] | null>(null);
   useEffect(() => setSlugs(readViewed().filter((s) => s !== currentSlug)), [currentSlug]);
 
@@ -24,6 +24,7 @@ export function RecentlyViewed({ currentSlug }: { currentSlug?: string }) {
     <RecentlyViewedRail
       products={data}
       currentSlug={currentSlug}
+      sixUp={sixUp}
       onClear={() => {
         clearViewed();
         setSlugs([]);
