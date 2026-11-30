@@ -29,16 +29,16 @@ function BasketLink() {
 export function SiteHeader({ items }: { items: MenuNode[] }) {
   return (
     <header className="bg-card">
-      <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 lg:grid-cols-[auto_minmax(0,40rem)_auto] lg:justify-between">
+      <div className="mx-auto grid max-w-page grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 lg:grid-cols-[auto_minmax(0,40rem)_auto] lg:justify-between">
         <div className="flex items-center gap-1">
           <MobileHeaderMenu items={items} />
           <Link to="/" className="inline-flex items-center">
             <img
               src="/auraa-logo.svg"
               alt="Auraa Giyim"
-              width={128}
-              height={68}
-              className="h-14 w-auto"
+              width={220}
+              height={134}
+              className="h-16 w-auto lg:h-20"
             />
           </Link>
         </div>

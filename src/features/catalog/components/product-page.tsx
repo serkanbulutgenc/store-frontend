@@ -71,7 +71,7 @@ export function ProductPage({
   const { colourId, sizes, size: activeSize, variant, needsSize } = pick;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-page px-4 py-6">
       {product.breadcrumbs.length > 0 && (
         <nav aria-label="Konum" className="mb-4 text-muted-foreground">
           <ol className="flex flex-wrap gap-1">

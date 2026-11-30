@@ -225,7 +225,7 @@ export function CheckoutPage() {
 
   if (!basket || !settings)
     return (
-      <main className="mx-auto max-w-5xl px-4 py-8" aria-busy="true">
+      <main className="mx-auto max-w-6xl px-4 py-8" aria-busy="true">
         <h1 className="mb-4 text-2xl font-semibold">Ödeme</h1>
         <div className="h-48 animate-pulse rounded-md bg-muted" />
       </main>
@@ -233,7 +233,7 @@ export function CheckoutPage() {
 
   if (basket.lines.length === 0)
     return (
-      <main className="mx-auto max-w-5xl space-y-4 px-4 py-8">
+      <main className="mx-auto max-w-6xl space-y-4 px-4 py-8">
         <h1 className="text-2xl font-semibold">Ödeme</h1>
         <p>Sepetiniz boş.</p>
         <Link to="/ara" className={cn(buttonVariants())}>
@@ -243,7 +243,7 @@ export function CheckoutPage() {
     );
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-semibold">Ödeme</h1>
       <form
         noValidate
