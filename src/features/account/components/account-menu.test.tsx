@@ -82,6 +82,9 @@ const menu = () => screen.queryByRole("navigation", { name: "Hesap menüsü" });
 const icon = (name: string) => screen.findByRole("link", { name, expanded: false });
 const entries = () =>
   [...(menu()?.querySelectorAll("p, a, button") ?? [])].map((e) => e.textContent);
+/** The two lines of text beside the icon. */
+const lines = (link: Element) =>
+  [...link.querySelectorAll("span > span")].map((e) => e.textContent);
 const href = (name: string) =>
   within(menu() as HTMLElement)
     .getByRole("link", { name })
@@ -120,7 +123,7 @@ describe("Account menu", () => {
 
     await user.hover(link);
 
-    expect(entries()).toEqual(["Giriş yap", "Üye ol", "Sipariş takibi", "Favorilerim", "İletişim"]);
+    expect(entries()).toEqual(["Giriş yap", "Üye ol", "Sipariş takibi", "Favorilerim"]);
     const back = `/hesap/giris?redirect=${encodeURIComponent("/urun/elbise?renk=2")}`;
     expect(href("Giriş yap")).toBe(back);
     expect(link.getAttribute("href")).toBe(back);
@@ -132,24 +135,45 @@ describe("Account menu", () => {
     expect(link.getAttribute("href")).toBe("/hesap/giris?redirect=%2Filetisim");
   });
 
-  it("names a Customer and lists their account links", async () => {
+  it("names a Customer beside the icon and lists their account links", async () => {
     const { user } = await open({ as: "customer" });
-    await user.hover(await icon("Hesabım"));
-    expect(entries()).toEqual([
-      "Ayşe Yılmaz",
-      "Siparişlerim",
-      "Favorilerim",
-      "Adreslerim",
-      "Profil",
-      "Güvenlik",
-      "İletişim",
-      "Çıkış yap",
-    ]);
+    const link = await icon("Hesabım, Ayşe Yılmaz");
+    expect(lines(link)).toEqual(["Hesabım", "Ayşe Yılmaz"]);
+    await user.hover(link);
+    expect(entries()).toEqual(["Ayşe Yılmaz", "Siparişlerim", "Favorilerim", "Çıkış yap"]);
+  });
+
+  it("falls back to the email of a Customer without a name", async () => {
+    serverFetch.mockImplementation(async () => Response.json({ ...CUSTOMER, name: "" }));
+    await open({ as: "customer" });
+    const link = await icon(`Hesabım, ${CUSTOMER.email}`);
+    expect(lines(link)).toEqual(["Hesabım", CUSTOMER.email]);
+  });
+
+  it("shows a guest no name", async () => {
+    await open();
+    expect((await icon("Giriş yap")).textContent).toBe("");
+  });
+
+  it("gives every entry an icon", async () => {
+    for (const as of ["guest", "customer", "staff"] as const) {
+      const { user } = await open({ as });
+      const name = {
+        guest: "Giriş yap",
+        customer: "Hesabım, Ayşe Yılmaz",
+        staff: "Yönetim paneli, Personel",
+      };
+      await user.hover(await icon(name[as]));
+      for (const entry of menu()?.querySelectorAll("a, button") ?? [])
+        expect(entry.querySelector("svg"), `${as}: ${entry.textContent}`).toBeTruthy();
+      cleanup();
+    }
   });
 
   it("offers Staff only the Dashboard and sign-out", async () => {
     const { user } = await open({ as: "staff" });
-    const link = await icon("Yönetim paneli");
+    const link = await icon("Yönetim paneli, Personel");
+    expect(lines(link)).toEqual(["Yönetim paneli", "Personel"]);
     expect(link.getAttribute("href")).toBe("/admin");
     await user.hover(link);
     expect(entries()).toEqual(["Yönetim paneli", "Çıkış yap"]);
@@ -157,7 +181,7 @@ describe("Account menu", () => {
 
   it("signs a Customer out to the home page and turns into the guest menu", async () => {
     const { router, user } = await open({ as: "customer", url: "/" });
-    await user.hover(await icon("Hesabım"));
+    await user.hover(await icon("Hesabım, Ayşe Yılmaz"));
     fireEvent.click(screen.getByRole("button", { name: "Çıkış yap" }));
 
     const link = await icon("Giriş yap");
@@ -170,7 +194,7 @@ describe("Account menu", () => {
 
   it("closes when the mouse leaves, and a click follows the link", async () => {
     const { router, user } = await open({ as: "customer" });
-    const link = await icon("Hesabım");
+    const link = await icon("Hesabım, Ayşe Yılmaz");
     await user.hover(link);
     await user.unhover(link);
     expect(menu()).toBeNull();
@@ -183,8 +207,8 @@ describe("Account menu", () => {
   it("closes once a link in it is followed", async () => {
     const { router, user } = await open();
     await user.hover(await icon("Giriş yap"));
-    fireEvent.click(screen.getByRole("link", { name: "İletişim" }));
-    await waitFor(() => expect(router.state.location.pathname).toBe("/iletisim"));
+    fireEvent.click(screen.getByRole("link", { name: "Sipariş takibi" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/siparis-takip"));
     expect(menu()).toBeNull();
   });
 
@@ -225,14 +249,14 @@ describe("Account menu", () => {
 
     await user.tab({ shift: true });
     await user.tab();
-    for (let i = 0; i < 6; i++) await user.tab();
+    for (let i = 0; i < 5; i++) await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Sepet" }));
     expect(menu()).toBeNull();
   });
 
   it("follows the link on Enter", async () => {
     const { router, user } = await open({ as: "customer" });
-    await icon("Hesabım");
+    await icon("Hesabım, Ayşe Yılmaz");
     await user.tab();
     await user.keyboard("{Enter}");
     await waitFor(() => expect(router.state.location.pathname).toBe("/hesap"));

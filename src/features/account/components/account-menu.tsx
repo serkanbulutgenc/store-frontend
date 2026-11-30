@@ -1,6 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useHydrated, useLocation, useRouteContext } from "@tanstack/react-router";
-import { User } from "lucide-react";
+import {
+  Heart,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Package,
+  Truck,
+  User,
+  UserPlus,
+} from "lucide-react";
 import { type MouseEvent, type PointerEvent, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Account, accountQuery } from "../queries";
@@ -9,7 +18,8 @@ import { useSignOut } from "./account-shell";
 
 /** Staff and Owner share the storefront session but are not Shoppers. */
 type Who =
-  | { kind: "unknown" | "guest" | "staff" }
+  | { kind: "unknown" | "guest" }
+  | { kind: "staff"; name: string }
   | {
       kind: "customer";
       account: Account;
@@ -20,19 +30,22 @@ function useWho(): Who {
   const { data } = useQuery(accountQuery);
   // The server may already hold the account answer when the browser does not yet.
   const hydrated = useHydrated();
-  if (me) return { kind: "staff" };
+  if (me) return { kind: "staff", name: me.name || me.email };
   if (!hydrated || data === undefined) return { kind: "unknown" };
   return data ? { kind: "customer", account: data } : { kind: "guest" };
 }
 
-const triggerClass = "grid size-10 place-items-center";
-const itemClass = "block w-full px-4 py-2 text-left hover:bg-accent";
+const triggerClass =
+  "flex h-10 min-w-10 items-center justify-center gap-2 px-2 transition-colors hover:text-primary";
+const itemClass = "flex w-full items-center gap-2 px-4 py-2 text-left hover:bg-accent";
+const itemIcon = "size-4 shrink-0";
 const divider = <hr className="my-2 border-border" />;
 
 /**
- * The header's account icon: a link that also opens the Account menu. A mouse opens it by
- * hovering and a click follows the link; a tap opens it instead; keyboard focus opens it
- * and Enter follows the link. Nothing opens until we know who is looking.
+ * The header's account icon, with two lines beside it for someone signed in: a link that
+ * also opens the Account menu. A mouse opens it by hovering and a click follows the link;
+ * a tap opens it instead; keyboard focus opens it and Enter follows the link. Nothing
+ * opens until we know who is looking.
  */
 export function AccountMenu() {
   const who = useWho();
@@ -96,7 +109,20 @@ export function AccountMenu() {
       if (e.currentTarget.matches(":focus-visible")) setOpen(true);
     },
   };
-  const icon = <User className="size-5" aria-hidden="true" />;
+  const icon = <User className="size-5 shrink-0" aria-hidden="true" />;
+  const name =
+    who.kind === "customer"
+      ? who.account.name || who.account.email
+      : who.kind === "staff"
+        ? who.name
+        : undefined;
+  const title = who.kind === "staff" ? "Yönetim paneli" : "Hesabım";
+  const nameLabel = name && (
+    <span className="flex flex-col text-left leading-tight">
+      <span className="text-xs">{title}</span>
+      <span className="max-w-[18vw] truncate text-sm font-medium sm:max-w-40">{name}</span>
+    </span>
+  );
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: hover and focus-out only; the link and menu items carry the actions
@@ -115,12 +141,14 @@ export function AccountMenu() {
           {icon}
         </Link>
       ) : who.kind === "staff" ? (
-        <Link to="/admin" aria-label="Yönetim paneli" {...triggerProps}>
+        <Link to="/admin" aria-label={`Yönetim paneli, ${name}`} {...triggerProps}>
           {icon}
+          {nameLabel}
         </Link>
       ) : (
-        <Link to="/hesap" aria-label="Hesabım" {...triggerProps}>
+        <Link to="/hesap" aria-label={name ? `Hesabım, ${name}` : "Hesabım"} {...triggerProps}>
           {icon}
+          {nameLabel}
         </Link>
       )}
       {shown && (
@@ -145,20 +173,15 @@ function MenuItems({ who, redirect }: { who: Who; redirect: string | undefined }
   const signOutItem = (
     <li>
       <button type="button" className={itemClass} onClick={() => void signOut()}>
+        <LogOut className={itemIcon} aria-hidden="true" />
         Çıkış yap
       </button>
-    </li>
-  );
-  const contact = (
-    <li>
-      <Link to="/iletisim" className={itemClass}>
-        İletişim
-      </Link>
     </li>
   );
   const favorites = (
     <li>
       <Link to="/hesap/favoriler" className={itemClass}>
+        <Heart className={itemIcon} aria-hidden="true" />
         Favorilerim
       </Link>
     </li>
@@ -169,6 +192,7 @@ function MenuItems({ who, redirect }: { who: Who; redirect: string | undefined }
       <ul>
         <li>
           <Link to="/admin" className={itemClass}>
+            <LayoutDashboard className={itemIcon} aria-hidden="true" />
             Yönetim paneli
           </Link>
         </li>
@@ -183,31 +207,14 @@ function MenuItems({ who, redirect }: { who: Who; redirect: string | undefined }
         <ul>
           <li>
             <Link to="/hesap/siparisler" className={itemClass}>
+              <Package className={itemIcon} aria-hidden="true" />
               Siparişlerim
             </Link>
           </li>
           {favorites}
-          <li>
-            <Link to="/hesap/adresler" className={itemClass}>
-              Adreslerim
-            </Link>
-          </li>
-          <li>
-            <Link to="/hesap" className={itemClass}>
-              Profil
-            </Link>
-          </li>
-          <li>
-            <Link to="/hesap/guvenlik" className={itemClass}>
-              Güvenlik
-            </Link>
-          </li>
         </ul>
         {divider}
-        <ul>
-          {contact}
-          {signOutItem}
-        </ul>
+        <ul>{signOutItem}</ul>
       </>
     );
 
@@ -216,22 +223,26 @@ function MenuItems({ who, redirect }: { who: Who; redirect: string | undefined }
       <div className="space-y-1 px-4 py-2">
         <Button asChild className="w-full">
           <Link to="/hesap/giris" search={{ redirect }}>
+            <LogIn className={itemIcon} aria-hidden="true" />
             Giriş yap
           </Link>
         </Button>
         <Button asChild variant="outline" className="w-full">
-          <Link to="/hesap/kayit">Üye ol</Link>
+          <Link to="/hesap/kayit">
+            <UserPlus className={itemIcon} aria-hidden="true" />
+            Üye ol
+          </Link>
         </Button>
       </div>
       {divider}
       <ul>
         <li>
           <Link to="/siparis-takip" className={itemClass}>
+            <Truck className={itemIcon} aria-hidden="true" />
             Sipariş takibi
           </Link>
         </li>
         {favorites}
-        {contact}
       </ul>
     </>
   );
