@@ -121,14 +121,14 @@ export function HomepageSections({ sections }: { sections: HomepageSection[] }) 
         const band = s.type === "products" && s.source === "best_selling";
         return (
           <div key={s.id} className={band ? "my-6 bg-rose-soft" : undefined}>
-            <div className={cn("mx-auto max-w-6xl px-4", band ? "py-12" : "py-6")}>
+            <div className={cn("mx-auto max-w-page px-4", band ? "py-12" : "py-6")}>
               <SectionBlock section={s} />
             </div>
           </div>
         );
       })}
       {empty && (
-        <p className="mx-auto max-w-6xl px-4 py-10 text-muted-foreground">
+        <p className="mx-auto max-w-page px-4 py-10 text-muted-foreground">
           Ürünler yakında burada.
         </p>
       )}

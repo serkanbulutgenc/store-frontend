@@ -6,12 +6,12 @@ import { ProductImage } from "./product-image";
  * stay and are dimmed; the server leaves out draft and archived ones. */
 export function CollectionView({ collection }: { collection: Collection }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-page px-4 py-6">
       <h1 className="mb-4 text-2xl font-semibold">{collection.name}</h1>
       {collection.image && (
         <ProductImage
           image={collection.image}
-          sizes="(min-width: 1152px) 1152px, 100vw"
+          sizes="(min-width: 1440px) 1440px, 100vw"
           eager
           className="mb-4 aspect-[16/6] rounded-md"
         />

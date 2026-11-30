@@ -103,7 +103,7 @@ export function BasketPage() {
 
   if (!basket)
     return (
-      <main className="mx-auto max-w-4xl px-4 py-8" aria-busy="true">
+      <main className="mx-auto max-w-6xl px-4 py-8" aria-busy="true">
         <h1 className="mb-4 text-2xl font-semibold">Sepetim</h1>
         <div className="h-32 animate-pulse rounded-md bg-muted" />
       </main>
@@ -111,7 +111,7 @@ export function BasketPage() {
 
   if (basket.lines.length === 0)
     return (
-      <main className="mx-auto max-w-4xl space-y-4 px-4 py-8">
+      <main className="mx-auto max-w-6xl space-y-4 px-4 py-8">
         <h1 className="text-2xl font-semibold">Sepetim</h1>
         <p>Sepetiniz boş.</p>
         <Link to="/ara" className={cn(buttonVariants())}>
@@ -121,7 +121,7 @@ export function BasketPage() {
     );
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="mb-2 text-2xl font-semibold">Sepetim</h1>
       <div className="gap-10 lg:grid lg:grid-cols-[1fr_20rem]">
         <ul className="divide-y divide-border">
