@@ -1,30 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag } from "lucide-react";
 import { AccountMenu } from "@/features/account/components/account-menu";
-import { basketQuery } from "@/features/basket/queries";
+import { BasketPreview } from "@/features/basket/components/basket-preview";
 import { SearchBox } from "@/features/catalog/components/search-box";
 import { DesktopHeaderMenu, MobileHeaderMenu } from "@/features/menus/components/header-menu";
 import type { MenuNode } from "@/features/menus/menu-link";
-
-function BasketLink() {
-  const { data } = useQuery(basketQuery);
-  const count = data?.item_count ?? 0;
-  return (
-    <Link
-      to="/sepet"
-      className="relative grid size-10 place-items-center"
-      aria-label={count ? `Sepet, ${count} ürün` : "Sepet"}
-    >
-      <ShoppingBag className="size-5" aria-hidden="true" />
-      {count > 0 && (
-        <span className="absolute right-0 top-0 grid min-w-5 place-items-center rounded-sm bg-primary px-1 text-xs text-primary-foreground">
-          {count}
-        </span>
-      )}
-    </Link>
-  );
-}
 
 export function SiteHeader({ items }: { items: MenuNode[] }) {
   return (
@@ -47,7 +26,7 @@ export function SiteHeader({ items }: { items: MenuNode[] }) {
         </div>
         <div className="col-start-3 row-start-1 flex items-center lg:col-start-auto lg:row-start-auto">
           <AccountMenu />
-          <BasketLink />
+          <BasketPreview />
         </div>
       </div>
       <DesktopHeaderMenu items={items} />
