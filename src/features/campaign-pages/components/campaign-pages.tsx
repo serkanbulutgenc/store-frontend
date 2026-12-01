@@ -19,7 +19,7 @@ export function runDates(startsAt: string | null, endsAt: string | null): string
 /** `/kampanyalar`: cover cards, newest first. The API already leaves out ended pages. */
 export function CampaignList({ pages }: { pages: CampaignPageRow[] }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-page px-4 py-6">
       <h1 className="mb-4 text-2xl font-semibold">Kampanyalar</h1>
       {pages.length === 0 ? (
         <p className="text-muted-foreground">Şu anda devam eden bir kampanya yok.</p>
@@ -36,7 +36,7 @@ export function CampaignList({ pages }: { pages: CampaignPageRow[] }) {
                 >
                   <ProductImage
                     image={page.image}
-                    sizes="(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw"
+                    sizes="(min-width: 1440px) 459px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="aspect-[16/9] transition group-hover:opacity-90"
                   />
                   <div className="p-3">
@@ -60,7 +60,7 @@ export function CampaignPageView({ page }: { page: CampaignPage }) {
     ? runDates(page.campaign.starts_at, page.campaign.ends_at)
     : runDates(page.starts_at, page.ends_at);
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-page px-4 py-6">
       <h1 className="mb-2 text-2xl font-semibold">{page.title}</h1>
       {dates && <p className="mb-4 text-sm text-muted-foreground">{dates}</p>}
       {page.ended && (
@@ -71,7 +71,7 @@ export function CampaignPageView({ page }: { page: CampaignPage }) {
       {page.image && (
         <ProductImage
           image={page.image}
-          sizes="(min-width: 1152px) 1152px, 100vw"
+          sizes="(min-width: 1440px) 1440px, 100vw"
           eager
           className="mb-4 aspect-[16/6] rounded-md"
         />

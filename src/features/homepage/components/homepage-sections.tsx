@@ -44,7 +44,9 @@ function ProductGrid({ section }: { section: HomepageSection }) {
       <ul
         className={cn(
           "grid auto-rows-fr gap-4 sm:gap-6",
-          section.display === "list" ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+          section.display === "list"
+            ? "grid-cols-1"
+            : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6",
         )}
       >
         {products.map((p) => (
@@ -56,7 +58,7 @@ function ProductGrid({ section }: { section: HomepageSection }) {
 }
 
 function ProductsBlock({ section }: { section: HomepageSection }) {
-  if (section.client_resolved) return <RecentlyViewed />;
+  if (section.client_resolved) return <RecentlyViewed sixUp />;
   if (section.display !== "carousel") return <ProductGrid section={section} />;
   return (
     <ProductRail
@@ -65,6 +67,7 @@ function ProductsBlock({ section }: { section: HomepageSection }) {
       action={section.link ? <SeeAll link={section.link} /> : undefined}
       showDiscount={section.source === "on_sale"}
       max={24}
+      sixUp
     />
   );
 }
@@ -118,14 +121,14 @@ export function HomepageSections({ sections }: { sections: HomepageSection[] }) 
         const band = s.type === "products" && s.source === "best_selling";
         return (
           <div key={s.id} className={band ? "my-6 bg-rose-soft" : undefined}>
-            <div className={cn("mx-auto max-w-6xl px-4", band ? "py-12" : "py-6")}>
+            <div className={cn("mx-auto max-w-page px-4", band ? "py-12" : "py-6")}>
               <SectionBlock section={s} />
             </div>
           </div>
         );
       })}
       {empty && (
-        <p className="mx-auto max-w-6xl px-4 py-10 text-muted-foreground">
+        <p className="mx-auto max-w-page px-4 py-10 text-muted-foreground">
           Ürünler yakında burada.
         </p>
       )}

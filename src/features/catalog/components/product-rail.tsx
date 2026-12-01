@@ -68,6 +68,7 @@ export function ProductRail({
   showDiscount,
   action,
   max = 12,
+  sixUp,
 }: {
   title: string;
   products: Card[];
@@ -77,6 +78,8 @@ export function ProductRail({
   action?: ReactNode;
   /** How many cards the row shows at most. */
   max?: number;
+  /** Six cards in view on wide screens instead of four (the home page). */
+  sixUp?: boolean;
 }) {
   const [ref, api] = useEmblaCarousel({
     align: "start",
@@ -110,7 +113,10 @@ export function ProductRail({
               <ProductCard
                 key={p.id}
                 product={p}
-                className="min-w-0 shrink-0 basis-1/2 pl-3 sm:basis-1/3 lg:basis-1/4"
+                className={cn(
+                  "min-w-0 shrink-0 basis-1/2 pl-3 sm:basis-1/3 lg:basis-1/4",
+                  sixUp && "xl:basis-1/6",
+                )}
                 badge={
                   showDiscount && discount(p) > 0 ? (
                     <span className="absolute left-2 top-2 rounded-md bg-sale px-2 py-0.5 text-xs font-semibold text-white">

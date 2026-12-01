@@ -33,13 +33,13 @@ export function ListingRoute({
   banners?: PictureBanner[];
 }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-page px-4 py-6">
       <BannerStrip banners={banners} label="Kampanya" className="mb-4" eager />
       <h1 className="mb-4 text-2xl font-semibold">{title}</h1>
       {intro?.image && (
         <ProductImage
           image={intro.image}
-          sizes="(min-width: 1152px) 1152px, 100vw"
+          sizes="(min-width: 1440px) 1440px, 100vw"
           eager
           className="mb-4 aspect-[16/6] rounded-md"
         />
@@ -67,7 +67,7 @@ export function ListingRoute({
 /** Route `pendingComponent` for the listing routes: the same skeleton the listing itself uses. */
 export function ListingPending() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-page px-4 py-6">
       <Skeleton className="mb-4 h-8 w-56" />
       <ListingSkeleton />
     </main>
