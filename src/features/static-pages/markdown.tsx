@@ -21,7 +21,7 @@ function inline(text: string): ReactNode[] {
   return out;
 }
 
-/** Tiny Markdown subset for the legal pages: headings, paragraphs, lists, quotes. */
+/** Tiny Markdown subset for the Static pages: headings, paragraphs, lists, quotes. */
 export function Markdown({ source }: { source: string }) {
   const blocks = source.trim().split(/\n{2,}/);
   return (

@@ -50,7 +50,7 @@ export function usePlaceOrder() {
       qc.setQueryData(placedOrderKey, order);
     },
     onError: (e) => {
-      // 409: stock vanished or a Legal page changed. Refresh what the Shopper is looking at.
+      // 409: stock vanished or a Required page changed. Refresh what the Shopper is looking at.
       if (e instanceof ApiError && e.status === 409) {
         void qc.invalidateQueries({ queryKey: basketQuery.queryKey });
         void qc.invalidateQueries({ queryKey: ["store", "settings"] });

@@ -1711,6 +1711,7 @@ export interface paths {
         };
         /**
          * List Pages
+         * @deprecated
          * @description The current version of every page, with the earlier addresses that redirect.
          */
         get: operations["legal_pages_list"];
@@ -1732,6 +1733,7 @@ export interface paths {
         get?: never;
         /**
          * Change Slug
+         * @deprecated
          * @description Give a page a new address. The old one keeps redirecting to it; the page's
          *     versions and the Consent records that point at them do not move.
          */
@@ -1752,12 +1754,14 @@ export interface paths {
         };
         /**
          * List Versions
+         * @deprecated
          * @description Every saved version of one page, newest first, with its earlier addresses.
          */
         get: operations["legal_pages_versions"];
         put?: never;
         /**
          * Publish Version
+         * @deprecated
          * @description Save the next version. It is live on the Storefront at once; 422 if unchanged.
          */
         post: operations["legal_pages_publish"];
@@ -1774,7 +1778,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Version */
+        /**
+         * Get Version
+         * @deprecated
+         */
         get: operations["legal_pages_get_version"];
         put?: never;
         post?: never;
@@ -1814,7 +1821,7 @@ export interface paths {
         };
         /**
          * Search Menu Targets
-         * @description Categories, Legal pages, Products, Brands, Collections and Campaign pages
+         * @description Categories, Static pages, Products, Brands, Collections and Campaign pages
          *     matching `q` by name.
          */
         get: operations["menus_search_targets"];
@@ -2857,6 +2864,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/static-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pages
+         * @description The current version of every page, with the earlier addresses that redirect.
+         */
+        get: operations["static_pages_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/static-pages/{page}/slug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Slug
+         * @description Give a page a new address. The old one keeps redirecting to it; the page's
+         *     versions and the Consent records that point at them do not move.
+         */
+        put: operations["static_pages_change_slug"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/static-pages/{page}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Versions
+         * @description Every saved version of one page, newest first, with its earlier addresses.
+         */
+        get: operations["static_pages_versions"];
+        put?: never;
+        /**
+         * Publish Version
+         * @description Save the next version. It is live on the Storefront at once; 422 if unchanged.
+         */
+        post: operations["static_pages_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/static-pages/{page}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Version */
+        get: operations["static_pages_get_version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/stock/low": {
         parameters: {
             query?: never;
@@ -3105,6 +3194,54 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** AdminStaticPageRow */
+        AdminStaticPageRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by?: string | null;
+            /** Page */
+            page: string;
+            /**
+             * Redirects
+             * @default []
+             */
+            redirects: string[];
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+        };
+        /** AdminStaticPageVersion */
+        AdminStaticPageVersion: {
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by?: string | null;
+            /** Page */
+            page: string;
+            /**
+             * Redirects
+             * @default []
+             */
+            redirects: string[];
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
         };
         /** ApprovalsWaiting */
         ApprovalsWaiting: {
@@ -4899,11 +5036,13 @@ export interface components {
             legal_page?: string | null;
             /** Product Id */
             product_id?: number | null;
+            /** Static Page */
+            static_page?: string | null;
             /**
              * Target Type
              * @enum {string}
              */
-            target_type: "category" | "product" | "brand" | "collection" | "campaign_page" | "legal_page" | "builtin" | "url" | "group";
+            target_type: "category" | "product" | "brand" | "collection" | "campaign_page" | "static_page" | "legal_page" | "builtin" | "url" | "group";
             /** Url */
             url?: string | null;
         };
@@ -4935,13 +5074,15 @@ export interface components {
             not_shown_reason: ("hidden" | "parent_not_shown" | "target_not_public" | "target_missing") | null;
             /** Product Id */
             product_id: number | null;
+            /** Static Page */
+            static_page?: string | null;
             /** Target Label */
             target_label: string;
             /**
              * Target Type
              * @enum {string}
              */
-            target_type: "category" | "product" | "brand" | "collection" | "campaign_page" | "legal_page" | "builtin" | "url" | "group";
+            target_type: "category" | "product" | "brand" | "collection" | "campaign_page" | "static_page" | "legal_page" | "builtin" | "url" | "group";
             /** Url */
             url: string | null;
         };
@@ -4971,13 +5112,15 @@ export interface components {
             legal_page: string | null;
             /** Product Id */
             product_id: number | null;
+            /** Static Page */
+            static_page?: string | null;
             /** Target Label */
             target_label: string;
             /**
              * Target Type
              * @enum {string}
              */
-            target_type: "category" | "product" | "brand" | "collection" | "campaign_page" | "legal_page";
+            target_type: "category" | "product" | "brand" | "collection" | "campaign_page" | "static_page" | "legal_page";
         };
         /** NameIn */
         NameIn: {
@@ -6387,7 +6530,11 @@ export interface components {
             complaint_contact: string;
             /** Fee Kdv Rate */
             fee_kdv_rate: string;
-            /** Legal Versions */
+            /**
+             * Legal Versions
+             * @deprecated
+             * @description The old name of `required_page_versions`.
+             */
             legal_versions: {
                 [key: string]: string;
             };
@@ -6395,6 +6542,10 @@ export interface components {
             low_stock_default: number;
             /** Notification Emails */
             notification_emails: string[];
+            /** Required Page Versions */
+            required_page_versions: {
+                [key: string]: string;
+            };
             /** Return Carrier */
             return_carrier: string;
             /** Seller Address */
@@ -11670,6 +11821,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffUserOut"];
+                };
+            };
+        };
+    };
+    static_pages_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPageRow"][];
+                };
+            };
+        };
+    };
+    static_pages_change_slug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlugIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPageRow"];
+                };
+            };
+        };
+    };
+    static_pages_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPageRow"][];
+                };
+            };
+        };
+    };
+    static_pages_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPageVersion"];
+                };
+            };
+        };
+    };
+    static_pages_get_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPageVersion"];
                 };
             };
         };

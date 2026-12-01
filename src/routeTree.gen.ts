@@ -14,6 +14,7 @@ import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StorefrontIndexRouteImport } from './routes/_storefront/index'
+import { Route as StorefrontSlugRouteImport } from './routes/_storefront/$slug'
 import { Route as StorefrontCustomerRouteRouteImport } from './routes/_storefront/_customer/route'
 import { Route as StorefrontAraRouteImport } from './routes/_storefront/ara'
 import { Route as StorefrontIletisimRouteImport } from './routes/_storefront/iletisim'
@@ -117,6 +118,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const StorefrontIndexRoute = StorefrontIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => StorefrontRouteRoute,
+} as any)
+const StorefrontSlugRoute = StorefrontSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => StorefrontRouteRoute,
 } as any)
 const StorefrontCustomerRouteRoute = StorefrontCustomerRouteRouteImport.update({
@@ -552,6 +558,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$slug': typeof StorefrontSlugRoute
   '/ara': typeof StorefrontAraRoute
   '/iletisim': typeof StorefrontIletisimRoute
   '/odeme': typeof StorefrontOdemeRoute
@@ -636,6 +643,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/': typeof StorefrontIndexRoute
+  '/$slug': typeof StorefrontSlugRoute
   '/ara': typeof StorefrontAraRoute
   '/iletisim': typeof StorefrontIletisimRoute
   '/odeme': typeof StorefrontOdemeRoute
@@ -721,6 +729,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_storefront/_customer': typeof StorefrontCustomerRouteRouteWithChildren
   '/admin/_app': typeof AdminAppRouteRouteWithChildren
+  '/_storefront/$slug': typeof StorefrontSlugRoute
   '/_storefront/ara': typeof StorefrontAraRoute
   '/_storefront/iletisim': typeof StorefrontIletisimRoute
   '/_storefront/odeme': typeof StorefrontOdemeRoute
@@ -808,6 +817,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/$slug'
     | '/ara'
     | '/iletisim'
     | '/odeme'
@@ -892,6 +902,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/'
+    | '/$slug'
     | '/ara'
     | '/iletisim'
     | '/odeme'
@@ -976,6 +987,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_storefront/_customer'
     | '/admin/_app'
+    | '/_storefront/$slug'
     | '/_storefront/ara'
     | '/_storefront/iletisim'
     | '/_storefront/odeme'
@@ -1100,6 +1112,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof StorefrontIndexRouteImport
+      parentRoute: typeof StorefrontRouteRoute
+    }
+    '/_storefront/$slug': {
+      id: '/_storefront/$slug'
+      path: '/$slug'
+      fullPath: '/$slug'
+      preLoaderRoute: typeof StorefrontSlugRouteImport
       parentRoute: typeof StorefrontRouteRoute
     }
     '/_storefront/_customer': {
@@ -1709,6 +1728,7 @@ const StorefrontCustomerRouteRouteWithChildren =
 
 interface StorefrontRouteRouteChildren {
   StorefrontCustomerRouteRoute: typeof StorefrontCustomerRouteRouteWithChildren
+  StorefrontSlugRoute: typeof StorefrontSlugRoute
   StorefrontAraRoute: typeof StorefrontAraRoute
   StorefrontIletisimRoute: typeof StorefrontIletisimRoute
   StorefrontOdemeRoute: typeof StorefrontOdemeRoute
@@ -1734,6 +1754,7 @@ interface StorefrontRouteRouteChildren {
 
 const StorefrontRouteRouteChildren: StorefrontRouteRouteChildren = {
   StorefrontCustomerRouteRoute: StorefrontCustomerRouteRouteWithChildren,
+  StorefrontSlugRoute: StorefrontSlugRoute,
   StorefrontAraRoute: StorefrontAraRoute,
   StorefrontIletisimRoute: StorefrontIletisimRoute,
   StorefrontOdemeRoute: StorefrontOdemeRoute,

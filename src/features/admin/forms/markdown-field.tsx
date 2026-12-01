@@ -1,7 +1,7 @@
 import { type ChangeEvent, type FocusEventHandler, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Markdown } from "@/features/legal/markdown";
+import { Markdown } from "@/features/static-pages/markdown";
 
 /** A Markdown text box with a Yazı / Önizleme toggle, as in the Product Description: one box that
  * is either the text or its preview, never both. The preview uses the storefront's renderer. */

@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { accountQuery } from "@/features/account/queries";
 import { settingsQuery } from "@/features/basket/queries";
+import { RequiredPageLink } from "@/features/static-pages/components/required-page-link";
 import { subscribeProblem } from "../messages";
 import { useSubscribeStockAlert } from "../queries";
 
@@ -122,13 +122,9 @@ function NotifyForm({ productSlug, variantId }: { productSlug: string; variantId
           <span>
             Bu ürün stoğa girdiğinde bana ticari elektronik ileti olarak e-posta gönderilmesini
             kabul ediyorum.{" "}
-            <Link
-              to="/yasal/$slug"
-              params={{ slug: "gizlilik-ve-kvkk" }}
-              className="text-primary underline"
-            >
+            <RequiredPageLink page="privacy_notice">
               Gizlilik ve KVKK aydınlatma metni
-            </Link>
+            </RequiredPageLink>
           </span>
         </label>
         {consentError && (
