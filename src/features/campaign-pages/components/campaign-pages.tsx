@@ -36,7 +36,7 @@ export function CampaignList({ pages }: { pages: CampaignPageRow[] }) {
                 >
                   <ProductImage
                     image={page.image}
-                    sizes="(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw"
+                    sizes="(min-width: 1440px) 459px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="aspect-[16/9] transition group-hover:opacity-90"
                   />
                   <div className="p-3">

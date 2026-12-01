@@ -5,6 +5,7 @@ import { type PointerEvent, useEffect, useId, useLayoutEffect, useRef, useState 
 import { buttonVariants } from "@/components/ui/button";
 import { ProductImage } from "@/features/catalog/components/product-image";
 import { formatTry } from "@/lib/format";
+import { useOnlyPopover } from "@/lib/use-only-popover";
 import { cn } from "@/lib/utils";
 import { problemText } from "../problems";
 import { type Basket, type BasketLine, basketQuery, useRemoveLine } from "../queries";
@@ -34,6 +35,7 @@ export function BasketPreview() {
     setOpen(false);
   }
   const shown = open && available;
+  useOnlyPopover(shown, () => setOpen(false));
 
   useEffect(() => {
     if (!shown) return;

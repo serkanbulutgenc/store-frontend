@@ -70,6 +70,14 @@ describe("CampaignList", () => {
     expect(out).toContain("01.06.2026 - 30.06.2026");
   });
 
+  // Three columns of the 1440px page, less its gutters and gaps, are 459px each.
+  it("tells the browser how wide a card's cover is", () => {
+    const out = renderInStorefront(<CampaignList pages={[row()]} />);
+    expect(out).toContain(
+      'sizes="(min-width: 1440px) 459px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"',
+    );
+  });
+
   it("says so when no Campaign page is running", () => {
     expect(renderInStorefront(<CampaignList pages={[]} />)).toContain(
       "devam eden bir kampanya yok",
