@@ -12,6 +12,16 @@ describe("checkoutSubmitErrors", () => {
     expect(checkoutSubmitErrors(refused)).toBeUndefined();
   });
 
+  it("keeps no field error for a republished page, so accepting again can be submitted", () => {
+    const refused = new ApiError(409, "required_page_changed", "Yasal metinler güncellendi.", {
+      required_page_versions: ["privacy_notice"],
+    });
+    expect(checkoutSubmitErrors(refused)).toEqual({
+      form: "Yasal metinler güncellendi.",
+      fields: {},
+    });
+  });
+
   it("puts every other refusal on the form and its fields", () => {
     const refused = new ApiError(422, "invalid", "Geçersiz değer.", {
       phone: ["Geçersiz telefon."],

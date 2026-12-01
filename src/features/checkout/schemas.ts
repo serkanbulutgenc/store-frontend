@@ -84,7 +84,7 @@ export const emptyCheckout: CheckoutValues = {
 /** API body: billing omitted unless another address is ticked; COD consent only for COD. */
 export function toCheckoutBody(
   v: CheckoutValues,
-  legalVersions: Record<string, string>,
+  pageVersions: Record<string, string>,
 ): components["schemas"]["CheckoutIn"] {
   return {
     full_name: v.full_name,
@@ -96,7 +96,7 @@ export function toCheckoutBody(
     contract_acknowledged: v.contract_acknowledged,
     cod_fee_consent: v.payment_method === "cod" && v.cod_fee_consent,
     marketing_consent: v.marketing_consent,
-    legal_versions: legalVersions,
+    required_page_versions: pageVersions,
     website: v.website,
   };
 }
