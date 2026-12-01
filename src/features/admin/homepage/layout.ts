@@ -145,7 +145,7 @@ const NEW: Record<SectionType, (id: string) => Section> = {
     link: "",
     visible: true,
     display: "carousel",
-    settings: { source: "home", count: 5 },
+    settings: { source: "home", count: 6 },
   }),
   products: (id) => ({
     id,

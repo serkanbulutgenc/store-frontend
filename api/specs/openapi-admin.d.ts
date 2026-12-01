@@ -6546,7 +6546,7 @@ export interface components {
              * @default {
              *       "banner_ids": [],
              *       "collection_id": null,
-             *       "count": 5,
+             *       "count": 6,
              *       "source": "home"
              *     }
              */
@@ -6575,7 +6575,7 @@ export interface components {
             collection_id?: number | null;
             /**
              * Count
-             * @default 5
+             * @default 6
              */
             count: number;
             /**

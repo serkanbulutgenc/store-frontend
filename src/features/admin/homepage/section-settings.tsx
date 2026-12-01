@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { MAX_SLIDES } from "@/features/homepage/limits";
 import { TargetPicker } from "../campaigns/target-picker";
 import { DescriptionEditor } from "../catalog/components/description-editor";
 import { categoriesQuery, productQuery, productsQuery } from "../catalog/queries";
@@ -367,12 +368,14 @@ function SliderFields({
               </div>
             );
           })}
-          {picked.length < MAX_ITEMS && (
+          {picked.length < MAX_SLIDES ? (
             <NewSectionImage
               idPrefix={field("slide")}
               label="Yeni slayt"
               onCreated={(newId) => onChange({ banner_ids: [...picked, newId] })}
             />
+          ) : (
+            <p className="text-muted-foreground">En fazla {MAX_SLIDES} slayt gösterilir.</p>
           )}
         </div>
       )}
