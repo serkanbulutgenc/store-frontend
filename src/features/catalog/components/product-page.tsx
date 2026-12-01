@@ -92,8 +92,10 @@ function ProductTabs({
       <TabsContent value="reviews" forceMount className="pt-4 data-[state=inactive]:hidden">
         <ReviewsSection key={product.slug} slug={product.slug} productId={product.id} />
       </TabsContent>
-      {/* No content yet. */}
-      <TabsContent value="shipping" className="pt-4" />
+      {/* Placeholder until the terms are written. */}
+      <TabsContent value="shipping" className="pt-4">
+        <p className="text-muted-foreground">Teslimat ve iade koşulları buraya gelecek.</p>
+      </TabsContent>
     </Tabs>
   );
 }
