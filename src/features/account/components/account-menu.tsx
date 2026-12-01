@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { type MouseEvent, type PointerEvent, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useOnlyPopover } from "@/lib/use-only-popover";
 import { type Account, accountQuery } from "../queries";
 import { returnPath } from "../redirect";
 import { useSignOut } from "./account-shell";
@@ -57,6 +58,7 @@ export function AccountMenu() {
   const press = useRef<{ type: string; wasOpen: boolean } | null>(null);
   const panelId = useId();
   const shown = open && who.kind !== "unknown";
+  useOnlyPopover(shown, () => setOpen(false));
 
   // A tap elsewhere closes it; touch screens have no pointer to move away.
   useEffect(() => {

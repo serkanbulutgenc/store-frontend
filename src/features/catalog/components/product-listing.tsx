@@ -199,7 +199,7 @@ export function ListingSkeleton() {
   );
 }
 
-export const CONTACT_HREF = "/legal/iletisim";
+export const CONTACT_HREF = "/iletisim";
 
 /** Nothing matched: point to the top categories and the shop's contact page. */
 function EmptyResults({

@@ -17,6 +17,7 @@ import { StarsInline } from "@/features/reviews/components/stars";
 import { formatAverage } from "@/features/reviews/format";
 import { reviewsQuery } from "@/features/reviews/queries";
 import { NotifyMe } from "@/features/stock-alerts/components/notify-me";
+import { cn } from "@/lib/utils";
 import { addLabel } from "../product-options";
 import type { ProductCard, ProductDetail } from "../queries";
 import { recordViewed } from "../recently-viewed";
@@ -58,13 +59,9 @@ function ProductTabs({
           <FileText className="size-5" aria-hidden="true" />
           Açıklama
         </TabsTrigger>
-        <TabsTrigger value="reviews" className={tabClass}>
+        <TabsTrigger value="reviews" className={cn(tabClass, "col-span-2")}>
           <MessageSquare className="size-5" aria-hidden="true" />
           Yorumlar{reviews ? ` (${reviews.count})` : ""}
-        </TabsTrigger>
-        <TabsTrigger value="shipping" className={tabClass}>
-          <Truck className="size-5" aria-hidden="true" />
-          Teslimat ve iade
         </TabsTrigger>
       </TabsList>
       <TabsContent value="attributes" className="pt-4">
@@ -91,10 +88,6 @@ function ProductTabs({
       {/* Stays mounted so a half-written review and the page number survive a tab switch. */}
       <TabsContent value="reviews" forceMount className="pt-4 data-[state=inactive]:hidden">
         <ReviewsSection key={product.slug} slug={product.slug} productId={product.id} />
-      </TabsContent>
-      {/* Placeholder until the terms are written. */}
-      <TabsContent value="shipping" className="pt-4">
-        <p className="text-muted-foreground">Teslimat ve iade koşulları buraya gelecek.</p>
       </TabsContent>
     </Tabs>
   );
