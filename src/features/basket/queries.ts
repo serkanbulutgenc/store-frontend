@@ -1,15 +1,33 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { storeApi } from "@/lib/api/clients";
+import { ApiError } from "@/lib/api/errors";
 import type { components } from "../../../api/specs/openapi-store";
 
 export type Basket = components["schemas"]["BasketOut"];
 export type BasketLine = components["schemas"]["BasketLineOut"];
 export type PublicSettings = components["schemas"]["PublicSettingsOut"];
 
+const NO_BASKET: Basket = {
+  lines: [],
+  item_count: 0,
+  subtotal: "0.00",
+  has_problems: false,
+  campaigns: [],
+  voucher: null,
+};
+
+/** The Basket; always empty for Staff and Owner, whom the store API refuses (`dashboard_user`). */
 export const basketQuery = queryOptions({
   queryKey: ["store", "basket"],
   staleTime: 0,
-  queryFn: async () => (await storeApi.GET("/api/store/basket")).data as Basket,
+  queryFn: async (): Promise<Basket> => {
+    try {
+      return (await storeApi.GET("/api/store/basket")).data as Basket;
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "dashboard_user") return NO_BASKET;
+      throw e;
+    }
+  },
 });
 
 export const settingsQuery = queryOptions({
