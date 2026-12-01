@@ -120,6 +120,28 @@ describe("HomepageSections", () => {
     expect(products).toContain("Ürün 7");
   });
 
+  it("gives a product slider six slides, picture thumbnails and a pause button", () => {
+    const cards = [1, 2, 3, 4, 5, 6, 7, 8].map((n) =>
+      card(n, {
+        image: { alt: `Foto ${n}`, sizes: [{ width: 400, url: `/media/p${n}.webp` }] },
+      } as Partial<ProductCard>),
+    );
+    const out = html([section({ id: "h", type: "slider", products: cards })]);
+
+    expect(out.match(/aria-roledescription="slide"/g)).toHaveLength(6);
+    expect(out.match(/<button[^>]*aria-label="Ürün \d"/g)).toHaveLength(6);
+    expect(out).not.toContain("Ürün 7");
+    // The thumbnail is the picture alone: the title shows on the slide only.
+    expect(out.match(/>Ürün 1</g)).toHaveLength(1);
+    expect(out).toContain("Kaydırmayı duraklat");
+  });
+
+  it("has no thumbnails or pause button for a single product", () => {
+    const out = html([section({ id: "h", type: "slider", products: [card(1)] })]);
+
+    expect(out).not.toContain("<button");
+  });
+
   it("shows the banner of a banner section", () => {
     expect(html([section({ id: "m", type: "banner", banners: [banner(3)] })])).toContain(
       'alt="Afiş 3"',
