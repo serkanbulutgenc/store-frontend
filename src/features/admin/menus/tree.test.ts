@@ -26,7 +26,7 @@ const row = (over: Partial<MenuItemRow> = {}): MenuItemRow => ({
   collection_id: null,
   campaign_page_id: null,
   include_subcategories: false,
-  legal_page: null,
+  static_page: null,
   builtin: null,
   url: null,
   label: "",
@@ -39,22 +39,10 @@ const row = (over: Partial<MenuItemRow> = {}): MenuItemRow => ({
 });
 
 describe("a Static page item", () => {
-  it("goes back under the new name when the API still says Legal page", () => {
-    const [body] = toBody([row({ target_type: "legal_page", legal_page: "kvkk" })]);
-    expect(body).toMatchObject({ target_type: "static_page", static_page: "kvkk" });
-    expect(body).not.toHaveProperty("legal_page");
-  });
-
-  it("keeps an item that already uses the new name", () => {
+  it("is sent back under the same name", () => {
     const [body] = toBody([row({ target_type: "static_page", static_page: "beden-rehberi" })]);
     expect(body).toMatchObject({ target_type: "static_page", static_page: "beden-rehberi" });
     expect(body).not.toHaveProperty("legal_page");
-  });
-
-  it("is the same page whichever name the API used", () => {
-    const old = row({ target_type: "legal_page", legal_page: "kvkk" });
-    const now = row({ target_type: "static_page", static_page: "kvkk" });
-    expect(isDirty([old], [now])).toBe(false);
   });
 });
 
