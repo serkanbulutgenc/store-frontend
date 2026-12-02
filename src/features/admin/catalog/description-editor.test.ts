@@ -57,9 +57,35 @@ describe("prefixLines", () => {
   });
 
   it("makes a heading of the cursor's line, h3 by default, and keeps the cursor in the text", () => {
-    const out = prefixLines(edit("önce\nbaşl|ık"), "heading");
+    const out = prefixLines(edit("önce\nbaşl|ık"), "h3");
     expect(out.text).toBe("önce\n### başlık");
     expect(show(out)).toBe("önce\n### başl|ık");
+  });
+});
+
+describe("prefixLines in a page editor", () => {
+  it("quotes every selected line and back", () => {
+    const quoted = prefixLines(edit("[bir\niki]"), "quote");
+    expect(quoted.text).toBe("> bir\n> iki");
+    expect(prefixLines(quoted, "quote").text).toBe("bir\niki");
+  });
+
+  it("puts list and heading markers inside a quote, where they toggle off again", () => {
+    expect(prefixLines(edit("[- bir]"), "quote").text).toBe("> - bir");
+    const listed = prefixLines(edit("[> bir]"), "bullet");
+    expect(listed.text).toBe("> - bir");
+    expect(prefixLines(listed, "bullet").text).toBe("> bir");
+    expect(prefixLines(edit("> bir|"), "h2").text).toBe("> ## bir");
+  });
+
+  it("does not quote an already quoted line twice", () => {
+    expect(prefixLines(edit("[> bir\niki]"), "quote").text).toBe("> bir\n> iki");
+  });
+
+  it("makes h1 and h2 headings, replacing another level, and toggles them off", () => {
+    expect(prefixLines(edit("### bir|"), "h1").text).toBe("# bir");
+    expect(prefixLines(edit("# bir|"), "h2").text).toBe("## bir");
+    expect(prefixLines(edit("## bir|"), "h2").text).toBe("bir");
   });
 });
 
