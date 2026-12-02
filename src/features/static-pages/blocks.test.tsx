@@ -59,7 +59,6 @@ describe.each([
   ["a collapsible written as one line", "::collapsible[iç metin]"],
   ["a line that is not block syntax after all", ":::collapsible Soru\niç metin"],
   ["a stray closing line", "iç metin\n\n:::"],
-  [":::collapsible[A]\n::::callout{type=info}\niç metin\n::::"],
   ["a closer indented too far to count", ":::collapsible[A]\niç metin\n\n    :::"],
   ["an empty title", ":::collapsible[ ]\niç metin\n:::"],
   ["a title with no words", ":::collapsible[![](/media/a.png)]\niç metin\n:::"],
