@@ -70,3 +70,46 @@ export function automaticSlug(title: string): string {
     .replace(/^-+|-+$/g, "");
   return slug || FALLBACK_SLUG;
 }
+
+/** Who is looking: the Owner decides, Staff write and send for approval. */
+export type Viewer = { owner: boolean };
+
+export type PageAction = "submit" | "withdraw";
+
+/** The status moves on offer to Staff. The API checks who sent a waiting page. */
+export function availableActions(p: Pick<State, "status">, who: Viewer): { action: PageAction }[] {
+  if (who.owner) return [];
+  if (p.status === "draft") return [{ action: "submit" }];
+  if (p.status === "pending_approval") return [{ action: "withdraw" }];
+  return [];
+}
+
+/** Where a save of the title and text goes: straight to the page, to its pending change (Staff
+ * editing a live page), or nowhere. */
+export type EditTarget = "page" | "pending-change" | "none";
+
+export function editTarget(p: State, who: Viewer): EditTarget {
+  if (who.owner) return p.status === "published" && p.has_pending_change ? "none" : "page";
+  if (p.is_required) return "none";
+  if (p.status === "draft") return "page";
+  if (p.status === "published") return "pending-change";
+  return "none";
+}
+
+/** The Owner may change the address any time. Staff only set it before the first publish: a
+ * page that never went live has no versions. The API refuses the rest. */
+export function slugEditable(p: Pick<State, "is_required">, who: Viewer, versions: number) {
+  return who.owner || (!p.is_required && versions === 0);
+}
+
+/** Why the form cannot be saved, or what a Staff save does; null when nothing needs saying. */
+export function editNote(p: State, who: Viewer): string | null {
+  if (who.owner) return editBlockedText(p);
+  if (p.is_required) return "Zorunlu sayfayı yalnızca sahip düzenleyebilir.";
+  if (p.status === "pending_approval") return "Onay bekleyen sayfa düzenlenemez; önce geri çekin.";
+  if (p.status === "unpublished")
+    return "Yayından kaldırılan sayfayı yalnızca sahip düzenleyebilir.";
+  if (p.status === "published")
+    return "Yayındaki sayfada yaptığınız değişiklik sahibin onayına gider; onaylanana kadar yayında olan sürüm görünür.";
+  return null;
+}

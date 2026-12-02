@@ -150,3 +150,31 @@ export function useChangePageSlug(page: string) {
     onSuccess: refresh,
   });
 }
+
+/** A Staff draft goes to the Owner for approval. */
+export function useSubmitPage(page: string) {
+  const refresh = useRefreshPages();
+  return useMutation({
+    mutationFn: async () =>
+      (
+        await adminApi.POST("/api/admin/static-pages/{page}/submit", {
+          params: { path: { page } },
+        })
+      ).data as Page,
+    onSuccess: refresh,
+  });
+}
+
+/** Back to a draft; the API allows only the person who sent it. */
+export function useWithdrawPage(page: string) {
+  const refresh = useRefreshPages();
+  return useMutation({
+    mutationFn: async () =>
+      (
+        await adminApi.POST("/api/admin/static-pages/{page}/withdraw", {
+          params: { path: { page } },
+        })
+      ).data as Page,
+    onSuccess: refresh,
+  });
+}

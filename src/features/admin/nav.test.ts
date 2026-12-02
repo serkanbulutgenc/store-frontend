@@ -95,15 +95,16 @@ it("builds breadcrumbs for areas, details and sub-pages", () => {
   expect(breadcrumbs("/admin/nope")).toEqual([]);
 });
 
-it("shows the Sayfalar entry only with its permission (Owner, not Staff)", () => {
+it("shows the Sayfalar entry to whoever may edit pages: Owner and Staff", () => {
   const labels = (permissions: string[]) => visibleNav(me(permissions)).map((i) => i.label);
   expect(labels(["view_products", "manage_products"])).not.toContain("Sayfalar");
-  expect(labels(["manage_static_pages"])).toContain("Sayfalar");
+  expect(labels(["edit_static_pages"])).toContain("Sayfalar"); // Staff
+  expect(labels(["edit_static_pages", "manage_static_pages"])).toContain("Sayfalar");
   expect(labels(["manage_static_pages"])).not.toContain("Yasal sayfalar");
 });
 
 it("opens Sayfalar at /admin/pages", () => {
-  expect(visibleNav(me(["manage_static_pages"])).find((i) => i.label === "Sayfalar")?.to).toBe(
+  expect(visibleNav(me(["edit_static_pages"])).find((i) => i.label === "Sayfalar")?.to).toBe(
     "/admin/pages",
   );
 });

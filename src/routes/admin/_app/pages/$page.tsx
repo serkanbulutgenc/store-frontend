@@ -6,7 +6,7 @@ import { pageAdminQuery, pageVersionsQuery } from "@/features/admin/pages/querie
 
 export const Route = createFileRoute("/admin/_app/pages/$page")({
   notFoundComponent: () => <NotFoundState home="/admin" />,
-  beforeLoad: ({ context }) => requirePermission(context.me, "manage_static_pages"),
+  beforeLoad: ({ context }) => requirePermission(context.me, "edit_static_pages"),
   loader: ({ context, params }) =>
     Promise.all([
       context.queryClient.query(pageAdminQuery(params.page)),
@@ -14,6 +14,8 @@ export const Route = createFileRoute("/admin/_app/pages/$page")({
     ]),
   component: function PageRoute() {
     const { page } = Route.useParams();
-    return <PageEditor page={page} />;
+    const { me } = Route.useRouteContext();
+    if (!me) return null;
+    return <PageEditor page={page} me={me} />;
   },
 });
