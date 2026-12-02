@@ -63,6 +63,25 @@ describe("prefixLines", () => {
   });
 });
 
+describe("prefixLines in a page editor", () => {
+  it("quotes every selected line and back", () => {
+    const quoted = prefixLines(edit("[bir\niki]"), "quote");
+    expect(quoted.text).toBe("> bir\n> iki");
+    expect(prefixLines(quoted, "quote").text).toBe("bir\niki");
+  });
+
+  it("quotes a list without dropping its markers, and lists leave a quote's marker alone", () => {
+    expect(prefixLines(edit("[- bir]"), "quote").text).toBe("> - bir");
+    expect(prefixLines(edit("[> bir]"), "bullet").text).toBe("- > bir");
+  });
+
+  it("makes h1 and h2 headings, replacing another level, and toggles them off", () => {
+    expect(prefixLines(edit("### bir|"), "h1").text).toBe("# bir");
+    expect(prefixLines(edit("# bir|"), "h2").text).toBe("## bir");
+    expect(prefixLines(edit("## bir|"), "h2").text).toBe("bir");
+  });
+});
+
 describe("insertLink", () => {
   it("makes the selection the link text and selects the address to type", () => {
     expect(show(insertLink(edit("bkz [kılavuz] son")))).toBe("bkz [kılavuz]([https://]) son");

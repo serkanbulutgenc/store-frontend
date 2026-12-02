@@ -9,50 +9,23 @@ import {
   ListOrdered,
   Table,
 } from "lucide-react";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ProductDescription } from "@/features/catalog/components/product-description";
 import { cn } from "@/lib/utils";
 import { Field } from "../../forms/field";
+import { bold, italic, ToolButton, useTextEdits } from "../../forms/markdown-toolbar";
 import {
-  type Edit,
   imagesMissingAlt,
   insertImage,
   insertLink,
   insertTable,
   prefixLines,
-  wrapSelection,
 } from "../description-editor";
 import { uploadDescriptionImage } from "../description-image";
 import { DESCRIPTION_MAX, descriptionLength } from "../schemas";
-
-function ToolButton({
-  label,
-  onClick,
-  disabled,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
-  );
-}
 
 /**
  * A Product's Description: a Markdown textarea with a toolbar, a preview that uses the
@@ -71,35 +44,10 @@ export function DescriptionEditor({
   label?: string;
 }) {
   const value = (field.state.value ?? "") as string;
-  const area = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
-  const selectAfter = useRef<{ start: number; end: number } | null>(null);
   const [preview, setPreview] = useState(false);
   const [uploading, setUploading] = useState(false);
-
-  // The textarea is controlled, so a new selection can only be set once the new text is in.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs after each text change
-  useLayoutEffect(() => {
-    const next = selectAfter.current;
-    if (!next || !area.current) return;
-    selectAfter.current = null;
-    area.current.focus();
-    area.current.setSelectionRange(next.start, next.end);
-  }, [value]);
-
-  function apply(change: (edit: Edit) => Edit) {
-    const el = area.current;
-    // An upload can finish while the preview is showing and the textarea is gone: the image
-    // then goes at the end of the text instead of being lost.
-    const text = el ? el.value : ((field.state.value ?? "") as string);
-    const next = change(
-      el
-        ? { text, start: el.selectionStart, end: el.selectionEnd }
-        : { text, start: text.length, end: text.length },
-    );
-    if (el) selectAfter.current = { start: next.start, end: next.end };
-    field.handleChange(next.text);
-  }
+  const { ref, apply, onKeyDown } = useTextEdits(value, field.handleChange);
 
   async function upload(file: File) {
     setUploading(true);
@@ -122,18 +70,10 @@ export function DescriptionEditor({
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-1">
           <div role="toolbar" aria-label="Biçimlendirme" className="flex flex-wrap gap-0.5">
-            <ToolButton
-              label="Kalın (Ctrl+B)"
-              disabled={tools}
-              onClick={() => apply((e) => wrapSelection(e, "**", "kalın metin"))}
-            >
+            <ToolButton label="Kalın (Ctrl+B)" disabled={tools} onClick={() => apply(bold)}>
               <Bold aria-hidden className="size-4" />
             </ToolButton>
-            <ToolButton
-              label="İtalik (Ctrl+I)"
-              disabled={tools}
-              onClick={() => apply((e) => wrapSelection(e, "*", "italik metin"))}
-            >
+            <ToolButton label="İtalik (Ctrl+I)" disabled={tools} onClick={() => apply(italic)}>
               <Italic aria-hidden className="size-4" />
             </ToolButton>
             <ToolButton
@@ -220,7 +160,7 @@ export function DescriptionEditor({
           </div>
         ) : (
           <Textarea
-            ref={area}
+            ref={ref}
             id={field.name}
             name={field.name}
             value={value}
@@ -229,16 +169,7 @@ export function DescriptionEditor({
             aria-invalid={field.state.meta.errors.length > 0}
             onBlur={field.handleBlur}
             onChange={(e) => field.handleChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (!(e.ctrlKey || e.metaKey)) return;
-              if (e.key === "b") {
-                e.preventDefault();
-                apply((x) => wrapSelection(x, "**", "kalın metin"));
-              } else if (e.key === "i") {
-                e.preventDefault();
-                apply((x) => wrapSelection(x, "*", "italik metin"));
-              }
-            }}
+            onKeyDown={onKeyDown}
           />
         )}
 

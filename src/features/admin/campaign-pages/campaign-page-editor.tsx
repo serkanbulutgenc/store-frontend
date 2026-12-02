@@ -278,6 +278,7 @@ export function FieldsForm({
           <MarkdownField
             kind="campaign"
             id={ids.text}
+            disabled={readOnly || saving}
             maxLength={DESCRIPTION_MAX}
             invalid={!!errors.description}
             value={description}

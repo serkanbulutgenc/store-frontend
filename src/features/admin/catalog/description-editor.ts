@@ -35,19 +35,31 @@ export function wrapSelection(edit: Edit, marker: string, placeholder: string): 
   };
 }
 
-export type LineKind = "bullet" | "number" | "heading";
+export type LineKind = "bullet" | "number" | "heading" | "h1" | "h2" | "quote";
 
 const OWN_MARKER: Record<LineKind, RegExp> = {
   bullet: /^- /,
   number: /^\d+\. /,
   heading: /^### /,
+  h1: /^# /,
+  h2: /^## /,
+  quote: /^> ?/,
 };
 // Any list or heading marker, so switching from a bullet to a number replaces it.
 const ANY_MARKER = /^(?:#{1,6} |[-*+] |\d+[.)] )/;
 
+const MARKER: Record<Exclude<LineKind, "number">, string> = {
+  bullet: "- ",
+  heading: "### ",
+  h1: "# ",
+  h2: "## ",
+  quote: "> ",
+};
+
 /**
- * Heading (h3, the smallest the page allows below its own h1 and h2), bullet or numbered list
- * on every line touched by the selection. Applying it to lines that already have it removes it.
+ * A heading (`heading` is h3, the Description's only one), list or quote marker on every line
+ * touched by the selection. Applying it to lines that already have it removes it. A quote goes
+ * around whatever the line already is; the others replace a heading or list marker.
  */
 export function prefixLines(edit: Edit, kind: LineKind): Edit {
   const { text, start, end } = edit;
@@ -61,10 +73,10 @@ export function prefixLines(edit: Edit, kind: LineKind): Edit {
   let n = 0;
   const changed = lines.map((line) => {
     if (line.trim() === "") return line;
-    const bare = line.replace(remove ? OWN_MARKER[kind] : ANY_MARKER, "");
-    if (remove) return bare;
+    if (remove) return line.replace(OWN_MARKER[kind], "");
+    const bare = kind === "quote" ? line : line.replace(ANY_MARKER, "");
     n++;
-    return `${kind === "bullet" ? "- " : kind === "number" ? `${n}. ` : "### "}${bare}`;
+    return `${kind === "number" ? `${n}. ` : MARKER[kind]}${bare}`;
   });
   const joined = changed.join("\n");
   const result = text.slice(0, lineStart) + joined + text.slice(lineEnd);
