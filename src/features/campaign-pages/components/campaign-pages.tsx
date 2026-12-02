@@ -78,7 +78,7 @@ export function CampaignPageView({ page }: { page: CampaignPage }) {
       )}
       {page.description && (
         <div className="mb-6">
-          <Markdown page="campaign" source={page.description} />
+          <Markdown kind="campaign" source={page.description} />
         </div>
       )}
       {page.items.length > 0 && <ProductGrid products={page.items} dimSoldOut />}

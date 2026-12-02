@@ -1,14 +1,13 @@
-import type { ComponentProps } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import {
   DESCRIPTION_ELEMENTS,
   descriptionComponents,
-  isSitePath,
+  heading,
+  SafeLink,
   urlTransform,
 } from "@/features/catalog/components/product-description";
 import { remarkGfmTables } from "@/features/catalog/remark-gfm-tables";
-import { cn } from "@/lib/utils";
 
 export type PageKind = "static" | "campaign";
 
@@ -23,11 +22,6 @@ const lists: Components = {
     </ol>
   ),
 };
-
-const heading = (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6", className: string) =>
-  function Heading({ children }: ComponentProps<"h1">) {
-    return <Tag className={className}>{children}</Tag>;
-  };
 
 // A Static page has no title of its own on screen: its # is the page's h1.
 const staticComponents: Components = {
@@ -44,18 +38,11 @@ const staticComponents: Components = {
       {children}
     </blockquote>
   ),
-  a: ({ href, children }) =>
-    href ? (
-      <a
-        href={href}
-        rel={isSitePath(href) ? undefined : "nofollow noopener"}
-        className="text-primary underline"
-      >
-        {children}
-      </a>
-    ) : (
-      children
-    ),
+  a: ({ href, children }) => (
+    <SafeLink href={href} className="text-primary underline">
+      {children}
+    </SafeLink>
+  ),
 };
 
 // A Campaign page shows its title above the text, so the Description's headings (h3 down) fit.
@@ -67,24 +54,26 @@ const campaignComponents: Components = {
   ),
 };
 
+const KINDS: Record<PageKind, { className: string; components: Components }> = {
+  static: { className: "space-y-4 leading-relaxed", components: staticComponents },
+  campaign: {
+    className: "max-w-3xl space-y-3 text-muted-foreground",
+    components: campaignComponents,
+  },
+};
+
 /** The text of a Static page or a Campaign page: Markdown, rendered safely, never as raw HTML.
  * The Storefront and the editors' previews both use it. Links and images follow the same rules
  * as a Product Description. */
-export function Markdown({ page, source }: { page: PageKind; source: string }) {
+export function Markdown({ kind, source }: { kind: PageKind; source: string }) {
   return (
-    <div
-      className={cn(
-        page === "static"
-          ? "space-y-4 leading-relaxed"
-          : "max-w-3xl space-y-3 text-muted-foreground",
-      )}
-    >
+    <div className={KINDS[kind].className}>
       <ReactMarkdown
         skipHtml
         urlTransform={urlTransform}
         allowedElements={ALLOWED_ELEMENTS}
         unwrapDisallowed
-        components={page === "static" ? staticComponents : campaignComponents}
+        components={KINDS[kind].components}
         remarkPlugins={[remarkGfmTables, remarkBreaks]}
       >
         {source}

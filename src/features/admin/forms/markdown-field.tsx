@@ -6,7 +6,7 @@ import { Markdown, type PageKind } from "@/features/static-pages/markdown";
 /** A Markdown text box with a Yazı / Önizleme toggle, as in the Product Description: one box that
  * is either the text or its preview, never both. The preview uses the storefront's renderer. */
 export function MarkdownField({
-  page,
+  kind,
   id,
   name,
   value,
@@ -17,7 +17,7 @@ export function MarkdownField({
   invalid,
   disabled,
 }: {
-  page: PageKind;
+  kind: PageKind;
   id: string;
   name?: string;
   value: string;
@@ -54,7 +54,7 @@ export function MarkdownField({
       {preview ? (
         <div className="min-h-24 rounded-md border p-3" data-testid="markdown-preview">
           {value.trim() ? (
-            <Markdown page={page} source={value} />
+            <Markdown kind={kind} source={value} />
           ) : (
             <p className="text-muted-foreground">Önizlenecek bir şey yok.</p>
           )}

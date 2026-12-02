@@ -28,7 +28,7 @@ export const DESCRIPTION_ELEMENTS = [
   "td",
 ];
 
-const heading = (Tag: "h3" | "h4" | "h5" | "h6", className: string) =>
+export const heading = (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6", className: string) =>
   function Heading({ children }: ComponentProps<"h3">) {
     return <Tag className={className}>{children}</Tag>;
   };
@@ -39,13 +39,29 @@ const h3 = heading("h3", "mt-4 text-lg font-semibold text-foreground");
 const LINK_PROTOCOLS = /^(https?:|mailto:)/i;
 
 /** A path on this site. `//host` and `/\host` are other sites in disguise, so they are not. */
-export const isSitePath = (url: string) => url.startsWith("/") && !/^\/[/\\]/.test(url);
+const isSitePath = (url: string) => url.startsWith("/") && !/^\/[/\\]/.test(url);
 
 /** Links: http(s), mailto and our own pages. Images: only our own `/media/` files. */
 export function urlTransform(url: string, key: string): string {
   if (key === "href") return LINK_PROTOCOLS.test(url) || isSitePath(url) ? url : "";
   if (key === "src") return url.startsWith("/media/") ? url : "";
   return "";
+}
+
+/** A link that survived `urlTransform`; one it emptied keeps its text only. */
+export function SafeLink({ href, children, className }: ComponentProps<"a">) {
+  return href ? (
+    <a
+      href={href}
+      // Only links that leave the site are nofollow.
+      rel={isSitePath(href) ? undefined : "nofollow noopener"}
+      className={className}
+    >
+      {children}
+    </a>
+  ) : (
+    children
+  );
 }
 
 export const descriptionComponents: Components = {
@@ -62,19 +78,11 @@ export const descriptionComponents: Components = {
     src ? (
       <img src={src} alt={alt ?? ""} loading="lazy" className="h-auto max-w-full rounded-md" />
     ) : null,
-  a: ({ href, children }) =>
-    href ? (
-      <a
-        href={href}
-        // Only links that leave the site are nofollow.
-        rel={isSitePath(href) ? undefined : "nofollow noopener"}
-        className="underline underline-offset-4"
-      >
-        {children}
-      </a>
-    ) : (
-      children
-    ),
+  a: ({ href, children }) => (
+    <SafeLink href={href} className="underline underline-offset-4">
+      {children}
+    </SafeLink>
+  ),
   h1: h3,
   h2: h3,
   h3,

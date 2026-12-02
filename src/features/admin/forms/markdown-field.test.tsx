@@ -11,7 +11,7 @@ describe("MarkdownField preview", () => {
     ["static", "H1"],
     ["campaign", "H3"],
   ] as const)("shows a %s page as the Storefront will", async (page, tag) => {
-    render(<MarkdownField page={page} id="t" value="# Başlık" onChange={() => {}} />);
+    render(<MarkdownField kind={page} id="t" value="# Başlık" onChange={() => {}} />);
     await userEvent.click(screen.getByRole("button", { name: "Önizleme" }));
     expect(screen.getByText("Başlık").tagName).toBe(tag);
   });

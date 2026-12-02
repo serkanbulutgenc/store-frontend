@@ -5,7 +5,7 @@ import { Markdown, type PageKind } from "./markdown";
 
 const dom = (source: string, page: PageKind = "static") => {
   const box = document.createElement("div");
-  box.innerHTML = renderToStaticMarkup(<Markdown page={page} source={source} />);
+  box.innerHTML = renderToStaticMarkup(<Markdown kind={page} source={source} />);
   return box;
 };
 const tags = (box: HTMLElement) =>
