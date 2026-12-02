@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ProductGrid } from "@/features/catalog/components/product-card";
-import { ProductDescription } from "@/features/catalog/components/product-description";
 import { ProductImage } from "@/features/catalog/components/product-image";
+import { Markdown } from "@/features/static-pages/markdown";
 import { formatDate } from "@/lib/format";
 import type { CampaignPage, CampaignPageRow } from "../queries";
 
@@ -78,7 +78,7 @@ export function CampaignPageView({ page }: { page: CampaignPage }) {
       )}
       {page.description && (
         <div className="mb-6">
-          <ProductDescription source={page.description} />
+          <Markdown page="campaign" source={page.description} />
         </div>
       )}
       {page.items.length > 0 && <ProductGrid products={page.items} dimSoldOut />}

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_storefront/$slug")({
     const page = Route.useLoaderData();
     return (
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <Markdown source={page.body} />
+        <Markdown page="static" source={page.body} />
         <p className="mt-8 text-muted-foreground">Sürüm {page.version}</p>
       </main>
     );

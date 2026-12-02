@@ -1,76 +1,94 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkBreaks from "remark-breaks";
+import {
+  DESCRIPTION_ELEMENTS,
+  descriptionComponents,
+  isSitePath,
+  urlTransform,
+} from "@/features/catalog/components/product-description";
+import { remarkGfmTables } from "@/features/catalog/remark-gfm-tables";
+import { cn } from "@/lib/utils";
 
-/** Inline `**bold**` and `[text](url)`; no raw HTML ever reaches the page. */
-function inline(text: string): ReactNode[] {
-  const out: ReactNode[] = [];
-  const re = /\*\*(.+?)\*\*|\[(.+?)\]\((.+?)\)/g;
-  let last = 0;
-  for (const m of text.matchAll(re)) {
-    if (m.index > last) out.push(text.slice(last, m.index));
-    if (m[1] !== undefined) out.push(<strong key={m.index}>{m[1]}</strong>);
-    else if (m[3] !== undefined && /^(https?:\/\/|\/(?!\/)|mailto:)/.test(m[3]))
-      out.push(
-        <a key={m.index} href={m[3]} className="text-primary underline">
-          {m[2]}
-        </a>,
-      );
-    else out.push(m[0]);
-    last = m.index + m[0].length;
-  }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
-}
+export type PageKind = "static" | "campaign";
 
-/** Tiny Markdown subset for the Static pages: headings, paragraphs, lists, quotes. */
-export function Markdown({ source }: { source: string }) {
-  const blocks = source.trim().split(/\n{2,}/);
+const ALLOWED_ELEMENTS = [...DESCRIPTION_ELEMENTS, "blockquote"];
+
+// Tailwind's reset removes list markers, so they are put back here.
+const lists: Components = {
+  ul: ({ children }) => <ul className="list-disc space-y-1 pl-5">{children}</ul>,
+  ol: ({ children, start }) => (
+    <ol start={start} className="list-decimal space-y-1 pl-5">
+      {children}
+    </ol>
+  ),
+};
+
+const heading = (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6", className: string) =>
+  function Heading({ children }: ComponentProps<"h1">) {
+    return <Tag className={className}>{children}</Tag>;
+  };
+
+// A Static page has no title of its own on screen: its # is the page's h1.
+const staticComponents: Components = {
+  ...descriptionComponents,
+  ...lists,
+  h1: heading("h1", "text-2xl font-semibold"),
+  h2: heading("h2", "text-xl font-semibold"),
+  h3: heading("h3", "text-lg font-semibold"),
+  h4: heading("h4", "font-semibold"),
+  h5: heading("h5", "text-sm font-semibold"),
+  h6: heading("h6", "text-sm font-medium"),
+  blockquote: ({ children }) => (
+    <blockquote className="space-y-2 rounded-md bg-muted px-3 py-2 text-muted-foreground">
+      {children}
+    </blockquote>
+  ),
+  a: ({ href, children }) =>
+    href ? (
+      <a
+        href={href}
+        rel={isSitePath(href) ? undefined : "nofollow noopener"}
+        className="text-primary underline"
+      >
+        {children}
+      </a>
+    ) : (
+      children
+    ),
+};
+
+// A Campaign page shows its title above the text, so the Description's headings (h3 down) fit.
+const campaignComponents: Components = {
+  ...descriptionComponents,
+  ...lists,
+  blockquote: ({ children }) => (
+    <blockquote className="space-y-2 rounded-md bg-muted px-3 py-2">{children}</blockquote>
+  ),
+};
+
+/** The text of a Static page or a Campaign page: Markdown, rendered safely, never as raw HTML.
+ * The Storefront and the editors' previews both use it. Links and images follow the same rules
+ * as a Product Description. */
+export function Markdown({ page, source }: { page: PageKind; source: string }) {
   return (
-    <div className="space-y-4 leading-relaxed">
-      {blocks.map((block, i) => {
-        const key = `${i}-${block.slice(0, 12)}`;
-        const heading = /^(#{1,3})\s+(.*)$/.exec(block);
-        if (heading) {
-          const level = (heading[1] as string).length;
-          const text = inline(heading[2] as string);
-          if (level === 1)
-            return (
-              <h1 key={key} className="text-2xl font-semibold">
-                {text}
-              </h1>
-            );
-          if (level === 2)
-            return (
-              <h2 key={key} className="text-xl font-semibold">
-                {text}
-              </h2>
-            );
-          return (
-            <h3 key={key} className="text-lg font-semibold">
-              {text}
-            </h3>
-          );
-        }
-        const lines = block.split("\n");
-        if (lines.every((l) => /^[-*]\s+/.test(l)))
-          return (
-            <ul key={key} className="list-disc space-y-1 pl-5">
-              {lines.map((l) => (
-                <li key={l}>{inline(l.replace(/^[-*]\s+/, ""))}</li>
-              ))}
-            </ul>
-          );
-        if (lines.every((l) => l.startsWith(">")))
-          return (
-            <blockquote key={key} className="rounded-md bg-muted px-3 py-2 text-muted-foreground">
-              {inline(lines.map((l) => l.replace(/^>\s?/, "")).join(" "))}
-            </blockquote>
-          );
-        return (
-          <p key={key} className="whitespace-pre-line">
-            {inline(block)}
-          </p>
-        );
-      })}
+    <div
+      className={cn(
+        page === "static"
+          ? "space-y-4 leading-relaxed"
+          : "max-w-3xl space-y-3 text-muted-foreground",
+      )}
+    >
+      <ReactMarkdown
+        skipHtml
+        urlTransform={urlTransform}
+        allowedElements={ALLOWED_ELEMENTS}
+        unwrapDisallowed
+        components={page === "static" ? staticComponents : campaignComponents}
+        remarkPlugins={[remarkGfmTables, remarkBreaks]}
+      >
+        {source}
+      </ReactMarkdown>
     </div>
   );
 }

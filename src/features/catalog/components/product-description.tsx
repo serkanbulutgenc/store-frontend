@@ -4,7 +4,7 @@ import remarkBreaks from "remark-breaks";
 import { remarkGfmTables } from "../remark-gfm-tables";
 
 /** The only elements a Description may produce. Anything else keeps its text only. */
-const ALLOWED_ELEMENTS = [
+export const DESCRIPTION_ELEMENTS = [
   "p",
   "strong",
   "em",
@@ -39,16 +39,16 @@ const h3 = heading("h3", "mt-4 text-lg font-semibold text-foreground");
 const LINK_PROTOCOLS = /^(https?:|mailto:)/i;
 
 /** A path on this site. `//host` and `/\host` are other sites in disguise, so they are not. */
-const isSitePath = (url: string) => url.startsWith("/") && !/^\/[/\\]/.test(url);
+export const isSitePath = (url: string) => url.startsWith("/") && !/^\/[/\\]/.test(url);
 
 /** Links: http(s), mailto and our own pages. Images: only our own `/media/` files. */
-function urlTransform(url: string, key: string): string {
+export function urlTransform(url: string, key: string): string {
   if (key === "href") return LINK_PROTOCOLS.test(url) || isSitePath(url) ? url : "";
   if (key === "src") return url.startsWith("/media/") ? url : "";
   return "";
 }
 
-const components: Components = {
+export const descriptionComponents: Components = {
   // A wide table scrolls inside its own box instead of widening the page.
   table: ({ children }) => (
     <div className="overflow-x-auto">
@@ -90,9 +90,9 @@ export function ProductDescription({ source }: { source: string }) {
       <Markdown
         skipHtml
         urlTransform={urlTransform}
-        allowedElements={ALLOWED_ELEMENTS}
+        allowedElements={DESCRIPTION_ELEMENTS}
         unwrapDisallowed
-        components={components}
+        components={descriptionComponents}
         remarkPlugins={[remarkGfmTables, remarkBreaks]}
       >
         {source}
