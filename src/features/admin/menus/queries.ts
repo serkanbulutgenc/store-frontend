@@ -23,7 +23,7 @@ export const menuQuery = (key: MenuKey) =>
       (await adminApi.GET("/api/admin/menus/{key}", { params: { path: { key } } })).data as MenuRow,
   });
 
-/** Categories, Legal pages, Products and Brands whose name matches `q`. */
+/** Categories, Static pages, Products and Brands whose name matches `q`. */
 export const menuTargetsQuery = (q: string) =>
   queryOptions({
     queryKey: [...menuKeys.all, "targets", q],

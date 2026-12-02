@@ -3,17 +3,28 @@ import type { components } from "../../../../api/specs/openapi-admin";
 export type MenuItemRow = components["schemas"]["MenuItemOut"];
 export type MenuItemBody = components["schemas"]["MenuItemIn"];
 
+/**
+ * The key of the Static page an item or target points at. The API's answers still use the old
+ * name, `legal_page`, beside the new `static_page`; either may be set.
+ */
+export const pageOf = (i: { static_page?: string | null; legal_page?: string | null }) =>
+  i.static_page ?? i.legal_page ?? null;
+
+/** The target type under its new name: "legal_page" is the old name of "static_page". */
+export const currentType = (type: MenuItemBody["target_type"]): MenuItemBody["target_type"] =>
+  type === "legal_page" ? "static_page" : type;
+
 /** A saved item as the save request wants it: the Owner's own fields only. */
 export function toBody(items: MenuItemRow[]): MenuItemBody[] {
   return items.map((i) => ({
-    target_type: i.target_type,
+    target_type: currentType(i.target_type),
     category_id: i.category_id,
     product_id: i.product_id,
     brand_id: i.brand_id,
     collection_id: i.collection_id,
     campaign_page_id: i.campaign_page_id,
     include_subcategories: i.include_subcategories,
-    legal_page: i.legal_page,
+    static_page: pageOf(i),
     builtin: i.builtin,
     url: i.url,
     label: i.label,

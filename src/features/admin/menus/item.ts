@@ -18,7 +18,8 @@ export const URL_MAX = 500;
 /** Types whose target is picked from a list rather than typed or left out. */
 const PICKED: TargetType[] = [
   "category",
-  "legal_page",
+  "static_page",
+  "legal_page", // the API's old name for "static_page"
   "product",
   "brand",
   "collection",
@@ -60,7 +61,7 @@ export function checkItem(draft: ItemDraft): Partial<Record<"label" | "url" | "t
 
 export const TARGET_TYPES: { value: TargetType; label: string }[] = [
   { value: "category", label: "Kategori" },
-  { value: "legal_page", label: "Yasal sayfa" },
+  { value: "static_page", label: "Sayfa" },
   { value: "product", label: "Ürün" },
   { value: "brand", label: "Marka" },
   { value: "collection", label: "Koleksiyon" },
@@ -70,7 +71,10 @@ export const TARGET_TYPES: { value: TargetType; label: string }[] = [
   { value: "group", label: "Grup başlığı" },
 ];
 
-export const typeLabel = (t: TargetType) => TARGET_TYPES.find((x) => x.value === t)?.label ?? t;
+export const typeLabel = (t: TargetType) => {
+  const type = t === "legal_page" ? "static_page" : t; // the old name of "static_page"
+  return TARGET_TYPES.find((x) => x.value === type)?.label ?? t;
+};
 
 /** The Storefront's own pages, by the key the API knows them under. */
 export const BUILTIN_PAGES: { value: string; label: string }[] = [

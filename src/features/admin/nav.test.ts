@@ -95,11 +95,17 @@ it("builds breadcrumbs for areas, details and sub-pages", () => {
   expect(breadcrumbs("/admin/nope")).toEqual([]);
 });
 
-it("shows the Legal pages entry only with its permission (Owner, not Staff)", () => {
-  expect(visibleNav(me(["view_products", "manage_products"])).map((i) => i.label)).not.toContain(
-    "Yasal sayfalar",
+it("shows the Sayfalar entry only with its permission (Owner, not Staff)", () => {
+  const labels = (permissions: string[]) => visibleNav(me(permissions)).map((i) => i.label);
+  expect(labels(["view_products", "manage_products"])).not.toContain("Sayfalar");
+  expect(labels(["manage_static_pages"])).toContain("Sayfalar");
+  expect(labels(["manage_static_pages"])).not.toContain("Yasal sayfalar");
+});
+
+it("opens Sayfalar at /admin/pages", () => {
+  expect(visibleNav(me(["manage_static_pages"])).find((i) => i.label === "Sayfalar")?.to).toBe(
+    "/admin/pages",
   );
-  expect(visibleNav(me(["manage_legal_pages"])).map((i) => i.label)).toContain("Yasal sayfalar");
 });
 
 it("shows the Product classes entry only with its permission (Owner, not Staff)", () => {
