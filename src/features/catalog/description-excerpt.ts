@@ -10,7 +10,7 @@ const parser = unified().use(remarkParse).use(remarkGfmTables);
 const INLINE = new Set(["text", "inlineCode", "strong", "emphasis", "link", "linkReference"]);
 
 /** The words of a node: images and raw HTML contribute nothing. */
-function words(node: Nodes): string {
+export function words(node: Nodes): string {
   switch (node.type) {
     case "text":
     case "inlineCode":

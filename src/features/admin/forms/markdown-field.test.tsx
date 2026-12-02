@@ -12,10 +12,12 @@ function Editor({
   kind = "static",
   initial = "",
   disabled,
+  noBlocks,
 }: {
   kind?: PageKind;
   initial?: string;
   disabled?: boolean;
+  noBlocks?: boolean;
 }) {
   const [value, setValue] = useState(initial);
   return (
@@ -24,6 +26,7 @@ function Editor({
       id="t"
       value={value}
       disabled={disabled}
+      noBlocks={noBlocks}
       onChange={(e) => setValue(e.target.value)}
     />
   );
@@ -110,6 +113,38 @@ describe("MarkdownField toolbar", () => {
     render(<Editor initial="metin" />);
     await userEvent.click(button("Önizleme"));
     expect((button("Kalın (Ctrl+B)") as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("MarkdownField blocks", () => {
+  it.each([
+    ["Açılır bölüm", ":::collapsible[Soru başlığı]"],
+    ["Bilgi kutusu", ':::callout{type="info"}'],
+    ["Uyarı kutusu", ':::callout{type="warning"}'],
+  ])("Blok ekle inserts %s", async (item, opening) => {
+    render(<Editor />);
+    await userEvent.click(button("Blok ekle"));
+    await userEvent.click(screen.getByRole("menuitem", { name: item }));
+    expect(box().value.split("\n")[0]).toBe(opening);
+  });
+
+  it("cannot add a block to a read-only editor", () => {
+    render(<Editor disabled />);
+    expect((button("Blok ekle") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("warns about a broken block, and not about a good one", async () => {
+    render(<Editor initial={":::kutu\nx\n:::"} />);
+    expect(screen.getByRole("status").textContent).toContain("“kutu” adında bir blok yok");
+    await userEvent.clear(box());
+    await userEvent.type(box(), "Not:abc");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("has no block menu on a Required page, and warns about a pasted block", () => {
+    render(<Editor noBlocks initial={":::collapsible[S]\nx\n:::"} />);
+    expect(screen.queryByRole("button", { name: "Blok ekle" })).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain("Zorunlu sayfada blok");
   });
 });
 

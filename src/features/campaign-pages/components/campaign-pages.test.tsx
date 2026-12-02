@@ -145,6 +145,16 @@ describe("head", () => {
     expect(head.links).toEqual([]);
   });
 
+  it("describes and shares the page's words, without block syntax", () => {
+    const head = campaignPageHead(
+      page({ description: ":::callout{type=info}\n**Yaz** geldi.\n:::" }),
+      "https://x.test",
+    );
+
+    expect(head.meta).toContainEqual({ name: "description", content: "Yaz geldi." });
+    expect(head.meta).toContainEqual({ property: "og:description", content: "Yaz geldi." });
+  });
+
   it("uses the cover as the share image", () => {
     const head = campaignPageHead(page(), "https://x.test");
 

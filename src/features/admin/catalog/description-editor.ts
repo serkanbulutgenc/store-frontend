@@ -2,6 +2,8 @@
  * Text edits behind the Description toolbar. Each takes the textarea's text and selection and
  * returns the new text and selection, so the component only has to apply the result.
  */
+import type { CalloutType } from "@/features/static-pages/blocks";
+
 export type Edit = { text: string; start: number; end: number };
 
 /** How many `*` sit right before and after the selection (bold is 2, italics 1, both 3). */
@@ -133,6 +135,18 @@ export function insertImage(edit: Edit, url: string): Edit {
 
 export function insertTable(edit: Edit): Edit {
   return insertBlock(edit, "| Başlık 1 | Başlık 2 |\n| --- | --- |\n| Hücre | Hücre |", "Başlık 1");
+}
+
+// Content block templates (ADR 0014). Selected text becomes the block's body, never lost.
+export function insertCollapsible(edit: Edit): Edit {
+  const body = edit.text.slice(edit.start, edit.end) || "Yanıt metni";
+  const title = "Soru başlığı";
+  return insertBlock(edit, `:::collapsible[${title}]\n${body}\n:::`, title);
+}
+
+export function insertCallout(edit: Edit, type: CalloutType): Edit {
+  const body = edit.text.slice(edit.start, edit.end) || "Önemli not";
+  return insertBlock(edit, `:::callout{type="${type}"}\n${body}\n:::`, body);
 }
 
 /** Images the Dashboard should warn about: no alt text, or the placeholder left in. */
