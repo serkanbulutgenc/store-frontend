@@ -90,6 +90,13 @@ describe("MarkdownField toolbar", () => {
     expect(box().value).toBe(result);
   });
 
+  it("keeps the caret where it is when typing after a button that changed nothing", async () => {
+    render(<Editor />);
+    await userEvent.click(button("Madde listesi"));
+    await userEvent.type(box(), "ab");
+    expect(box().value).toBe("ab");
+  });
+
   it("cannot change a read-only editor", async () => {
     render(<Editor initial="metin" disabled />);
     for (const b of screen.getByRole("toolbar").querySelectorAll("button")) {

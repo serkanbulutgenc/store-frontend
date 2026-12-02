@@ -35,12 +35,12 @@ export function wrapSelection(edit: Edit, marker: string, placeholder: string): 
   };
 }
 
-export type LineKind = "bullet" | "number" | "heading" | "h1" | "h2" | "quote";
+export type LineKind = "bullet" | "number" | "h3" | "h1" | "h2" | "quote";
 
 const OWN_MARKER: Record<LineKind, RegExp> = {
   bullet: /^- /,
   number: /^\d+\. /,
-  heading: /^### /,
+  h3: /^### /,
   h1: /^# /,
   h2: /^## /,
   quote: /^> ?/,
@@ -50,16 +50,16 @@ const ANY_MARKER = /^(?:#{1,6} |[-*+] |\d+[.)] )/;
 
 const MARKER: Record<Exclude<LineKind, "number">, string> = {
   bullet: "- ",
-  heading: "### ",
+  h3: "### ",
   h1: "# ",
   h2: "## ",
   quote: "> ",
 };
 
 /**
- * A heading (`heading` is h3, the Description's only one), list or quote marker on every line
+ * A heading (h3 is the Description's only one), list or quote marker on every line
  * touched by the selection. Applying it to lines that already have it removes it. A quote goes
- * around whatever the line already is; the others replace a heading or list marker.
+ * around whatever the line already is; the others go inside it and replace a heading or list marker.
  */
 export function prefixLines(edit: Edit, kind: LineKind): Edit {
   const { text, start, end } = edit;
@@ -68,15 +68,22 @@ export function prefixLines(edit: Edit, kind: LineKind): Edit {
   const lineEnd = found === -1 ? text.length : found;
   const lines = text.slice(lineStart, lineEnd).split("\n");
   const filled = lines.filter((l) => l.trim() !== "");
-  const remove = filled.length > 0 && filled.every((l) => OWN_MARKER[kind].test(l));
+  // The other markers belong after a quote's, so it is set aside while they are changed.
+  const split = (line: string) => {
+    const quote = kind === "quote" ? "" : (/^(?:> ?)+/.exec(line)?.[0] ?? "");
+    return [quote, line.slice(quote.length)] as const;
+  };
+  const remove = filled.length > 0 && filled.every((l) => OWN_MARKER[kind].test(split(l)[1]));
 
   let n = 0;
   const changed = lines.map((line) => {
     if (line.trim() === "") return line;
-    if (remove) return line.replace(OWN_MARKER[kind], "");
-    const bare = kind === "quote" ? line : line.replace(ANY_MARKER, "");
+    const [quote, rest] = split(line);
+    if (remove) return quote + rest.replace(OWN_MARKER[kind], "");
+    if (kind === "quote" && OWN_MARKER.quote.test(rest)) return line;
+    const bare = kind === "quote" ? rest : rest.replace(ANY_MARKER, "");
     n++;
-    return `${kind === "number" ? `${n}. ` : MARKER[kind]}${bare}`;
+    return `${quote}${kind === "number" ? `${n}. ` : MARKER[kind]}${bare}`;
   });
   const joined = changed.join("\n");
   const result = text.slice(0, lineStart) + joined + text.slice(lineEnd);

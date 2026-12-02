@@ -60,7 +60,8 @@ export function useTextEdits(value: string, onText: (text: string) => void) {
         ? { text, start: el.selectionStart, end: el.selectionEnd }
         : { text, start: text.length, end: text.length },
     );
-    if (el) selectAfter.current = { start: next.start, end: next.end };
+    // Unchanged text renders nothing, and a selection left waiting would move the caret later.
+    if (el && next.text !== text) selectAfter.current = { start: next.start, end: next.end };
     onText(next.text);
   }
 

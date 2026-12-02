@@ -13,10 +13,16 @@ import { type FocusEventHandler, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Markdown, type PageKind } from "@/features/static-pages/markdown";
-import { type Edit, insertLink, insertTable, prefixLines } from "../catalog/description-editor";
+import {
+  type Edit,
+  insertLink,
+  insertTable,
+  type LineKind,
+  prefixLines,
+} from "../catalog/description-editor";
 import { bold, italic, ToolButton, useTextEdits } from "./markdown-toolbar";
 
-const line = (kind: Parameters<typeof prefixLines>[1]) => (e: Edit) => prefixLines(e, kind);
+const line = (kind: LineKind) => (e: Edit) => prefixLines(e, kind);
 
 const BEFORE_HEADINGS = [
   { label: "Kalın (Ctrl+B)", Icon: Bold, change: bold },
@@ -30,7 +36,7 @@ const HEADINGS: Record<PageKind, typeof BEFORE_HEADINGS> = {
     { label: "Sayfa başlığı", Icon: Heading1, change: line("h1") },
     { label: "Bölüm başlığı", Icon: Heading2, change: line("h2") },
   ],
-  campaign: [{ label: "Bölüm başlığı", Icon: Heading2, change: line("heading") }],
+  campaign: [{ label: "Bölüm başlığı", Icon: Heading2, change: line("h3") }],
 };
 
 const AFTER_HEADINGS = [

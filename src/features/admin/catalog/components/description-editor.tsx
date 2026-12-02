@@ -79,7 +79,7 @@ export function DescriptionEditor({
             <ToolButton
               label="Başlık"
               disabled={tools}
-              onClick={() => apply((e) => prefixLines(e, "heading"))}
+              onClick={() => apply((e) => prefixLines(e, "h3"))}
             >
               <Heading3 aria-hidden className="size-4" />
             </ToolButton>
