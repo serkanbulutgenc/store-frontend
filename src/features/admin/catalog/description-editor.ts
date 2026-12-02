@@ -2,6 +2,8 @@
  * Text edits behind the Description toolbar. Each takes the textarea's text and selection and
  * returns the new text and selection, so the component only has to apply the result.
  */
+import type { CalloutType } from "@/features/static-pages/blocks";
+
 export type Edit = { text: string; start: number; end: number };
 
 /** How many `*` sit right before and after the selection (bold is 2, italics 1, both 3). */
@@ -142,7 +144,7 @@ export function insertCollapsible(edit: Edit): Edit {
   return insertBlock(edit, `:::collapsible[${title}]\n${body}\n:::`, title);
 }
 
-export function insertCallout(edit: Edit, type: "info" | "warning"): Edit {
+export function insertCallout(edit: Edit, type: CalloutType): Edit {
   const body = edit.text.slice(edit.start, edit.end) || "Önemli not";
   return insertBlock(edit, `:::callout{type="${type}"}\n${body}\n:::`, body);
 }

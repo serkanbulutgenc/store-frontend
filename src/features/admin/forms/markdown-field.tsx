@@ -99,7 +99,7 @@ export function MarkdownField({
   );
   const warnings = noBlocks && hasContentBlock(value) ? [REQUIRED_WARNING] : blockProblems(value);
   // The menu hands focus back to its button as it closes, which would take it from the text.
-  const added = useRef(false);
+  const refocusText = useRef(false);
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1">
@@ -127,8 +127,8 @@ export function MarkdownField({
             <DropdownMenuContent
               align="start"
               onCloseAutoFocus={(e) => {
-                if (!added.current) return;
-                added.current = false;
+                if (!refocusText.current) return;
+                refocusText.current = false;
                 e.preventDefault();
                 ref.current?.focus();
               }}
@@ -137,7 +137,7 @@ export function MarkdownField({
                 <DropdownMenuItem
                   key={label}
                   onSelect={() => {
-                    added.current = true;
+                    refocusText.current = true;
                     apply(change);
                   }}
                 >

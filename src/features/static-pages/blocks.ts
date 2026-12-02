@@ -29,12 +29,18 @@ function sourceOf(node: RootContent, source: string): string {
   return source.slice(node.position?.start.offset, node.position?.end.offset);
 }
 
+/** The parser skips a leading byte-order mark without counting it, so positions in the text
+ * would be off by one: take it out first. */
+export const withoutBom = (markdown: string) => markdown.replace(/^\uFEFF/, "");
+
 /** The parser lets an unclosed block run to the end of the page. */
 function isClosed(node: ContainerDirective, source: string): boolean {
   const lines = sourceOf(node, source).trimEnd().split("\n");
   const opening = /^:+/.exec(lines[0] ?? "")?.[0].length ?? 3;
   const last = /^[\s>]*(:+)\s*$/.exec(lines.at(-1) ?? "")?.[1]?.length ?? 0;
-  return lines.length > 1 && last >= opening;
+  // A last line that also ends the last child closed that child, or is part of it.
+  const inner = node.children.at(-1)?.position?.end.line;
+  return lines.length > 1 && last >= opening && inner !== node.position?.end.line;
 }
 
 /** Turns a good block into its element and returns null, or says why it is not one. */
@@ -44,7 +50,8 @@ function build(node: ContainerDirective, source: string): string | null {
   if (!isClosed(node, source)) return "Bir blok “:::” satırıyla kapatılmamış.";
   if (node.name === "collapsible") {
     const label = node.children[0];
-    if (!isLabel(label)) return "Açılır bölümün başlığı eksik: :::collapsible[Başlık]";
+    if (!isLabel(label) || !words(label).trim())
+      return "Açılır bölümün başlığı eksik: :::collapsible[Başlık]";
     label.data = { ...label.data, hName: "summary" };
     node.data = { hName: "details" };
     return null;
@@ -90,7 +97,8 @@ const parser = unified().use(remarkParse).use(remarkGfmTables).use(remarkBlockSy
 /** What the editor warns about. Saving stays allowed. */
 export function blockProblems(markdown: string): string[] {
   const problems: string[] = [];
-  buildBlocks(parser.parse(markdown), markdown, problems);
+  const source = withoutBom(markdown);
+  buildBlocks(parser.parse(source), source, problems);
   return [...new Set(problems)];
 }
 
@@ -101,5 +109,7 @@ export const hasContentBlock = (markdown: string) => BLOCK_LINE.test(markdown);
 
 /** Page text as plain words, for places that cannot show it formatted: SEO. */
 export function pageExcerpt(markdown: string): string {
-  return words(parser.parse(markdown)).replace(/\s+/g, " ").trim();
+  return words(parser.parse(withoutBom(markdown)))
+    .replace(/\s+/g, " ")
+    .trim();
 }

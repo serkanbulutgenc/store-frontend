@@ -8,7 +8,7 @@ import {
   urlTransform,
 } from "@/features/catalog/components/product-description";
 import { remarkGfmTables } from "@/features/catalog/remark-gfm-tables";
-import { CALLOUT_LABELS, type CalloutType, remarkContentBlocks } from "./blocks";
+import { CALLOUT_LABELS, type CalloutType, remarkContentBlocks, withoutBom } from "./blocks";
 
 export type PageKind = "static" | "campaign";
 
@@ -109,7 +109,7 @@ export function Markdown({ kind, source }: { kind: PageKind; source: string }) {
         components={KINDS[kind].components}
         remarkPlugins={[remarkGfmTables, remarkContentBlocks, remarkBreaks]}
       >
-        {source}
+        {withoutBom(source)}
       </ReactMarkdown>
     </div>
   );

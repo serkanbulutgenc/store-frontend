@@ -22,6 +22,15 @@ describe("collapsible", () => {
   });
 });
 
+describe("a leading byte-order mark", () => {
+  it("does not break the block after it", () => {
+    const source = `\uFEFF${COLLAPSIBLE}`;
+    expect(dom(source).querySelector("details summary")?.textContent).toBe("Kargo ne zaman gelir?");
+    expect(blockProblems(source)).toEqual([]);
+    expect(hasContentBlock(source)).toBe(true);
+  });
+});
+
 describe("callout", () => {
   it.each([
     ["info", "Bilgi"],
@@ -50,6 +59,13 @@ describe.each([
   ["a collapsible written as one line", "::collapsible[iç metin]"],
   ["a line that is not block syntax after all", ":::collapsible Soru\niç metin"],
   ["a stray closing line", "iç metin\n\n:::"],
+  [
+    "an outer block whose only closer ends the inner one",
+    ":::collapsible[A]\n::::callout{type=info}\niç metin\n::::",
+  ],
+  ["a closer indented too far to count", ":::collapsible[A]\niç metin\n\n    :::"],
+  ["an empty title", ":::collapsible[ ]\niç metin\n:::"],
+  ["a title with no words", ":::collapsible[![](/media/a.png)]\niç metin\n:::"],
 ])("a broken block: %s", (_, source) => {
   it("shows its text plainly and is warned about", () => {
     const out = dom(source);
