@@ -13,7 +13,7 @@ import {
   typeLabel,
 } from "./item";
 import { type MenuTarget, menuTargetsQuery } from "./queries";
-import { cutOffNote, type MenuItemRow } from "./tree";
+import { currentType, cutOffNote, type MenuItemRow, pageOf } from "./tree";
 
 type Props = {
   /** The item being edited; absent when adding. */
@@ -35,16 +35,17 @@ const pickedFrom = (item?: MenuItemRow): MenuTarget | null =>
     item.brand_id ??
     item.collection_id ??
     item.campaign_page_id ??
-    item.legal_page) != null
+    pageOf(item)) != null
     ? {
-        target_type: item.target_type as MenuTarget["target_type"],
+        target_type: currentType(item.target_type) as MenuTarget["target_type"],
         target_label: item.target_label,
         category_id: item.category_id,
         product_id: item.product_id,
         brand_id: item.brand_id,
         collection_id: item.collection_id,
         campaign_page_id: item.campaign_page_id,
-        legal_page: item.legal_page,
+        static_page: pageOf(item),
+        legal_page: null,
       }
     : null;
 
@@ -61,7 +62,7 @@ export function ItemDialog({ open, ...props }: Props & { open: boolean }) {
 }
 
 function ItemForm({ item, depth, limit, subtreeDepth, onSave, onClose }: Props) {
-  const [type, setType] = useState<TargetType>(item?.target_type ?? "category");
+  const [type, setType] = useState<TargetType>(item ? currentType(item.target_type) : "category");
   const [picked, setPicked] = useState<MenuTarget | null>(pickedFrom(item));
   const [builtin, setBuiltin] = useState(item?.builtin ?? "");
   const [url, setUrl] = useState(item?.url ?? "");
@@ -72,13 +73,13 @@ function ItemForm({ item, depth, limit, subtreeDepth, onSave, onClose }: Props) 
 
   const searchable =
     type === "category" ||
-    type === "legal_page" ||
+    type === "static_page" ||
     type === "product" ||
     type === "brand" ||
     type === "collection" ||
     type === "campaign_page";
   const { data: found = [] } = useQuery({ ...menuTargetsQuery(q), enabled: searchable });
-  const matches = found.filter((t) => t.target_type === type).slice(0, 8);
+  const matches = found.filter((t) => currentType(t.target_type) === type).slice(0, 8);
 
   const draft: ItemDraft = {
     target_type: type,
@@ -105,7 +106,8 @@ function ItemForm({ item, depth, limit, subtreeDepth, onSave, onClose }: Props) 
       brand_id: type === "brand" ? (picked?.brand_id ?? null) : null,
       collection_id: type === "collection" ? (picked?.collection_id ?? null) : null,
       campaign_page_id: type === "campaign_page" ? (picked?.campaign_page_id ?? null) : null,
-      legal_page: type === "legal_page" ? (picked?.legal_page ?? null) : null,
+      static_page: type === "static_page" && picked ? pageOf(picked) : null,
+      legal_page: null,
       builtin: type === "builtin" ? builtin : null,
       url: type === "url" ? url.trim() : null,
       include_subcategories: type === "category" && include,
@@ -166,7 +168,7 @@ function ItemForm({ item, depth, limit, subtreeDepth, onSave, onClose }: Props) 
             ) : (
               matches.map((t) => (
                 <li
-                  key={`${t.target_type}-${t.category_id ?? t.product_id ?? t.brand_id ?? t.collection_id ?? t.campaign_page_id ?? t.legal_page}`}
+                  key={`${t.target_type}-${t.category_id ?? t.product_id ?? t.brand_id ?? t.collection_id ?? t.campaign_page_id ?? pageOf(t)}`}
                 >
                   <button
                     type="button"

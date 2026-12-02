@@ -25,8 +25,12 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   export_run: "Dışa aktarım",
   catalogue_import: "Katalog içe aktarma",
   account_deletion: "Hesap silme",
+  // The old names stay for entries written before Legal pages became Static pages.
   legal_page_published: "Yasal sayfa yayını",
   legal_slug_changed: "Yasal sayfa adresi",
+  static_page_published: "Sayfa yayını",
+  static_page_slug_changed: "Sayfa adresi",
+  static_page_deleted: "Sayfa silindi",
   review_approved: "Yorum onayı",
   review_rejected: "Yorum reddi",
   review_deleted: "Yorum silme",

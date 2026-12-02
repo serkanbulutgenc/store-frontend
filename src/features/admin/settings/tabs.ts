@@ -16,7 +16,7 @@ export type SettingsTab = {
   fields: FieldSpec[];
 };
 
-/** Tabs of the Settings form. `legal` has no fields: it only shows the read-only versions. */
+/** Tabs of the Settings form. `required_pages` has no fields: it only shows the read-only versions. */
 export const SETTINGS_TABS: SettingsTab[] = [
   {
     id: "shipping",
@@ -79,7 +79,7 @@ export const SETTINGS_TABS: SettingsTab[] = [
       },
     ],
   },
-  { id: "legal", label: "Yasal metin sürümleri", icon: FileText, fields: [] },
+  { id: "required_pages", label: "Zorunlu sayfa sürümleri", icon: FileText, fields: [] },
 ];
 
 /** Ids of the tabs that hold at least one field with an error. */

@@ -852,7 +852,7 @@ export interface paths {
         };
         /**
          * List Pages
-         * @description The current version of every Static page.
+         * @description The current version of every published Static page.
          */
         get: operations["static_pages_list_public"];
         put?: never;

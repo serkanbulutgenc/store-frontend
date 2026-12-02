@@ -4,42 +4,55 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiErrorToFormErrors } from "../forms/api-errors";
 import { bind, Field, FormMessage } from "../forms/field";
-import { useChangeLegalSlug } from "./queries";
+import { useChangePageSlug } from "./queries";
+import { automaticSlug, pagePath } from "./rules";
 import { slugFormSchema } from "./schemas";
 
 /** The earlier addresses of a page. Each one still opens the page, at its current address. */
-export function LegalRedirects({ redirects }: { redirects: string[] }) {
+export function PageRedirects({ redirects }: { redirects: string[] }) {
   if (redirects.length === 0)
     return <p className="text-muted-foreground">Henüz eski bir adres yok.</p>;
   return (
     <ul className="divide-y rounded-md border">
       {redirects.map((slug) => (
         <li key={slug} className="px-3 py-2 font-mono text-xs">
-          /yasal/{slug}
+          {pagePath(slug)}
         </li>
       ))}
     </ul>
   );
 }
 
-/** Owner only: change the page's address on the Storefront. The old one redirects to it. */
-export function LegalSlugEditor({
+/** Change the page's address on the Storefront; the old one redirects to it. */
+export function PageSlugEditor({
   page,
   slug,
+  title,
   redirects,
-  owner,
+  editable,
 }: {
   page: string;
   slug: string;
+  title: string;
   redirects: string[];
-  owner: boolean;
+  editable: boolean;
 }) {
-  if (!owner) return null;
-  return <SlugForm page={page} slug={slug} redirects={redirects} />;
+  if (!editable) return null;
+  return <SlugForm page={page} slug={slug} title={title} redirects={redirects} />;
 }
 
-function SlugForm({ page, slug, redirects }: { page: string; slug: string; redirects: string[] }) {
-  const change = useChangeLegalSlug(page);
+function SlugForm({
+  page,
+  slug,
+  title,
+  redirects,
+}: {
+  page: string;
+  slug: string;
+  title: string;
+  redirects: string[];
+}) {
+  const change = useChangePageSlug(page);
   const form = useForm({
     defaultValues: { slug },
     validators: {
@@ -51,9 +64,10 @@ function SlugForm({ page, slug, redirects }: { page: string; slug: string; redir
             fields: { slug: parsed.error.issues[0]?.message },
           };
         }
+        const next = parsed.data.slug === "" ? automaticSlug(title) : parsed.data.slug;
         if (
           !window.confirm(
-            `Adres /yasal/${parsed.data.slug} olsun mu? Eski adres bu sayfaya yönlendirmeye devam eder; menüler değişmez.`,
+            `Adres ${pagePath(next)} olsun mu? Eski adres bu sayfaya yönlendirmeye devam eder; menüler değişmez.`,
           )
         )
           return undefined;
@@ -84,9 +98,9 @@ function SlugForm({ page, slug, redirects }: { page: string; slug: string; redir
             <Field
               field={f}
               label="Adres"
-              hint="Küçük harf, rakam ve tire. Mağazada /yasal/adres olarak açılır."
+              hint="Küçük harf, rakam ve tire. Boş bırakırsanız başlıktan yeni bir adres yapılır."
             >
-              <Input {...bind(f)} />
+              <Input {...bind(f)} placeholder={automaticSlug(title)} />
             </Field>
           )}
         </form.Field>
@@ -103,7 +117,7 @@ function SlugForm({ page, slug, redirects }: { page: string; slug: string; redir
       </form>
       <div className="space-y-1">
         <h3 className="text-muted-foreground">Eski adresler (yeni adrese yönlendirir)</h3>
-        <LegalRedirects redirects={redirects} />
+        <PageRedirects redirects={redirects} />
       </div>
     </section>
   );

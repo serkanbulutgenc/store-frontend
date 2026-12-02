@@ -1712,7 +1712,8 @@ export interface paths {
         /**
          * List Pages
          * @deprecated
-         * @description The current version of every page, with the earlier addresses that redirect.
+         * @description The current version of every Required page, with the earlier addresses that
+         *     redirect.
          */
         get: operations["legal_pages_list"];
         put?: never;
@@ -2873,11 +2874,62 @@ export interface paths {
         };
         /**
          * List Pages
-         * @description The current version of every page, with the earlier addresses that redirect.
+         * @description Every page: the Required ones in their fixed order, then the others by title.
          */
         get: operations["static_pages_list"];
         put?: never;
+        /**
+         * Create Page
+         * @description A new draft. Without `slug` its address is made from the title.
+         */
+        post: operations["static_pages_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/static-pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Page */
+        get: operations["static_pages_get"];
+        put?: never;
         post?: never;
+        /**
+         * Delete Page
+         * @description Remove a page with its versions and addresses. 409 for a Required page and one
+         *     a Menu item points at.
+         */
+        delete: operations["static_pages_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Save Page
+         * @description Change the title or text. A published page's change is live at once, as its
+         *     next version; 422 when it changes nothing.
+         */
+        patch: operations["static_pages_save"];
+        trace?: never;
+    };
+    "/api/admin/static-pages/{page}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish Page
+         * @description A draft or unpublished page goes live. 422 when it has no text.
+         */
+        post: operations["static_pages_publish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2894,11 +2946,31 @@ export interface paths {
         get?: never;
         /**
          * Change Slug
-         * @description Give a page a new address. The old one keeps redirecting to it; the page's
-         *     versions and the Consent records that point at them do not move.
+         * @description Give a page a new address, or with an empty one a new one made from its title.
+         *     Addresses that were public keep redirecting to it.
          */
         put: operations["static_pages_change_slug"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/static-pages/{page}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unpublish Page
+         * @description Take a page off the Storefront; Required pages cannot be.
+         */
+        post: operations["static_pages_unpublish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2918,11 +2990,7 @@ export interface paths {
          */
         get: operations["static_pages_versions"];
         put?: never;
-        /**
-         * Publish Version
-         * @description Save the next version. It is live on the Storefront at once; 422 if unchanged.
-         */
-        post: operations["static_pages_publish"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3195,6 +3263,37 @@ export interface components {
              */
             updated_at: string;
         };
+        /** AdminStaticPage */
+        AdminStaticPage: {
+            /** Body */
+            body: string;
+            /** Has Pending Change */
+            has_pending_change: boolean;
+            /** Is Required */
+            is_required: boolean;
+            /** Page */
+            page: string;
+            /** Published At */
+            published_at: string | null;
+            /** Redirects */
+            redirects: string[];
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending_approval" | "published" | "unpublished";
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number | null;
+        };
         /** AdminStaticPageRow */
         AdminStaticPageRow: {
             /**
@@ -3217,6 +3316,33 @@ export interface components {
             title: string;
             /** Version */
             version: number;
+        };
+        /** AdminStaticPageSummary */
+        AdminStaticPageSummary: {
+            /** Has Pending Change */
+            has_pending_change: boolean;
+            /** Is Required */
+            is_required: boolean;
+            /** Page */
+            page: string;
+            /** Published At */
+            published_at: string | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending_approval" | "published" | "unpublished";
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number | null;
         };
         /** AdminStaticPageVersion */
         AdminStaticPageVersion: {
@@ -6774,6 +6900,28 @@ export interface components {
             name: string;
             /** Role */
             role: ("owner" | "staff") | null;
+        };
+        /** StaticPageIn */
+        StaticPageIn: {
+            /**
+             * Body
+             * @default
+             */
+            body: string;
+            /**
+             * Slug
+             * @default
+             */
+            slug: string;
+            /** Title */
+            title: string;
+        };
+        /** StaticPagePatch */
+        StaticPagePatch: {
+            /** Body */
+            body?: string | null;
+            /** Title */
+            title?: string | null;
         };
         /** StatusIn */
         StatusIn: {
@@ -11840,7 +11988,121 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminStaticPageRow"][];
+                    "application/json": components["schemas"]["AdminStaticPageSummary"][];
+                };
+            };
+        };
+    };
+    static_pages_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaticPageIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPage"];
+                };
+            };
+        };
+    };
+    static_pages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPage"];
+                };
+            };
+        };
+    };
+    static_pages_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    static_pages_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaticPagePatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPage"];
+                };
+            };
+        };
+    };
+    static_pages_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPage"];
                 };
             };
         };
@@ -11866,7 +12128,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminStaticPageRow"];
+                    "application/json": components["schemas"]["AdminStaticPage"];
+                };
+            };
+        };
+    };
+    static_pages_unpublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPage"];
                 };
             };
         };
@@ -11889,32 +12173,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminStaticPageRow"][];
-                };
-            };
-        };
-    };
-    static_pages_publish: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                page: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PublishIn"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminStaticPageVersion"];
                 };
             };
         };

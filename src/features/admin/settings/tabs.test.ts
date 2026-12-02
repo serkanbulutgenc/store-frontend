@@ -15,6 +15,10 @@ it("marks only the tabs that hold an invalid field", () => {
   expect(tabsWithErrors(SETTINGS_TABS, () => false).size).toBe(0);
 });
 
-it("keeps the read-only legal versions on their own tab", () => {
-  expect(SETTINGS_TABS.at(-1)).toMatchObject({ id: "legal", fields: [] });
+it("keeps the read-only Required page versions on their own tab", () => {
+  expect(SETTINGS_TABS.at(-1)).toMatchObject({
+    id: "required_pages",
+    label: "Zorunlu sayfa sürümleri",
+    fields: [],
+  });
 });

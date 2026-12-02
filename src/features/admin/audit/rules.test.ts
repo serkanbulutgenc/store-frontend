@@ -18,6 +18,16 @@ describe("auditActionLabel for vouchers", () => {
   });
 });
 
+describe("auditActionLabel for Static pages", () => {
+  it("labels the actions the backend writes, and keeps the old Legal page ones for old entries", () => {
+    expect(auditActionLabel("static_page_published")).toBe("Sayfa yayını");
+    expect(auditActionLabel("static_page_slug_changed")).toBe("Sayfa adresi");
+    expect(auditActionLabel("static_page_deleted")).toBe("Sayfa silindi");
+    expect(auditActionLabel("legal_page_published")).toBe("Yasal sayfa yayını");
+    expect(auditActionLabel("legal_slug_changed")).toBe("Yasal sayfa adresi");
+  });
+});
+
 describe("formatSnapshot", () => {
   it("pretty-prints objects and treats null as empty", () => {
     expect(formatSnapshot({ a: 1 })).toBe('{\n  "a": 1\n}');

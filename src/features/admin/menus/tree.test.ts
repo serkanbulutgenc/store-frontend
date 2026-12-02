@@ -38,6 +38,26 @@ const row = (over: Partial<MenuItemRow> = {}): MenuItemRow => ({
   ...over,
 });
 
+describe("a Static page item", () => {
+  it("goes back under the new name when the API still says Legal page", () => {
+    const [body] = toBody([row({ target_type: "legal_page", legal_page: "kvkk" })]);
+    expect(body).toMatchObject({ target_type: "static_page", static_page: "kvkk" });
+    expect(body).not.toHaveProperty("legal_page");
+  });
+
+  it("keeps an item that already uses the new name", () => {
+    const [body] = toBody([row({ target_type: "static_page", static_page: "beden-rehberi" })]);
+    expect(body).toMatchObject({ target_type: "static_page", static_page: "beden-rehberi" });
+    expect(body).not.toHaveProperty("legal_page");
+  });
+
+  it("is the same page whichever name the API used", () => {
+    const old = row({ target_type: "legal_page", legal_page: "kvkk" });
+    const now = row({ target_type: "static_page", static_page: "kvkk" });
+    expect(isDirty([old], [now])).toBe(false);
+  });
+});
+
 describe("toBody", () => {
   it("sends a Campaign page item's id", () => {
     const [body] = toBody([row({ target_type: "campaign_page", campaign_page_id: 7 })]);
@@ -75,7 +95,7 @@ describe("toBody", () => {
         collection_id: null,
         campaign_page_id: null,
         include_subcategories: true,
-        legal_page: null,
+        static_page: null,
         builtin: null,
         url: null,
         label: "Mutfak",
@@ -89,7 +109,7 @@ describe("toBody", () => {
             collection_id: null,
             campaign_page_id: null,
             include_subcategories: false,
-            legal_page: null,
+            static_page: null,
             builtin: null,
             url: null,
             label: "",
@@ -106,7 +126,7 @@ describe("toBody", () => {
         collection_id: null,
         campaign_page_id: null,
         include_subcategories: false,
-        legal_page: null,
+        static_page: null,
         builtin: null,
         url: "https://example.com",
         label: "Blog",
