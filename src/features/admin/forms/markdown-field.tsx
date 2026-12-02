@@ -9,12 +9,21 @@ import {
   Quote,
   Table,
 } from "lucide-react";
-import { type FocusEventHandler, useState } from "react";
+import { type FocusEventHandler, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
+import { blockProblems, hasContentBlock } from "@/features/static-pages/blocks";
 import { Markdown, type PageKind } from "@/features/static-pages/markdown";
 import {
   type Edit,
+  insertCallout,
+  insertCollapsible,
   insertLink,
   insertTable,
   type LineKind,
@@ -47,9 +56,18 @@ const AFTER_HEADINGS = [
   { label: "Tablo", Icon: Table, change: insertTable },
 ];
 
+const BLOCKS = [
+  { label: "Açılır bölüm", change: insertCollapsible },
+  { label: "Bilgi kutusu", change: (e: Edit) => insertCallout(e, "info") },
+  { label: "Uyarı kutusu", change: (e: Edit) => insertCallout(e, "warning") },
+];
+
+const REQUIRED_WARNING = "Zorunlu sayfada blok kullanılamaz; bu haliyle kaydedilemez.";
+
 /** The text of a Static page or Campaign page: a Markdown textarea with a formatting toolbar and
  * a Yazı / Önizleme toggle, one box that is either the text or its preview, never both. The
- * preview uses the storefront's renderer. */
+ * preview uses the storefront's renderer. "Blok ekle" adds a Content block; a Required page has
+ * none (`noBlocks`). Broken blocks are warned about, and saving stays allowed. */
 export function MarkdownField({
   kind,
   id,
@@ -61,6 +79,7 @@ export function MarkdownField({
   maxLength,
   invalid,
   disabled,
+  noBlocks,
 }: {
   kind: PageKind;
   id: string;
@@ -72,11 +91,15 @@ export function MarkdownField({
   maxLength?: number;
   invalid?: boolean;
   disabled?: boolean;
+  noBlocks?: boolean;
 }) {
   const [preview, setPreview] = useState(false);
   const { ref, apply, onKeyDown } = useTextEdits(value, (text) =>
     onChange({ target: { value: text } }),
   );
+  const warnings = noBlocks && hasContentBlock(value) ? [REQUIRED_WARNING] : blockProblems(value);
+  // The menu hands focus back to its button as it closes, which would take it from the text.
+  const added = useRef(false);
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1">
@@ -94,6 +117,36 @@ export function MarkdownField({
             ),
           )}
         </div>
+        {!noBlocks && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" size="sm" variant="outline" disabled={disabled || preview}>
+                Blok ekle
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              onCloseAutoFocus={(e) => {
+                if (!added.current) return;
+                added.current = false;
+                e.preventDefault();
+                ref.current?.focus();
+              }}
+            >
+              {BLOCKS.map(({ label, change }) => (
+                <DropdownMenuItem
+                  key={label}
+                  onSelect={() => {
+                    added.current = true;
+                    apply(change);
+                  }}
+                >
+                  {label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
         <div className="ml-auto flex gap-1">
           <Button
             type="button"
@@ -138,6 +191,13 @@ export function MarkdownField({
           onChange={onChange}
           onKeyDown={onKeyDown}
         />
+      )}
+      {warnings.length > 0 && (
+        <ul role="status" className="text-sm text-amber-700">
+          {warnings.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
       )}
     </div>
   );

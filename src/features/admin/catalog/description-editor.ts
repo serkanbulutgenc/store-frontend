@@ -135,6 +135,18 @@ export function insertTable(edit: Edit): Edit {
   return insertBlock(edit, "| Başlık 1 | Başlık 2 |\n| --- | --- |\n| Hücre | Hücre |", "Başlık 1");
 }
 
+// Content block templates (ADR 0014). Selected text becomes the block's body, never lost.
+export function insertCollapsible(edit: Edit): Edit {
+  const body = edit.text.slice(edit.start, edit.end) || "Yanıt metni";
+  const title = "Soru başlığı";
+  return insertBlock(edit, `:::collapsible[${title}]\n${body}\n:::`, title);
+}
+
+export function insertCallout(edit: Edit, type: "info" | "warning"): Edit {
+  const body = edit.text.slice(edit.start, edit.end) || "Önemli not";
+  return insertBlock(edit, `:::callout{type="${type}"}\n${body}\n:::`, body);
+}
+
 /** Images the Dashboard should warn about: no alt text, or the placeholder left in. */
 export function imagesMissingAlt(markdown: string): number {
   let missing = 0;

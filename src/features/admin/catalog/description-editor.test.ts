@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   type Edit,
   imagesMissingAlt,
+  insertCallout,
+  insertCollapsible,
   insertImage,
   insertLink,
   insertTable,
@@ -119,6 +121,31 @@ describe("blocks: images and tables", () => {
 
     expect(out.text).toBe("| Başlık 1 | Başlık 2 |\n| --- | --- |\n| Hücre | Hücre |");
     expect(out.text.slice(out.start, out.end)).toBe("Başlık 1");
+  });
+});
+
+describe("Content block templates", () => {
+  it("inserts a filled-in collapsible with its title selected", () => {
+    const out = insertCollapsible(edit("önce|sonra"));
+
+    expect(out.text).toBe("önce\n\n:::collapsible[Soru başlığı]\nYanıt metni\n:::\n\nsonra");
+    expect(out.text.slice(out.start, out.end)).toBe("Soru başlığı");
+  });
+
+  it("inserts a callout of the type asked, with its text selected", () => {
+    const out = insertCallout(edit("|"), "warning");
+
+    expect(out.text).toBe(':::callout{type="warning"}\nÖnemli not\n:::');
+    expect(out.text.slice(out.start, out.end)).toBe("Önemli not");
+  });
+
+  it("puts the selected text inside the block instead of replacing it", () => {
+    expect(insertCollapsible(edit("[2-3 iş günü]")).text).toBe(
+      ":::collapsible[Soru başlığı]\n2-3 iş günü\n:::",
+    );
+    expect(insertCallout(edit("[Gecikme]"), "info").text).toBe(
+      ':::callout{type="info"}\nGecikme\n:::',
+    );
   });
 });
 

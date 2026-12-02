@@ -8,10 +8,41 @@ import {
   urlTransform,
 } from "@/features/catalog/components/product-description";
 import { remarkGfmTables } from "@/features/catalog/remark-gfm-tables";
+import { CALLOUT_LABELS, type CalloutType, remarkContentBlocks } from "./blocks";
 
 export type PageKind = "static" | "campaign";
 
-const ALLOWED_ELEMENTS = [...DESCRIPTION_ELEMENTS, "blockquote"];
+// `details`, `summary` and `aside` only ever come from Content blocks: raw HTML is skipped.
+const ALLOWED_ELEMENTS = [...DESCRIPTION_ELEMENTS, "blockquote", "details", "summary", "aside"];
+
+const CALLOUT_STYLES: Record<CalloutType, string> = {
+  info: "border-sky-300 bg-sky-50 text-sky-950",
+  warning: "border-amber-300 bg-amber-50 text-amber-950",
+};
+
+const blocks: Components = {
+  details: ({ children }) => (
+    <details className="min-w-0 space-y-3 break-words rounded-md border px-3 py-2">
+      {children}
+    </details>
+  ),
+  summary: ({ children }) => (
+    <summary className="cursor-pointer font-semibold text-foreground">{children}</summary>
+  ),
+  aside: ({ node, children }) => {
+    const type = node?.properties.dataType as CalloutType;
+    return (
+      <aside
+        role="note"
+        aria-label={CALLOUT_LABELS[type]}
+        data-type={type}
+        className={`min-w-0 space-y-3 break-words rounded-md border px-3 py-2 ${CALLOUT_STYLES[type]}`}
+      >
+        {children}
+      </aside>
+    );
+  },
+};
 
 // Tailwind's reset removes list markers, so they are put back here.
 const lists: Components = {
@@ -27,6 +58,7 @@ const lists: Components = {
 const staticComponents: Components = {
   ...descriptionComponents,
   ...lists,
+  ...blocks,
   h1: heading("h1", "text-2xl font-semibold"),
   h2: heading("h2", "text-xl font-semibold"),
   h3: heading("h3", "text-lg font-semibold"),
@@ -49,6 +81,7 @@ const staticComponents: Components = {
 const campaignComponents: Components = {
   ...descriptionComponents,
   ...lists,
+  ...blocks,
   blockquote: ({ children }) => (
     <blockquote className="space-y-2 rounded-md bg-muted px-3 py-2">{children}</blockquote>
   ),
@@ -74,7 +107,7 @@ export function Markdown({ kind, source }: { kind: PageKind; source: string }) {
         allowedElements={ALLOWED_ELEMENTS}
         unwrapDisallowed
         components={KINDS[kind].components}
-        remarkPlugins={[remarkGfmTables, remarkBreaks]}
+        remarkPlugins={[remarkGfmTables, remarkContentBlocks, remarkBreaks]}
       >
         {source}
       </ReactMarkdown>
