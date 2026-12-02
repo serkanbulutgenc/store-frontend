@@ -96,9 +96,22 @@ describe("BannerHero", () => {
     expect(out).toContain('loading="lazy"');
   });
 
+  it("shows the first six images, each with a thumbnail under the picture", () => {
+    const eight = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => banner(n));
+    const out = renderToStaticMarkup(<BannerHero banners={eight} />);
+    expect(out.match(/aria-roledescription="slide"/g)).toHaveLength(6);
+    expect(out.match(/görsele git/g)).toHaveLength(6);
+    expect(out).not.toContain("Afiş 7");
+    expect(out.indexOf('aria-label="1. görsele git"')).toBeGreaterThan(
+      out.lastIndexOf('aria-roledescription="slide"'),
+    );
+    expect(out).toContain('src="/media/b1-800.webp" alt=""');
+  });
+
   it("has no controls for a single image", () => {
     const out = renderToStaticMarkup(<BannerHero banners={[banner(1)]} />);
     expect(out).not.toContain("Sonraki");
     expect(out).not.toContain("duraklat");
+    expect(out).not.toContain("görsele git");
   });
 });

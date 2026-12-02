@@ -52,7 +52,7 @@ describe("toCheckoutBody", () => {
     const body = toCheckoutBody({ ...valid, cod_fee_consent: true }, { privacy_notice: "1" });
     expect(body.billing_address).toBeNull();
     expect(body.cod_fee_consent).toBe(false);
-    expect(body.legal_versions).toEqual({ privacy_notice: "1" });
+    expect(body.required_page_versions).toEqual({ privacy_notice: "1" });
   });
   it("sends billing when ticked", () => {
     const body = toCheckoutBody(

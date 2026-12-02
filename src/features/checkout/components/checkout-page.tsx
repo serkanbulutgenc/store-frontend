@@ -16,6 +16,7 @@ import {
   settingsQuery,
 } from "@/features/basket/queries";
 import { useVoucherField } from "@/features/basket/use-voucher-field";
+import { RequiredPageLink } from "@/features/static-pages/components/required-page-link";
 import { ApiError } from "@/lib/api/errors";
 import { formatTry } from "@/lib/format";
 import { useDebounced } from "@/lib/use-debounced";
@@ -29,7 +30,7 @@ import { checkoutSubmitErrors } from "../submit-errors";
 
 function useCheckoutForm(
   submit: (body: ReturnType<typeof toCheckoutBody>) => Promise<void>,
-  legalVersions: Record<string, string>,
+  pageVersions: Record<string, string>,
 ) {
   const qc = useQueryClient();
   return useForm({
@@ -38,11 +39,11 @@ function useCheckoutForm(
       onSubmit: checkoutSchema,
       onSubmitAsync: async ({ value, formApi }) => {
         try {
-          await submit(toCheckoutBody(value, legalVersions));
+          await submit(toCheckoutBody(value, pageVersions));
           return undefined;
         } catch (e) {
-          if (e instanceof ApiError && e.code === "legal_changed") {
-            // A Legal page was republished while the Shopper filled the form: pick up the new
+          if (e instanceof ApiError && e.code === "required_page_changed") {
+            // A Required page was republished while the Shopper filled the form: pick up the new
             // versions and ask for the contract to be accepted again.
             formApi.setFieldValue("contract_acknowledged", false);
             await qc.invalidateQueries({ queryKey: settingsQuery.queryKey });
@@ -197,13 +198,13 @@ export function CheckoutPage() {
   const navigate = useNavigate();
 
   // The versions current when the Shopper loaded the page: what they are shown and accept.
-  const legalVersionsShown = settings?.legal_versions ?? {};
+  const pageVersionsShown = settings?.required_page_versions ?? {};
   const form = useCheckoutForm(async (body) => {
     await place.mutateAsync(body);
     await navigate({ to: "/siparis-onayi" });
     // Only now that the page is gone is it safe to drop the consumed basket.
     qc.removeQueries({ queryKey: basketQuery.queryKey });
-  }, legalVersionsShown);
+  }, pageVersionsShown);
 
   // A signed-in Customer gets contact details and the default address filled in, once, and
   // only into fields they have not touched.
@@ -296,13 +297,9 @@ export function CheckoutPage() {
             </form.Field>
             <p className="text-muted-foreground">
               Kişisel verileriniz siparişinizi işlemek için kullanılır.{" "}
-              <Link
-                to="/yasal/$slug"
-                params={{ slug: "gizlilik-ve-kvkk" }}
-                className="text-primary underline"
-              >
+              <RequiredPageLink page="privacy_notice">
                 Gizlilik ve KVKK aydınlatma metni
-              </Link>
+              </RequiredPageLink>
             </p>
           </section>
 
@@ -427,35 +424,19 @@ export function CheckoutPage() {
           <p className="rounded-md bg-muted px-3 py-2 text-muted-foreground">
             Teslimattan itibaren 14 gün içinde cayma hakkınızı kullanabilirsiniz. Hijyen nedeniyle
             ambalajı açılmış iç giyim ürünleri iade edilemez.{" "}
-            <Link
-              to="/yasal/$slug"
-              params={{ slug: "iade-ve-cayma-kosullari" }}
-              className="text-primary underline"
-            >
-              Ayrıntılar
-            </Link>
+            <RequiredPageLink page="returns_withdrawal">Ayrıntılar</RequiredPageLink>
           </p>
 
           <form.Field name="contract_acknowledged">
             {(field) => (
               <Check field={field}>
-                <Link
-                  to="/yasal/$slug"
-                  params={{ slug: "mesafeli-satis-sozlesmesi" }}
-                  target="_blank"
-                  className="text-primary underline"
-                >
+                <RequiredPageLink page="distance_sales_contract" target="_blank">
                   Mesafeli satış sözleşmesini
-                </Link>{" "}
+                </RequiredPageLink>{" "}
                 ve{" "}
-                <Link
-                  to="/yasal/$slug"
-                  params={{ slug: "on-bilgilendirme-formu" }}
-                  target="_blank"
-                  className="text-primary underline"
-                >
+                <RequiredPageLink page="pre_information_form" target="_blank">
                   ön bilgilendirme formunu
-                </Link>{" "}
+                </RequiredPageLink>{" "}
                 okudum, onaylıyorum.
               </Check>
             )}

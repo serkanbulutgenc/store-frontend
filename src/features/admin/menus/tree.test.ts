@@ -26,7 +26,7 @@ const row = (over: Partial<MenuItemRow> = {}): MenuItemRow => ({
   collection_id: null,
   campaign_page_id: null,
   include_subcategories: false,
-  legal_page: null,
+  static_page: null,
   builtin: null,
   url: null,
   label: "",
@@ -36,6 +36,14 @@ const row = (over: Partial<MenuItemRow> = {}): MenuItemRow => ({
   not_shown_reason: null,
   children: [],
   ...over,
+});
+
+describe("a Static page item", () => {
+  it("is sent back under the same name", () => {
+    const [body] = toBody([row({ target_type: "static_page", static_page: "beden-rehberi" })]);
+    expect(body).toMatchObject({ target_type: "static_page", static_page: "beden-rehberi" });
+    expect(body).not.toHaveProperty("legal_page");
+  });
 });
 
 describe("toBody", () => {
@@ -75,7 +83,7 @@ describe("toBody", () => {
         collection_id: null,
         campaign_page_id: null,
         include_subcategories: true,
-        legal_page: null,
+        static_page: null,
         builtin: null,
         url: null,
         label: "Mutfak",
@@ -89,7 +97,7 @@ describe("toBody", () => {
             collection_id: null,
             campaign_page_id: null,
             include_subcategories: false,
-            legal_page: null,
+            static_page: null,
             builtin: null,
             url: null,
             label: "",
@@ -106,7 +114,7 @@ describe("toBody", () => {
         collection_id: null,
         campaign_page_id: null,
         include_subcategories: false,
-        legal_page: null,
+        static_page: null,
         builtin: null,
         url: "https://example.com",
         label: "Blog",

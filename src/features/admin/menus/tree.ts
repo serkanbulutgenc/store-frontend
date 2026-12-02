@@ -13,7 +13,7 @@ export function toBody(items: MenuItemRow[]): MenuItemBody[] {
     collection_id: i.collection_id,
     campaign_page_id: i.campaign_page_id,
     include_subcategories: i.include_subcategories,
-    legal_page: i.legal_page,
+    static_page: i.static_page,
     builtin: i.builtin,
     url: i.url,
     label: i.label,

@@ -140,10 +140,10 @@ export const NAV_GROUPS: NavGroup[] = [
         permission: "manage_settings",
       },
       {
-        label: "Yasal sayfalar",
-        to: "/admin/legal-pages",
+        label: "Sayfalar",
+        to: "/admin/pages",
         icon: Scale,
-        permission: "manage_legal_pages",
+        permission: "edit_static_pages",
       },
       {
         label: "İletişim",

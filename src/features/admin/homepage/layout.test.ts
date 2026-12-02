@@ -207,7 +207,7 @@ describe("slider and banner settings", () => {
     expect(
       updateSettings(l, "slider-1", { source: "collection", collection_id: 2 })[0],
     ).toMatchObject({
-      settings: { source: "collection", collection_id: 2, count: 5 },
+      settings: { source: "collection", collection_id: 2, count: 6 },
     });
     expect(updateSettings(l, "banner-1", { banner_id: 9 })[1]).toMatchObject({
       settings: { banner_id: 9 },

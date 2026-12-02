@@ -18,7 +18,7 @@ export const URL_MAX = 500;
 /** Types whose target is picked from a list rather than typed or left out. */
 const PICKED: TargetType[] = [
   "category",
-  "legal_page",
+  "static_page",
   "product",
   "brand",
   "collection",
@@ -60,7 +60,7 @@ export function checkItem(draft: ItemDraft): Partial<Record<"label" | "url" | "t
 
 export const TARGET_TYPES: { value: TargetType; label: string }[] = [
   { value: "category", label: "Kategori" },
-  { value: "legal_page", label: "Yasal sayfa" },
+  { value: "static_page", label: "Sayfa" },
   { value: "product", label: "Ürün" },
   { value: "brand", label: "Marka" },
   { value: "collection", label: "Koleksiyon" },
@@ -78,7 +78,6 @@ export const BUILTIN_PAGES: { value: string; label: string }[] = [
   { value: "order_tracking", label: "Sipariş takibi" },
   { value: "favorites", label: "Favorilerim" },
   { value: "basket", label: "Sepet" },
-  { value: "legal_search", label: "Yasal sayfalarda ara" },
   { value: "campaigns", label: "Kampanyalar" },
   { value: "contact", label: "İletişim" },
 ];

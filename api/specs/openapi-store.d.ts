@@ -578,83 +578,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/store/legal-pages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Pages
-         * @description The current version of every Legal page.
-         */
-        get: operations["legal_list_public"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/store/legal-pages/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search Pages
-         * @description Full-text search over the current Legal pages; matches are marked « ».
-         */
-        get: operations["legal_search"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/store/legal-pages/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Page */
-        get: operations["legal_get_public"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/store/legal-pages/{slug}/versions/{version}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Page Version
-         * @description An older text, so a Consent record can show what a Shopper accepted.
-         */
-        get: operations["legal_get_public_version"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/store/menus": {
         parameters: {
             query?: never;
@@ -824,11 +747,68 @@ export interface paths {
         };
         /**
          * Get Public Settings
-         * @description What the storefront needs: fees, seller identity, Legal versions and
+         * @description What the storefront needs: fees, seller identity, Required page versions and
          *     whether Stock alerts are on.
          *     Bank details, KDV rate, recipients and the stock default stay private.
          */
         get: operations["settings_get_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/store/static-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pages
+         * @description The current version of every published Static page.
+         */
+        get: operations["static_pages_list_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/store/static-pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Page */
+        get: operations["static_pages_get_public"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/store/static-pages/{slug}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Page Version
+         * @description An older text, so a Consent record can show what a Shopper accepted.
+         */
+        get: operations["static_pages_get_public_version"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1422,13 +1402,6 @@ export interface components {
             /** Full Name */
             full_name: string;
             /**
-             * Legal Versions
-             * @description Legal page versions the Shopper was shown (from GET /settings). A page that has changed since gives 409 `legal_changed`.
-             */
-            legal_versions?: {
-                [key: string]: string;
-            } | null;
-            /**
              * Marketing Consent
              * @default false
              */
@@ -1436,6 +1409,13 @@ export interface components {
             payment_method: components["schemas"]["PaymentMethod"];
             /** Phone */
             phone: string;
+            /**
+             * Required Page Versions
+             * @description Required page versions the Shopper was shown (from GET /settings). A page that has changed since gives 409 `required_page_changed`.
+             */
+            required_page_versions?: {
+                [key: string]: string;
+            } | null;
             shipping_address: components["schemas"]["AddressIn"];
             /**
              * Website
@@ -1600,48 +1580,6 @@ export interface components {
              * @default 24
              */
             page_size: number;
-        };
-        /** LegalPageOut */
-        LegalPageOut: {
-            /** Body */
-            body: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Page */
-            page: string;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Version */
-            version: number;
-        };
-        /** LegalPageRow */
-        LegalPageRow: {
-            /** Page */
-            page: string;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Version */
-            version: number;
-        };
-        /** LegalSearchHit */
-        LegalSearchHit: {
-            /** Excerpt */
-            excerpt: string;
-            /** Page */
-            page: string;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Version */
-            version: number;
         };
         /** LinkedCampaignOut */
         LinkedCampaignOut: {
@@ -2029,8 +1967,8 @@ export interface components {
              * @example 349.90
              */
             cod_fee: string;
-            /** Legal Versions */
-            legal_versions: {
+            /** Required Page Versions */
+            required_page_versions: {
                 [key: string]: string;
             };
             seller: components["schemas"]["SellerOut"];
@@ -2240,14 +2178,6 @@ export interface components {
             /** Street */
             street: string;
         };
-        /** SearchParams */
-        SearchParams: {
-            /**
-             * Q
-             * @default
-             */
-            q: string;
-        };
         /** SellerOut */
         SellerOut: {
             /** Address */
@@ -2276,6 +2206,35 @@ export interface components {
         SizeGuideOut: {
             /** Text */
             text: string;
+        };
+        /** StaticPageOut */
+        StaticPageOut: {
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Page */
+            page: string;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+        };
+        /** StaticPageRow */
+        StaticPageRow: {
+            /** Page */
+            page: string;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
         };
         /** SubscribeIn */
         SubscribeIn: {
@@ -3259,93 +3218,6 @@ export interface operations {
             };
         };
     };
-    legal_list_public: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LegalPageRow"][];
-                };
-            };
-        };
-    };
-    legal_search: {
-        parameters: {
-            query?: {
-                q?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LegalSearchHit"][];
-                };
-            };
-        };
-    };
-    legal_get_public: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LegalPageOut"];
-                };
-            };
-        };
-    };
-    legal_get_public_version: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                version: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LegalPageOut"];
-                };
-            };
-        };
-    };
     menus_get_public: {
         parameters: {
             query?: never;
@@ -3552,6 +3424,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicSettingsOut"];
+                };
+            };
+        };
+    };
+    static_pages_list_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaticPageRow"][];
+                };
+            };
+        };
+    };
+    static_pages_get_public: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaticPageOut"];
+                };
+            };
+        };
+    };
+    static_pages_get_public_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaticPageOut"];
                 };
             };
         };

@@ -73,7 +73,7 @@ export function SettingsScreen() {
     if (first) setTab(first.id);
   }
 
-  const versions = Object.entries(data.legal_versions);
+  const versions = Object.entries(data.required_page_versions);
   return (
     <form
       className="space-y-4"
@@ -133,7 +133,7 @@ export function SettingsScreen() {
                 }
               </form.Field>
             ))}
-            {t.id === "legal" &&
+            {t.id === "required_pages" &&
               (versions.length === 0 ? (
                 <p className="text-muted-foreground">Sürüm yok.</p>
               ) : (

@@ -1,14 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import Autoplay from "embla-carousel-autoplay";
-import useEmblaCarousel from "embla-carousel-react";
-import { useEffect, useMemo, useState } from "react";
+import { MAX_SLIDES } from "@/features/homepage/limits";
 import { formatTry } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import type { ProductCard as Card } from "../queries";
 import { NavButton } from "./product-rail";
-
-const reducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { PauseButton, SlideThumbnails, useSlider } from "./slider";
 
 function Photo({ product, eager }: { product: Card; eager: boolean }) {
   const sizes = [...(product.image?.sizes ?? [])].sort((a, b) => a.width - b.width);
@@ -27,32 +22,21 @@ function Photo({ product, eager }: { product: Card; eager: boolean }) {
   );
 }
 
-/** Full-width featured slider: swipe/drag, side arrows, thumbnail picker, autoplay that pauses on hover. */
+/** Full-width featured slider: swipe/drag, side arrows, autoplay that pauses on hover, and the
+ * slides' pictures in a row underneath. */
 export function HomeHero({ products }: { products: Card[] }) {
-  const slides = products.slice(0, 5);
-  const autoplay = useMemo(
-    () => Autoplay({ delay: 6000, stopOnInteraction: false, stopOnMouseEnter: true }),
-    [],
-  );
-  const [ref, api] = useEmblaCarousel({ loop: true }, reducedMotion() ? [] : [autoplay]);
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (!api) return;
-    const on = () => setIndex(api.selectedScrollSnap());
-    on();
-    api.on("select", on);
-    return () => {
-      api.off("select", on);
-    };
-  }, [api]);
+  const slides = products.slice(0, MAX_SLIDES);
+  const { ref, api, index, reduced, paused, togglePause, holdOnFocus } = useSlider();
   if (slides.length === 0) return null;
+  const many = slides.length > 1;
   return (
     <section
       aria-label="Öne çıkan ürünler"
       aria-roledescription="carousel"
-      className="grid w-full bg-foreground text-background md:grid-cols-[1fr_20rem]"
+      {...holdOnFocus}
+      className="w-full"
     >
-      <div className="relative">
+      <div className="relative bg-foreground">
         <div ref={ref} className="overflow-hidden">
           <ul className="flex touch-pan-y">
             {slides.map((p, n) => (
@@ -60,11 +44,11 @@ export function HomeHero({ products }: { products: Card[] }) {
                 key={p.id}
                 aria-roledescription="slide"
                 aria-label={`${n + 1} / ${slides.length}`}
-                className="relative h-[26rem] min-w-0 shrink-0 basis-full md:h-[34rem]"
+                className="relative h-[26rem] min-w-0 shrink-0 basis-full md:h-[38rem]"
               >
                 <Link to="/urun/$slug" params={{ slug: p.slug }} className="block size-full">
                   <Photo product={p} eager={n === 0} />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 pb-8 text-white md:p-10">
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 pr-14 pb-8 text-white md:p-10 md:pr-16">
                     <p className="max-w-xl text-2xl font-bold md:text-4xl">{p.title}</p>
                     <p className="mt-1 text-lg">{formatTry(p.price)}</p>
                   </div>
@@ -73,48 +57,29 @@ export function HomeHero({ products }: { products: Card[] }) {
             ))}
           </ul>
         </div>
-        {slides.length > 1 && (
+        {many && (
           <>
-            <NavButton
-              side="prev"
-              onClick={() => api?.scrollPrev()}
-              className="left-3 text-foreground"
-            />
-            <NavButton
-              side="next"
-              onClick={() => api?.scrollNext()}
-              className="right-3 text-foreground"
-            />
+            <NavButton side="prev" onClick={() => api?.scrollPrev()} className="left-3" />
+            <NavButton side="next" onClick={() => api?.scrollNext()} className="right-3" />
+            {!reduced && <PauseButton paused={paused} onClick={togglePause} />}
           </>
         )}
       </div>
-      <ul className="flex gap-2 overflow-x-auto p-3 md:flex-col md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {slides.map((p, n) => (
-          <li key={p.id} className="min-w-40 md:min-w-0">
-            <button
-              type="button"
-              onClick={() => api?.scrollTo(n)}
-              aria-label={p.title}
-              aria-current={n === index}
-              className={cn(
-                "flex w-full items-center gap-3 rounded-md p-2 text-left",
-                n === index ? "bg-background/20" : "opacity-60 hover:opacity-100",
-              )}
-            >
-              {p.image?.sizes[0] ? (
-                <img
-                  src={p.image.sizes[0].url}
-                  alt=""
-                  className="size-16 shrink-0 rounded object-cover"
-                />
-              ) : (
-                <span className="size-16 shrink-0 rounded bg-muted" />
-              )}
-              <span className="line-clamp-2 text-sm">{p.title}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {many && (
+        <SlideThumbnails
+          index={index}
+          onPick={(n) => api?.scrollTo(n)}
+          slides={slides.map((p) => ({
+            key: p.id,
+            label: p.title,
+            picture: p.image?.sizes[0] ? (
+              <img src={p.image.sizes[0].url} alt="" className="size-full object-cover" />
+            ) : (
+              <span className="block size-full bg-muted" />
+            ),
+          }))}
+        />
+      )}
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN_PAGES, checkItem, type ItemDraft } from "./item";
+import { BUILTIN_PAGES, checkItem, type ItemDraft, TARGET_TYPES, typeLabel } from "./item";
 
 const draft = (over: Partial<ItemDraft> = {}): ItemDraft => ({
   target_type: "url",
@@ -59,10 +59,10 @@ describe("checkItem", () => {
     );
   });
 
-  it("needs a target picked for a Category, Legal page, Product, Brand, Collection or built-in page", () => {
+  it("needs a target picked for a Category, Static page, Product, Brand, Collection or built-in page", () => {
     for (const target_type of [
       "category",
-      "legal_page",
+      "static_page",
       "product",
       "brand",
       "collection",
@@ -78,7 +78,22 @@ describe("checkItem", () => {
   });
 });
 
+describe("the Static page target type", () => {
+  it("is offered as Sayfa, under the new name only", () => {
+    expect(TARGET_TYPES).toContainEqual({ value: "static_page", label: "Sayfa" });
+    expect(TARGET_TYPES.map((t) => t.value)).not.toContain("legal_page");
+  });
+
+  it("labels an item Sayfa", () => {
+    expect(typeLabel("static_page")).toBe("Sayfa");
+  });
+});
+
 describe("BUILTIN_PAGES", () => {
+  it("no longer offers the Legal page search, which is gone", () => {
+    expect(BUILTIN_PAGES.map((p) => p.value)).not.toContain("legal_search");
+  });
+
   it("offers the contact page and the all-Campaigns list", () => {
     const keys = BUILTIN_PAGES.map((p) => p.value);
     expect(keys).toContain("contact");
