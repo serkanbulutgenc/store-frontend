@@ -2957,6 +2957,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/static-pages/{page}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Page
+         * @description A draft goes to the Owner for approval. 422 when it has no text.
+         */
+        post: operations["static_pages_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/static-pages/{page}/unpublish": {
         parameters: {
             query?: never;
@@ -3008,6 +3028,26 @@ export interface paths {
         get: operations["static_pages_get_version"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/static-pages/{page}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw Page
+         * @description Back to a draft; only the person who submitted it.
+         */
+        post: operations["static_pages_withdraw"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3230,6 +3270,23 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * AdminPendingChange
+         * @description A Staff edit of a published page, waiting for the Owner.
+         */
+        AdminPendingChange: {
+            /** Body */
+            body: string;
+            /** Submitted By */
+            submitted_by: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** AdminReviewOut */
         AdminReviewOut: {
             /** Author */
@@ -3273,10 +3330,13 @@ export interface components {
             is_required: boolean;
             /** Page */
             page: string;
+            pending_change: components["schemas"]["AdminPendingChange"] | null;
             /** Published At */
             published_at: string | null;
             /** Redirects */
             redirects: string[];
+            /** Rejection Reason */
+            rejection_reason: string;
             /** Slug */
             slug: string;
             /**
@@ -12133,6 +12193,28 @@ export interface operations {
             };
         };
     };
+    static_pages_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPage"];
+                };
+            };
+        };
+    };
     static_pages_unpublish: {
         parameters: {
             query?: never;
@@ -12196,6 +12278,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminStaticPageVersion"];
+                };
+            };
+        };
+    };
+    static_pages_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStaticPage"];
                 };
             };
         };

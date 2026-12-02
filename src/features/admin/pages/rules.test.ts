@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   automaticSlug,
+  availableActions,
   canDelete,
   canPublish,
   canUnpublish,
   editBlockedText,
+  editNote,
+  editTarget,
   pagePath,
+  slugEditable,
   statusLabel,
   statusTone,
 } from "./rules";
@@ -83,5 +87,74 @@ describe("automaticSlug", () => {
 
   it("is never longer than an address may be", () => {
     expect(automaticSlug("a".repeat(150))).toHaveLength(100);
+  });
+});
+
+describe("availableActions", () => {
+  const labels = (over: object, owner: boolean) =>
+    availableActions(page(over), { owner }).map((a) => a.action);
+
+  it("lets Staff submit a draft and withdraw a waiting page, never publish", () => {
+    expect(labels({ status: "draft" }, false)).toEqual(["submit"]);
+    expect(labels({ status: "pending_approval" }, false)).toEqual(["withdraw"]);
+    expect(labels({ status: "published" }, false)).toEqual([]);
+    expect(labels({ status: "unpublished" }, false)).toEqual([]);
+  });
+});
+
+describe("editTarget", () => {
+  const target = (over: object, owner: boolean) => editTarget(page(over), { owner });
+
+  it("sends a Staff edit to the page when a draft, to a pending change when live, nowhere else", () => {
+    expect(target({ status: "draft" }, false)).toBe("page");
+    expect(target({ status: "published" }, false)).toBe("pending-change");
+    expect(target({ status: "pending_approval" }, false)).toBe("none");
+    expect(target({ status: "unpublished" }, false)).toBe("none");
+  });
+
+  it("keeps a Required page read-only for Staff in every state", () => {
+    for (const status of ["draft", "pending_approval", "published", "unpublished"] as const)
+      expect(target({ status, is_required: true }, false)).toBe("none");
+  });
+});
+
+describe("editTarget for the Owner", () => {
+  it("edits the page, except a live one with a Staff change waiting", () => {
+    expect(editTarget(page({ status: "draft" }), { owner: true })).toBe("page");
+    expect(editTarget(page(), { owner: true })).toBe("page");
+    expect(editTarget(page({ has_pending_change: true }), { owner: true })).toBe("none");
+  });
+});
+
+describe("slugEditable", () => {
+  it("lets the Owner change the address any time", () => {
+    expect(slugEditable(page({ is_required: true }), { owner: true }, 3)).toBe(true);
+  });
+
+  it("lets Staff set it only on a page never published, and never a Required one", () => {
+    expect(slugEditable(page({ status: "draft" }), { owner: false }, 0)).toBe(true);
+    expect(slugEditable(page({ status: "unpublished" }), { owner: false }, 1)).toBe(false);
+    expect(slugEditable(page({ status: "draft", is_required: true }), { owner: false }, 0)).toBe(
+      false,
+    );
+  });
+});
+
+describe("editNote", () => {
+  const note = (over: object, owner: boolean) => editNote(page(over), { owner });
+
+  it("tells Staff why a form is read-only, or what a save does", () => {
+    expect(note({ is_required: true }, false)).toMatch(/Zorunlu.*yalnızca sahip/);
+    expect(note({ status: "pending_approval" }, false)).toMatch(/geri çekin/);
+    expect(note({ status: "unpublished" }, false)).toMatch(/yalnızca sahip/);
+    expect(note({ status: "published" }, false)).toMatch(/sahibin onayına gider/);
+    expect(note({ status: "draft" }, false)).toBeNull();
+  });
+
+  it("leaves the Owner with the waiting-change notice only", () => {
+    expect(note({}, true)).toBeNull();
+    expect(note({ has_pending_change: true }, true)).toBe(
+      editBlockedText({ has_pending_change: true }),
+    );
   });
 });

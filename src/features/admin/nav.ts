@@ -143,7 +143,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Sayfalar",
         to: "/admin/pages",
         icon: Scale,
-        permission: "manage_static_pages",
+        permission: "edit_static_pages",
       },
       {
         label: "İletişim",

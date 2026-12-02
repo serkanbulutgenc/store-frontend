@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Markdown } from "@/features/static-pages/markdown";
 import { ApiError } from "@/lib/api/errors";
+import { can, type Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
+import { showsRejection } from "../approvals/rules";
 import { useCrumbLabel } from "../components/crumb-labels";
 import { ConfirmDeleteDialog } from "../components/delete-confirm";
 import { apiErrorToFormErrors } from "../forms/api-errors";
@@ -23,30 +25,55 @@ import {
   usePublishPage,
   useRefreshPages,
   useSavePage,
+  useSubmitPage,
   useUnpublishPage,
+  useWithdrawPage,
 } from "./queries";
 import {
+  availableActions,
   canDelete,
   canPublish,
   canUnpublish,
-  editBlockedText,
+  editNote,
+  editTarget,
   pagePath,
+  slugEditable,
   statusLabel,
   statusTone,
 } from "./rules";
 import { hasText, isUnchanged, pageFormSchema } from "./schemas";
-import { PageSlugEditor } from "./slug-editor";
+import { PageRedirects, PageSlugEditor } from "./slug-editor";
+
+type PageWithChange = {
+  pending_change: { submitted_by: string | null; updated_at: string } | null;
+};
 
 const message = (e: unknown) =>
   e instanceof ApiError ? e.message : "Beklenmeyen bir hata oluştu.";
 
-/** Edit one Static page: title and Markdown text, going live, its address and its history. */
-export function PageEditor({ page }: { page: string }) {
+type Fields = {
+  title: string;
+  body: string;
+  pending_change: { title: string; body: string } | null;
+};
+
+/** The text the form starts from. Staff continue their waiting change; the Owner sees the page
+ * as it is and decides the change from the queue. */
+const fieldsOf = (p: Fields, owner: boolean) =>
+  p.pending_change && !owner
+    ? { title: p.pending_change.title, body: p.pending_change.body }
+    : { title: p.title, body: p.body };
+
+/** Edit one Static page: title and Markdown text, going live or to approval, its address and
+ * its history. The Owner publishes; Staff save drafts and send them for approval. */
+export function PageEditor({ page, me }: { page: string; me: Me }) {
   const { data: p } = useSuspenseQuery(pageAdminQuery(page));
   const { data: versions } = useSuspenseQuery(pageVersionsQuery(page));
   const save = useSavePage(page);
   const publish = usePublishPage(page);
   const unpublish = useUnpublishPage(page);
+  const submit = useSubmitPage(page);
+  const withdraw = useWithdrawPage(page);
   const del = useDeletePage(page);
   const refresh = useRefreshPages();
   const navigate = useNavigate();
@@ -55,11 +82,16 @@ export function PageEditor({ page }: { page: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   useCrumbLabel(page, p.title);
 
-  const blocked = editBlockedText(p);
+  const who = { owner: can(me, "manage_static_pages") };
+  const target = editTarget(p, who);
+  const note = editNote(p, who);
+  const readOnly = target === "none";
   const live = p.status === "published";
+  const current = fieldsOf(p, who.owner);
+  const moves = availableActions(p, who).map((m) => m.action);
 
   const form = useForm({
-    defaultValues: { title: p.title, body: p.body },
+    defaultValues: current,
     validators: {
       onSubmitAsync: async ({ value }) => {
         const parsed = pageFormSchema.safeParse(value);
@@ -69,6 +101,7 @@ export function PageEditor({ page }: { page: string }) {
           return { form: "Formdaki hataları düzeltin.", fields };
         }
         if (
+          target === "page" &&
           live &&
           !window.confirm(
             `Sürüm ${(p.version ?? 0) + 1} olarak kaydedilsin mi? Mağazada hemen yayınlanır; eski sürüm silinmez ama geri alınamaz.`,
@@ -77,8 +110,14 @@ export function PageEditor({ page }: { page: string }) {
           return undefined;
         try {
           const saved = await save.mutateAsync(parsed.data);
-          form.reset({ title: saved.title, body: saved.body });
-          toast.success(live ? `Sürüm ${saved.version} yayınlandı.` : "Taslak kaydedildi.");
+          form.reset(fieldsOf(saved, who.owner));
+          toast.success(
+            target === "pending-change"
+              ? "Değişiklik onaya gönderildi."
+              : live
+                ? `Sürüm ${saved.version} yayınlandı.`
+                : "Taslak kaydedildi.",
+          );
           return undefined;
         } catch (e) {
           return apiErrorToFormErrors(e);
@@ -99,6 +138,32 @@ export function PageEditor({ page }: { page: string }) {
       const made = await publish.mutateAsync();
       form.reset({ title: made.title, body: made.body });
       toast.success("Sayfa yayınlandı.");
+    } catch (e) {
+      setActionError(message(e));
+    }
+  }
+
+  /** A Staff draft goes to the Owner with what the form holds now. */
+  async function sendForApproval() {
+    setActionError(null);
+    const parsed = pageFormSchema.safeParse(form.state.values);
+    if (!parsed.success) return setActionError(parsed.error.issues[0]?.message ?? "Hata.");
+    if (!hasText(parsed.data)) return setActionError("Onaya göndermek için metin gerekli.");
+    try {
+      if (!isUnchanged(parsed.data, current)) await save.mutateAsync(parsed.data);
+      await submit.mutateAsync();
+      toast.success("Onaya gönderildi.");
+    } catch (e) {
+      setActionError(message(e));
+    }
+  }
+
+  async function takeBack() {
+    setActionError(null);
+    try {
+      const back = await withdraw.mutateAsync();
+      form.reset(fieldsOf(back, who.owner));
+      toast.success("Geri çekildi.");
     } catch (e) {
       setActionError(message(e));
     }
@@ -134,17 +199,32 @@ export function PageEditor({ page }: { page: string }) {
             </Link>
           </>
         ) : p.status === "pending_approval" ? (
-          "Personel onaya gönderdi. “Onay bekleyenler” bölümünden onaylayın ya da reddedin."
+          who.owner ? (
+            "Personel onaya gönderdi. “Onay bekleyenler” bölümünden onaylayın ya da reddedin."
+          ) : (
+            "Onay bekliyor. Sahip karar verene kadar düzenleyemezsiniz; isterseniz geri çekebilirsiniz."
+          )
         ) : (
           "Mağazada görünmez."
         )}
       </p>
-      {blocked && (
+      {showsRejection(p) && (
+        <p role="status" className="rounded-md bg-amber-100 p-2 text-amber-900">
+          Reddedildi: {p.rejection_reason}
+        </p>
+      )}
+      {p.pending_change && <PendingChange p={p} owner={who.owner} />}
+      {note && (
         <p role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3">
-          {blocked}{" "}
-          <Link to="/admin/approvals" className="underline">
-            Onay bekleyenleri aç
-          </Link>
+          {note}
+          {who.owner && p.has_pending_change && (
+            <>
+              {" "}
+              <Link to="/admin/approvals" className="underline">
+                Onay bekleyenleri aç
+              </Link>
+            </>
+          )}
         </p>
       )}
 
@@ -158,7 +238,7 @@ export function PageEditor({ page }: { page: string }) {
         <form.Field name="title">
           {(f) => (
             <Field field={f} label="Başlık">
-              <Input {...bind(f)} maxLength={200} disabled={blocked !== null} />
+              <Input {...bind(f)} maxLength={200} disabled={readOnly} />
             </Field>
           )}
         </form.Field>
@@ -169,7 +249,7 @@ export function PageEditor({ page }: { page: string }) {
               label="Metin (Markdown)"
               hint="Başlık için #, liste için - veya 1., kalın için **metin**, bağlantı için [metin](/adres)."
             >
-              <MarkdownField rows={22} {...bind(f)} disabled={blocked !== null} />
+              <MarkdownField rows={22} {...bind(f)} disabled={readOnly} />
             </Field>
           )}
         </form.Field>
@@ -183,41 +263,74 @@ export function PageEditor({ page }: { page: string }) {
         )}
         <form.Subscribe selector={(s) => ({ v: s.values, submitting: s.isSubmitting })}>
           {({ v, submitting }) => {
-            const unchanged = isUnchanged(v, p);
-            const busy = submitting || publish.isPending || unpublish.isPending;
+            const unchanged = isUnchanged(v, current);
+            const busy =
+              submitting ||
+              publish.isPending ||
+              unpublish.isPending ||
+              submit.isPending ||
+              withdraw.isPending;
             return (
               <div className="flex flex-wrap items-center gap-2">
-                <Button type="submit" size="sm" disabled={busy || unchanged || blocked !== null}>
-                  {live ? "Yeni sürüm olarak yayınla" : "Taslağı kaydet"}
-                </Button>
-                {canPublish(p) && (
+                {!readOnly && (
+                  <Button type="submit" size="sm" disabled={busy || unchanged}>
+                    {target === "pending-change"
+                      ? "Değişikliği onaya gönder"
+                      : live
+                        ? "Yeni sürüm olarak yayınla"
+                        : "Taslağı kaydet"}
+                  </Button>
+                )}
+                {moves.includes("submit") && (
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={busy || blocked !== null}
+                    disabled={busy}
+                    onClick={() => void sendForApproval()}
+                  >
+                    Onaya gönder
+                  </Button>
+                )}
+                {moves.includes("withdraw") && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void takeBack()}
+                  >
+                    Geri çek
+                  </Button>
+                )}
+                {who.owner && canPublish(p) && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={busy || readOnly}
                     onClick={() => void publishNow()}
                   >
                     Yayınla
                   </Button>
                 )}
-                {canUnpublish(p) && (
+                {who.owner && canUnpublish(p) && (
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={busy || blocked !== null}
+                    disabled={busy || readOnly}
                     onClick={() => void takeDown()}
                   >
                     Yayından kaldır
                   </Button>
                 )}
-                {canDelete(p) && (
+                {who.owner && canDelete(p) && (
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={busy || blocked !== null}
+                    disabled={busy || readOnly}
                     onClick={() => setConfirmDelete(true)}
                   >
                     Sil
@@ -235,7 +348,21 @@ export function PageEditor({ page }: { page: string }) {
         )}
       </form>
 
-      <PageSlugEditor page={page} slug={p.slug} title={p.title} redirects={p.redirects} editable />
+      <PageSlugEditor
+        page={page}
+        slug={p.slug}
+        title={p.title}
+        redirects={p.redirects}
+        editable={slugEditable(p, who, versions.length)}
+      />
+      {!slugEditable(p, who, versions.length) && (
+        <section aria-label="Adres" className="space-y-2">
+          <h2 className="font-medium">Adres</h2>
+          <p className="font-mono text-xs">{pagePath(p.slug)}</p>
+          <p className="text-muted-foreground">Adresi yalnızca sahip değiştirebilir.</p>
+          <PageRedirects redirects={p.redirects} />
+        </section>
+      )}
 
       <section aria-label="Sürüm geçmişi" className="space-y-2">
         <h2 className="font-medium">Sürüm geçmişi</h2>
@@ -282,6 +409,34 @@ export function PageEditor({ page }: { page: string }) {
         success="Sayfa silindi."
       />
     </div>
+  );
+}
+
+/** What a Staff edit of the live page would change, until the Owner decides. */
+function PendingChange({ p, owner }: { p: PageWithChange; owner: boolean }) {
+  const change = p.pending_change;
+  if (!change) return null;
+  return (
+    <section
+      aria-labelledby="pending-title"
+      className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3"
+    >
+      <h2 id="pending-title" className="font-medium">
+        Bekleyen değişiklik
+      </h2>
+      <p>
+        {change.submitted_by ?? "Personel"} gönderdi ({formatDate(change.updated_at)}). Onaylanana
+        kadar yayında olan sürüm görünür.
+        {owner && (
+          <>
+            {" "}
+            <Link to="/admin/approvals" className="underline">
+              Farkı görmek için Onay bekleyenleri aç
+            </Link>
+          </>
+        )}
+      </p>
+    </section>
   );
 }
 
