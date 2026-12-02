@@ -84,12 +84,16 @@ describe("the Static page target type", () => {
     expect(TARGET_TYPES.map((t) => t.value)).not.toContain("legal_page");
   });
 
-  it("still labels an item the API calls a Legal page", () => {
-    expect(typeLabel("legal_page")).toBe("Sayfa");
+  it("labels an item Sayfa", () => {
+    expect(typeLabel("static_page")).toBe("Sayfa");
   });
 });
 
 describe("BUILTIN_PAGES", () => {
+  it("no longer offers the Legal page search, which is gone", () => {
+    expect(BUILTIN_PAGES.map((p) => p.value)).not.toContain("legal_search");
+  });
+
   it("offers the contact page and the all-Campaigns list", () => {
     const keys = BUILTIN_PAGES.map((p) => p.value);
     expect(keys).toContain("contact");

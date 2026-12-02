@@ -19,7 +19,6 @@ export const URL_MAX = 500;
 const PICKED: TargetType[] = [
   "category",
   "static_page",
-  "legal_page", // the API's old name for "static_page"
   "product",
   "brand",
   "collection",
@@ -71,10 +70,7 @@ export const TARGET_TYPES: { value: TargetType; label: string }[] = [
   { value: "group", label: "Grup başlığı" },
 ];
 
-export const typeLabel = (t: TargetType) => {
-  const type = t === "legal_page" ? "static_page" : t; // the old name of "static_page"
-  return TARGET_TYPES.find((x) => x.value === type)?.label ?? t;
-};
+export const typeLabel = (t: TargetType) => TARGET_TYPES.find((x) => x.value === t)?.label ?? t;
 
 /** The Storefront's own pages, by the key the API knows them under. */
 export const BUILTIN_PAGES: { value: string; label: string }[] = [
@@ -82,7 +78,6 @@ export const BUILTIN_PAGES: { value: string; label: string }[] = [
   { value: "order_tracking", label: "Sipariş takibi" },
   { value: "favorites", label: "Favorilerim" },
   { value: "basket", label: "Sepet" },
-  { value: "legal_search", label: "Yasal sayfalarda ara" },
   { value: "campaigns", label: "Kampanyalar" },
   { value: "contact", label: "İletişim" },
 ];

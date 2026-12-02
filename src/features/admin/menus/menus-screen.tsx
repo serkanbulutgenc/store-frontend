@@ -117,7 +117,7 @@ function MenuEditor({ menuKey }: { menuKey: MenuKey }) {
       <p className="text-muted-foreground">
         {menuKey === "header"
           ? `Üst menü en fazla ${saved.depth_limit} seviye olabilir ve boş kaydedilemez.`
-          : `Alt menü en fazla ${saved.depth_limit} seviye olabilir ve yasal sayfalar dizinine bir bağlantı içermelidir.`}{" "}
+          : `Alt menü en fazla ${saved.depth_limit} seviye olabilir.`}{" "}
         Kaydettiğiniz değişiklik hemen yayına girer.
       </p>
 

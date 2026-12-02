@@ -578,89 +578,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/store/legal-pages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Pages
-         * @deprecated
-         * @description The current version of every Legal page.
-         */
-        get: operations["legal_list_public"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/store/legal-pages/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search Pages
-         * @deprecated
-         * @description Full-text search over the current Legal pages; matches are marked « ».
-         */
-        get: operations["legal_search"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/store/legal-pages/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Page
-         * @deprecated
-         */
-        get: operations["legal_get_public"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/store/legal-pages/{slug}/versions/{version}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Page Version
-         * @deprecated
-         * @description An older text, so a Consent record can show what a Shopper accepted.
-         */
-        get: operations["legal_get_public_version"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/store/menus": {
         parameters: {
             query?: never;
@@ -1485,14 +1402,6 @@ export interface components {
             /** Full Name */
             full_name: string;
             /**
-             * Legal Versions
-             * @deprecated
-             * @description The old name of `required_page_versions`, ignored when that is sent. A page that has changed since gives 409 `legal_changed`.
-             */
-            legal_versions?: {
-                [key: string]: string;
-            } | null;
-            /**
              * Marketing Consent
              * @default false
              */
@@ -1671,48 +1580,6 @@ export interface components {
              * @default 24
              */
             page_size: number;
-        };
-        /** LegalPageOut */
-        LegalPageOut: {
-            /** Body */
-            body: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Page */
-            page: string;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Version */
-            version: number;
-        };
-        /** LegalPageRow */
-        LegalPageRow: {
-            /** Page */
-            page: string;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Version */
-            version: number;
-        };
-        /** LegalSearchHit */
-        LegalSearchHit: {
-            /** Excerpt */
-            excerpt: string;
-            /** Page */
-            page: string;
-            /** Slug */
-            slug: string;
-            /** Title */
-            title: string;
-            /** Version */
-            version: number;
         };
         /** LinkedCampaignOut */
         LinkedCampaignOut: {
@@ -2100,14 +1967,6 @@ export interface components {
              * @example 349.90
              */
             cod_fee: string;
-            /**
-             * Legal Versions
-             * @deprecated
-             * @description The old name of `required_page_versions`.
-             */
-            legal_versions: {
-                [key: string]: string;
-            };
             /** Required Page Versions */
             required_page_versions: {
                 [key: string]: string;
@@ -2318,14 +2177,6 @@ export interface components {
             postal_code: string;
             /** Street */
             street: string;
-        };
-        /** SearchParams */
-        SearchParams: {
-            /**
-             * Q
-             * @default
-             */
-            q: string;
         };
         /** SellerOut */
         SellerOut: {
@@ -3363,93 +3214,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomepageOut"];
-                };
-            };
-        };
-    };
-    legal_list_public: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LegalPageRow"][];
-                };
-            };
-        };
-    };
-    legal_search: {
-        parameters: {
-            query?: {
-                q?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LegalSearchHit"][];
-                };
-            };
-        };
-    };
-    legal_get_public: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LegalPageOut"];
-                };
-            };
-        };
-    };
-    legal_get_public_version: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                version: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LegalPageOut"];
                 };
             };
         };
