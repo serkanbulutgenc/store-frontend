@@ -1,4 +1,5 @@
-import ReactMarkdown, { type Components } from "react-markdown";
+import type { ComponentProps } from "react";
+import ReactMarkdown, { type Components, type ExtraProps } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import {
   DESCRIPTION_ELEMENTS,
@@ -9,6 +10,7 @@ import {
 } from "@/features/catalog/components/product-description";
 import { remarkGfmTables } from "@/features/catalog/remark-gfm-tables";
 import { CALLOUT_LABELS, type CalloutType, remarkContentBlocks, withoutBom } from "./blocks";
+import { CONTENT_ICONS, type ContentIcon } from "./components/content-icons";
 import { ContentTabs } from "./components/content-tabs";
 
 export type PageKind = "static" | "campaign";
@@ -29,11 +31,49 @@ const CALLOUT_STYLES: Record<CalloutType, string> = {
   warning: "border-amber-300 bg-amber-50 text-amber-950",
 };
 
+const BUTTON_STYLES = {
+  primary: "bg-primary px-4 text-primary-foreground hover:bg-primary/90",
+  outline: "border bg-background px-4 text-foreground hover:bg-muted",
+  icon: "w-10 justify-center border text-foreground hover:bg-muted",
+};
+
+/** A link, drawn as a button or icon button when a Content block made it one. */
+function PageLink({
+  node,
+  href,
+  children,
+  className,
+}: ComponentProps<"a"> & ExtraProps & { className: string }) {
+  const kind = node?.properties.dataButton as keyof typeof BUTTON_STYLES | undefined;
+  if (!kind)
+    return (
+      <SafeLink href={href} className={className}>
+        {children}
+      </SafeLink>
+    );
+  const Icon = CONTENT_ICONS[node?.properties.dataIcon as ContentIcon]?.Icon;
+  return (
+    <SafeLink
+      href={href}
+      data-button={kind}
+      title={kind === "icon" ? String(children) : undefined}
+      className={`inline-flex min-h-10 max-w-full items-center gap-2 rounded-md py-2 text-sm font-medium wrap-anywhere ${BUTTON_STYLES[kind]}`}
+    >
+      {Icon && <Icon aria-hidden="true" className="size-4 shrink-0" />}
+      {kind === "icon" ? <span className="sr-only">{children}</span> : children}
+    </SafeLink>
+  );
+}
+
 const blocks: Components = {
   // Tabs: each `section` is one tab's panel, its title on the element.
-  // Any other `div` is a stray block the parser left behind: its text shows as it is.
+  // A row of buttons or a set of tabs, as marked. Any other `div` is a stray block the parser left behind: its text shows as it is.
   div: ({ node, children }) =>
-    node?.properties.dataTabs === undefined ? (
+    node?.properties.dataRow !== undefined ? (
+      <div data-row="" className="flex flex-wrap gap-2">
+        {children}
+      </div>
+    ) : node?.properties.dataTabs === undefined ? (
       <div>{children}</div>
     ) : (
       <ContentTabs
@@ -94,11 +134,7 @@ const staticComponents: Components = {
       {children}
     </blockquote>
   ),
-  a: ({ href, children }) => (
-    <SafeLink href={href} className="text-primary underline">
-      {children}
-    </SafeLink>
-  ),
+  a: (props) => <PageLink {...props} className="text-primary underline" />,
 };
 
 // A Campaign page shows its title above the text, so the Description's headings (h3 down) fit.
@@ -106,6 +142,7 @@ const campaignComponents: Components = {
   ...descriptionComponents,
   ...lists,
   ...blocks,
+  a: (props) => <PageLink {...props} className="underline underline-offset-4" />,
   blockquote: ({ children }) => (
     <blockquote className="space-y-2 rounded-md bg-muted px-3 py-2">{children}</blockquote>
   ),

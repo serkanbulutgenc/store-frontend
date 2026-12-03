@@ -15,15 +15,21 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { blockProblems, hasContentBlock } from "@/features/static-pages/blocks";
+import { CONTENT_ICONS, type ContentIcon } from "@/features/static-pages/components/content-icons";
 import { Markdown, type PageKind } from "@/features/static-pages/markdown";
 import {
   type Edit,
+  insertButton,
   insertCallout,
   insertCollapsible,
+  insertIconButton,
   insertLink,
   insertTable,
   insertTabs,
@@ -64,6 +70,29 @@ const BLOCKS = [
   { label: "Uyarı kutusu", change: (e: Edit) => insertCallout(e, "warning") },
 ];
 
+const ICONS = Object.entries(CONTENT_ICONS) as [ContentIcon, { label: string }][];
+
+// Buttons pick their icon from a submenu, so nobody has to know an icon's name.
+const BUTTON_BLOCKS = [
+  ...(["primary", "outline"] as const).map((style) => ({
+    label: style === "primary" ? "Düğme" : "Çerçeveli düğme",
+    choices: [
+      { label: "Simgesiz", change: (e: Edit) => insertButton(e, style) },
+      ...ICONS.map(([icon, { label }]) => ({
+        label,
+        change: (e: Edit) => insertButton(e, style, icon),
+      })),
+    ],
+  })),
+  {
+    label: "Simge düğmesi",
+    choices: ICONS.map(([icon, { label }]) => ({
+      label,
+      change: (e: Edit) => insertIconButton(e, icon, label),
+    })),
+  },
+];
+
 const REQUIRED_WARNING = "Zorunlu sayfada blok kullanılamaz; bu haliyle kaydedilemez.";
 
 /** The text of a Static page or Campaign page: a Markdown textarea with a formatting toolbar and
@@ -102,6 +131,17 @@ export function MarkdownField({
   const warnings = noBlocks && hasContentBlock(value) ? [REQUIRED_WARNING] : blockProblems(value);
   // The menu hands focus back to its button as it closes, which would take it from the text.
   const refocusText = useRef(false);
+  const renderItem = ({ label, change }: { label: string; change: (e: Edit) => Edit }) => (
+    <DropdownMenuItem
+      key={label}
+      onSelect={() => {
+        refocusText.current = true;
+        apply(change);
+      }}
+    >
+      {label}
+    </DropdownMenuItem>
+  );
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1">
@@ -135,16 +175,12 @@ export function MarkdownField({
                 ref.current?.focus();
               }}
             >
-              {BLOCKS.map(({ label, change }) => (
-                <DropdownMenuItem
-                  key={label}
-                  onSelect={() => {
-                    refocusText.current = true;
-                    apply(change);
-                  }}
-                >
-                  {label}
-                </DropdownMenuItem>
+              {BLOCKS.map(renderItem)}
+              {BUTTON_BLOCKS.map(({ label, choices }) => (
+                <DropdownMenuSub key={label}>
+                  <DropdownMenuSubTrigger>{label}</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>{choices.map(renderItem)}</DropdownMenuSubContent>
+                </DropdownMenuSub>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
