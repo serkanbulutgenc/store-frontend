@@ -50,7 +50,7 @@ function ReviewForm({ item, onClose }: { item: ApprovalItem; onClose: () => void
         {item.submitted_by ? ` · ${item.submitted_by.name}` : ""}
       </p>
       {detail.data ? (
-        <DiffTable fields={detail.data.fields} isChange={item.is_change} />
+        <DiffTable type={item.type} fields={detail.data.fields} isChange={item.is_change} />
       ) : (
         <p role="status" className="text-muted-foreground">
           {detail.isError ? "Ayrıntılar yüklenemedi." : "Yükleniyor…"}
