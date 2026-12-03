@@ -2,6 +2,7 @@ import {
   Bold,
   Heading1,
   Heading2,
+  ImagePlus,
   Italic,
   Link,
   List,
@@ -10,6 +11,7 @@ import {
   Table,
 } from "lucide-react";
 import { type FocusEventHandler, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,16 +28,19 @@ import { CONTENT_ICONS, type ContentIcon } from "@/features/static-pages/compone
 import { Markdown, type PageKind } from "@/features/static-pages/markdown";
 import {
   type Edit,
+  imagesMissingAlt,
   insertButton,
   insertCallout,
   insertCollapsible,
   insertIconButton,
+  insertImage,
   insertLink,
   insertTable,
   insertTabs,
   type LineKind,
   prefixLines,
 } from "../catalog/description-editor";
+import { uploadDescriptionImage } from "../catalog/description-image";
 import { bold, italic, ToolButton, useTextEdits } from "./markdown-toolbar";
 
 const line = (kind: LineKind) => (e: Edit) => prefixLines(e, kind);
@@ -98,7 +103,8 @@ const REQUIRED_WARNING = "Zorunlu sayfada blok kullanılamaz; bu haliyle kaydedi
 /** The text of a Static page or Campaign page: a Markdown textarea with a formatting toolbar and
  * a Yazı / Önizleme toggle, one box that is either the text or its preview, never both. The
  * preview uses the storefront's renderer. "Blok ekle" adds a Content block; a Required page has
- * none (`noBlocks`). Broken blocks are warned about, and saving stays allowed. */
+ * none (`noBlocks`), but takes images like any other. Broken blocks and images without alt text
+ * are warned about, and saving stays allowed. Everyone who may edit a page may upload. */
 export function MarkdownField({
   kind,
   id,
@@ -128,7 +134,25 @@ export function MarkdownField({
   const { ref, apply, onKeyDown } = useTextEdits(value, (text) =>
     onChange({ target: { value: text } }),
   );
-  const warnings = noBlocks && hasContentBlock(value) ? [REQUIRED_WARNING] : blockProblems(value);
+  const picker = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const missingAlt = imagesMissingAlt(value);
+  const warnings = [
+    ...(noBlocks && hasContentBlock(value) ? [REQUIRED_WARNING] : blockProblems(value)),
+    ...(missingAlt > 0 ? [`${missingAlt} görselin açıklaması (alt metni) eksik.`] : []),
+  ];
+
+  async function upload(file: File) {
+    setUploading(true);
+    try {
+      const url = await uploadDescriptionImage(file);
+      apply((edit) => insertImage(edit, url));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Görsel yüklenemedi.");
+    } finally {
+      setUploading(false);
+    }
+  }
   // The menu hands focus back to its button as it closes, which would take it from the text.
   const refocusText = useRef(false);
   const renderItem = ({ label, change }: { label: string; change: (e: Edit) => Edit }) => (
@@ -158,6 +182,27 @@ export function MarkdownField({
               </ToolButton>
             ),
           )}
+          <ToolButton
+            label="Metne görsel ekle"
+            disabled={disabled || preview || uploading}
+            onClick={() => picker.current?.click()}
+          >
+            <ImagePlus aria-hidden className="size-4" />
+          </ToolButton>
+          <input
+            ref={picker}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            tabIndex={-1}
+            aria-label="Görsel dosyası seç"
+            disabled={disabled || preview || uploading}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void upload(file);
+            }}
+          />
         </div>
         {!noBlocks && (
           <DropdownMenu>
@@ -191,6 +236,7 @@ export function MarkdownField({
             size="sm"
             variant={preview ? "outline" : "default"}
             aria-pressed={!preview}
+            disabled={uploading}
             onClick={() => setPreview(false)}
           >
             Yazı
@@ -200,6 +246,7 @@ export function MarkdownField({
             size="sm"
             variant={preview ? "default" : "outline"}
             aria-pressed={preview}
+            disabled={uploading}
             onClick={() => setPreview(true)}
           >
             Önizleme

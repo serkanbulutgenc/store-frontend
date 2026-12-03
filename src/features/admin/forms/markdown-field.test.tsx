@@ -1,12 +1,17 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { toast } from "sonner";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PageKind } from "@/features/static-pages/markdown";
 import { MarkdownField } from "./markdown-field";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 function Editor({
   kind = "static",
@@ -209,5 +214,79 @@ describe("MarkdownField preview", () => {
     render(<Editor kind={page} initial="# Başlık" />);
     await userEvent.click(button("Önizleme"));
     expect(screen.getByText("Başlık").tagName).toBe(tag);
+  });
+});
+
+describe("MarkdownField images", () => {
+  const picker = () => screen.getByLabelText<HTMLInputElement>("Görsel dosyası seç");
+  const photo = () => new File(["x"], "depo.jpg", { type: "image/jpeg" });
+  const uploaded = () =>
+    new Response(JSON.stringify({ url: "/media/description/a.jpg" }), { status: 201 });
+  const answer = (response: Response | Promise<Response>) => {
+    const send = vi.fn().mockReturnValue(Promise.resolve(response));
+    vi.stubGlobal("fetch", send);
+    return send;
+  };
+
+  it("uploads the picked image and inserts it into the text", async () => {
+    const send = answer(uploaded());
+    render(<Editor />);
+    await userEvent.upload(picker(), photo());
+    await waitFor(() => expect(box().value).toBe("![görsel açıklaması](/media/description/a.jpg)"));
+    expect(send.mock.calls[0]?.[0]).toBe("/api/admin/description-images");
+  });
+
+  it("says why an upload failed and leaves the text alone", async () => {
+    const error = vi.spyOn(toast, "error");
+    answer(
+      new Response(JSON.stringify({ code: "forbidden", message: "Yetkiniz yok." }), {
+        status: 403,
+      }),
+    );
+    render(<Editor initial="metin" />);
+    await userEvent.upload(picker(), photo());
+    await waitFor(() => expect(error).toHaveBeenCalledWith("Yetkiniz yok."));
+    expect(box().value).toBe("metin");
+  });
+
+  it("cannot switch to the preview until the upload ends", async () => {
+    let finish: (r: Response) => void = () => {};
+    answer(
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    render(<Editor />);
+    await userEvent.upload(picker(), photo());
+    expect((button("Önizleme") as HTMLButtonElement).disabled).toBe(true);
+    expect((button("Metne görsel ekle") as HTMLButtonElement).disabled).toBe(true);
+    finish(uploaded());
+    await waitFor(() => expect((button("Önizleme") as HTMLButtonElement).disabled).toBe(false));
+  });
+
+  it("warns about an image with no alt text, until it has one", () => {
+    render(<Editor initial="![](/media/a.jpg) ![görsel açıklaması](/media/b.jpg)" />);
+    expect(screen.getByRole("status").textContent).toContain("2 görselin açıklaması");
+    cleanup();
+    render(<Editor initial="![Depo](/media/a.jpg)" />);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("warns about both a block and alt text on a Required page", () => {
+    render(<Editor noBlocks initial={":::collapsible[S]\n![](/media/a.jpg)\n:::"} />);
+    const warnings = screen.getByRole("status").textContent;
+    expect(warnings).toContain("Zorunlu sayfada blok");
+    expect(warnings).toContain("1 görselin açıklaması");
+  });
+
+  it("offers an image, but no blocks, on a Required page", () => {
+    render(<Editor noBlocks />);
+    expect((button("Metne görsel ekle") as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByRole("button", { name: "Blok ekle" })).toBeNull();
+  });
+
+  it("cannot upload into a read-only editor", () => {
+    render(<Editor disabled />);
+    expect((button("Metne görsel ekle") as HTMLButtonElement).disabled).toBe(true);
   });
 });
