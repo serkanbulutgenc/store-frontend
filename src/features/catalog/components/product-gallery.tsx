@@ -2,6 +2,7 @@ import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { ProductDetail } from "../queries";
+import { HoverZoom } from "./hover-zoom";
 import { PhotoViewer } from "./photo-viewer";
 import { ProductImage } from "./product-image";
 
@@ -86,7 +87,7 @@ export function ProductGallery({
           aria-haspopup="dialog"
           className="block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <ProductImage image={current} sizes={sizes} eager />
+          <HoverZoom key={current.id} image={current} sizes={sizes} />
         </button>
       </div>
       {thumbs && (
