@@ -14,6 +14,23 @@ import { photosForColour } from "../product-options";
 import type { ProductDetail } from "../queries";
 import { ProductGallery } from "./product-gallery";
 
+// The real carousel, noting the options it was given: jsdom has no layout to swipe.
+const carousel = vi.hoisted(() => ({
+  options: undefined as Record<string, unknown> | undefined,
+  api: undefined as ReturnType<typeof import("embla-carousel-react").default>[1],
+}));
+vi.mock("embla-carousel-react", async (original) => {
+  const real = await original<typeof import("embla-carousel-react")>();
+  return {
+    default: (options: Parameters<typeof real.default>[0]) => {
+      carousel.options = options as Record<string, unknown>;
+      const result = real.default(options);
+      carousel.api = result[1];
+      return result;
+    },
+  };
+});
+
 type Photo = ProductDetail["photos"][number];
 
 const photo = (id: number, colour_id: number | null = null): Photo => ({
@@ -212,5 +229,185 @@ describe("Photo viewer", () => {
     act(() => (document.activeElement as HTMLElement).blur()); // a click on the Photo
     await user.keyboard("{ArrowRight}");
     expect(shown()).toBe("2 / 3");
+  });
+});
+
+describe("Zoom in the Photo viewer", () => {
+  // The view is 800×1000 and the Photos 3:4, so a Photo shows 750 wide: 1600 / 750 to gain.
+  const view = { width: 800, height: 1000 };
+  const FULL = 1600 / 750;
+
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      () => ({ left: 0, top: 0, ...view }) as DOMRect,
+    );
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(1200);
+    vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(1600);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  /** The large Photo that is showing. */
+  const large = () =>
+    within(viewer())
+      .getAllByRole("img")
+      .filter((img) => !img.closest("button") && !img.closest("[inert]"))[0] as HTMLElement;
+  const scale = () => Number(/scale\(([\d.]+)\)/.exec(large().style.transform)?.[1] ?? 1);
+  const pan = () =>
+    /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/
+      .exec(large().style.transform)
+      ?.slice(1)
+      .map(Number) ?? [0, 0];
+
+  const pointer = (
+    type: "pointerDown" | "pointerMove" | "pointerUp",
+    x: number,
+    y: number,
+    { pointerType = "mouse", pointerId = 1 } = {},
+  ) => fireEvent[type](large(), { clientX: x, clientY: y, pointerType, pointerId, button: 0 });
+  const click = (x = 400, y = 500) => {
+    pointer("pointerDown", x, y);
+    pointer("pointerUp", x, y);
+  };
+
+  async function openViewer(photos = THREE) {
+    const shown = await show(photos);
+    await shown.user.click(opener());
+    fireEvent.load(large());
+    return shown;
+  }
+
+  it("zooms in on a mouse click and out on the next, but not on a drag", async () => {
+    await openViewer();
+    expect(scale()).toBe(1);
+    click();
+    expect(scale()).toBeCloseTo(FULL);
+    click();
+    expect(scale()).toBe(1);
+    pointer("pointerDown", 600, 500);
+    pointer("pointerUp", 300, 500); // a swipe
+    expect(scale()).toBe(1);
+  });
+
+  it("pans with the mouse: the edge of the view shows the edge of the Photo", async () => {
+    await openViewer();
+    click(); // at the centre
+    expect(pan()).toEqual([0, 0]);
+    pointer("pointerMove", 800, 1000);
+    expect(pan()[0]).toBeCloseTo(-(750 * FULL - 800) / 2);
+    expect(pan()[1]).toBeCloseTo(-(1000 * FULL - 1000) / 2);
+    pointer("pointerMove", 0, 0);
+    expect(pan()[0]).toBeCloseTo((750 * FULL - 800) / 2);
+  });
+
+  it("does not zoom a Photo with less than 1.3× to gain, and loads no larger file for it", async () => {
+    const small = { ...photo(1), sizes: [{ width: 900, url: "/media/small.webp" }] }; // 1.2×
+    await openViewer([small]);
+    click();
+    expect(scale()).toBe(1);
+    expect(large().getAttribute("sizes")).toBe("100vw");
+  });
+
+  it("resets on another Photo, on reopening and when the window changes size", async () => {
+    const { user } = await openViewer();
+    click();
+    await user.keyboard("{ArrowRight}");
+    expect(scale()).toBe(1);
+    await user.keyboard("{ArrowLeft}");
+    expect(scale()).toBe(1);
+
+    click();
+    await user.click(within(viewer()).getByRole("button", { name: "Kapat" }));
+    await waitFor(gone);
+    await user.click(opener());
+    expect(scale()).toBe(1);
+
+    fireEvent.load(large());
+    click();
+    expect(scale()).toBeGreaterThan(1);
+    act(() => void window.dispatchEvent(new Event("resize")));
+    expect(scale()).toBe(1);
+  });
+
+  it("has a button for the keyboard, only where there is something to zoom", async () => {
+    const small = { ...photo(2), sizes: [{ width: 900, url: "/media/small.webp" }] };
+    const { user } = await openViewer([photo(1), small]);
+    await user.click(within(viewer()).getByRole("button", { name: "Yakınlaştır" }));
+    expect(scale()).toBeCloseTo(FULL);
+    await user.click(within(viewer()).getByRole("button", { name: "Uzaklaştır" }));
+    expect(scale()).toBe(1);
+    await user.keyboard("{ArrowRight}");
+    expect(within(viewer()).queryByRole("button", { name: "Yakınlaştır" })).toBeNull();
+  });
+
+  const finger = (pointerId = 1) => ({ pointerType: "touch", pointerId });
+  const tap = (x: number, y: number) => {
+    pointer("pointerDown", x, y, finger());
+    pointer("pointerUp", x, y, finger());
+  };
+
+  it("zooms on a double-tap, at the tapped spot, and back on the next; one tap does nothing", async () => {
+    await openViewer();
+    tap(500, 600);
+    expect(scale()).toBe(1);
+    tap(500, 600);
+    expect(scale()).toBeCloseTo(FULL);
+    // The tapped spot, 100px right of and below the centre, has not moved.
+    expect(pan()[0]).toBeCloseTo(100 * (1 - FULL));
+    expect(pan()[1]).toBeCloseTo(100 * (1 - FULL));
+    tap(500, 600);
+    tap(500, 600);
+    expect(scale()).toBe(1);
+  });
+
+  it("follows a pinch between 1× and the limit", async () => {
+    await openViewer();
+    pointer("pointerDown", 350, 500, finger(1));
+    pointer("pointerDown", 450, 500, finger(2));
+    pointer("pointerMove", 500, 500, finger(2)); // 100px apart, now 150
+    expect(scale()).toBeCloseTo(1.5);
+    pointer("pointerMove", 750, 500, finger(2)); // 4×
+    expect(scale()).toBeCloseTo(FULL);
+    pointer("pointerMove", 360, 500, finger(2));
+    expect(scale()).toBe(1);
+    pointer("pointerUp", 360, 500, finger(2));
+    pointer("pointerUp", 350, 500, finger(1));
+    expect(scale()).toBe(1);
+  });
+
+  it("pans under a dragging finger, and the carousel may not swipe meanwhile", async () => {
+    await openViewer();
+    const maySwipe = () => (carousel.options as { watchDrag: () => boolean }).watchDrag();
+    expect(maySwipe()).toBe(true);
+    tap(400, 500);
+    tap(400, 500);
+    expect(maySwipe()).toBe(false);
+    pointer("pointerDown", 400, 500, finger());
+    pointer("pointerMove", 350, 470, finger());
+    pointer("pointerMove", 300, 440, finger());
+    expect(pan()).toEqual([-100, -60]);
+    pointer("pointerUp", 300, 440, finger());
+    expect(shown()).toBe("1 / 3");
+    expect(scale()).toBeCloseTo(FULL);
+  });
+
+  it("stays on the Photo when a pinch also nudged the carousel", async () => {
+    await openViewer();
+    pointer("pointerDown", 350, 500, finger(1));
+    pointer("pointerDown", 450, 500, finger(2));
+    pointer("pointerUp", 450, 500, finger(2));
+    pointer("pointerUp", 350, 500, finger(1));
+    // jsdom cannot swipe, so say what the carousel would after one.
+    const api = carousel.api as NonNullable<typeof carousel.api>;
+    vi.spyOn(api, "selectedScrollSnap").mockReturnValue(1);
+    act(() => void api.emit("select"));
+    expect(shown()).toBe("1 / 3");
+  });
+
+  it("keeps focus in the viewer when the Zoom button goes away under it", async () => {
+    const small = { ...photo(2), sizes: [{ width: 900, url: "/media/small.webp" }] };
+    const { user } = await openViewer([photo(1), small]);
+    within(viewer()).getByRole("button", { name: "Yakınlaştır" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Kapat");
   });
 });
