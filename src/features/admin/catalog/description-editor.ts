@@ -131,12 +131,26 @@ function insertBlock({ text, start, end }: Edit, block: string, select: string):
   };
 }
 
+/** For a block that has no use for the selected text: a caret stays where it is, while a
+ * selection is kept and the block goes after its paragraph. Anywhere nearer could split the line
+ * or the table the selection is in. */
+function pastSelection(edit: Edit): Edit {
+  const { text, start, end } = edit;
+  if (start === end) return edit;
+  const blank = /\n[ \t]*(\n|$)/g;
+  // A selection ending in a newline belongs to the line before it.
+  blank.lastIndex = text[end - 1] === "\n" ? end - 1 : end;
+  const at = blank.exec(text)?.index ?? text.length;
+  return { text, start: at, end: at };
+}
+
 export function insertImage(edit: Edit, url: string): Edit {
-  return insertBlock(edit, `![${ALT_PLACEHOLDER}](${url})`, ALT_PLACEHOLDER);
+  return insertBlock(pastSelection(edit), `![${ALT_PLACEHOLDER}](${url})`, ALT_PLACEHOLDER);
 }
 
 export function insertTable(edit: Edit): Edit {
-  return insertBlock(edit, "| Başlık 1 | Başlık 2 |\n| --- | --- |\n| Hücre | Hücre |", "Başlık 1");
+  const table = "| Başlık 1 | Başlık 2 |\n| --- | --- |\n| Hücre | Hücre |";
+  return insertBlock(pastSelection(edit), table, "Başlık 1");
 }
 
 // Content block templates (ADR 0014). Selected text becomes the block's body, never lost.
