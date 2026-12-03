@@ -1433,8 +1433,8 @@ export interface paths {
         put?: never;
         /**
          * Upload Description Image
-         * @description One image for a Product Description (JPEG, PNG or WebP). Returns its URL to
-         *     put in the Markdown; nothing is attached to a Product.
+         * @description One image for a Product Description, Static page or Campaign page (JPEG, PNG
+         *     or WebP). Returns its URL to put in the Markdown; nothing is attached to anything.
          */
         post: operations["catalog_upload_description_image"];
         delete?: never;
