@@ -8,6 +8,7 @@ import {
   openGraph,
   STORE_NAME,
 } from "@/features/catalog/seo";
+import { pageExcerpt } from "@/features/static-pages/blocks";
 import type { CampaignPage } from "./queries";
 
 export function campaignListHead(origin: string): HeadResult {
@@ -31,7 +32,7 @@ export function campaignListHead(origin: string): HeadResult {
 export function campaignPageHead(page: CampaignPage, origin: string): HeadResult {
   const title = `${page.title} | ${STORE_NAME}`;
   const description = metaDescription(
-    page.description,
+    pageExcerpt(page.description),
     `${page.title} - ${STORE_NAME} kampanyasını inceleyin.`,
   );
   const path = `/kampanyalar/${page.slug}`;

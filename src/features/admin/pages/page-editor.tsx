@@ -249,7 +249,13 @@ export function PageEditor({ page, me }: { page: string; me: Me }) {
               label="Metin (Markdown)"
               hint="Başlık için #, liste için - veya 1., kalın için **metin**, bağlantı için [metin](/adres)."
             >
-              <MarkdownField rows={22} {...bind(f)} disabled={readOnly} />
+              <MarkdownField
+                kind="static"
+                rows={22}
+                {...bind(f)}
+                disabled={readOnly}
+                noBlocks={p.is_required}
+              />
             </Field>
           )}
         </form.Field>
@@ -449,7 +455,7 @@ function OldVersion({ page, version }: { page: string; version: number }) {
       <p className="mb-2 text-muted-foreground">
         Sürüm {data.version} (salt okunur): {data.title}
       </p>
-      <Markdown source={data.body} />
+      <Markdown kind="static" source={data.body} />
     </article>
   );
 }

@@ -4,7 +4,7 @@ import remarkBreaks from "remark-breaks";
 import { remarkGfmTables } from "../remark-gfm-tables";
 
 /** The only elements a Description may produce. Anything else keeps its text only. */
-const ALLOWED_ELEMENTS = [
+export const DESCRIPTION_ELEMENTS = [
   "p",
   "strong",
   "em",
@@ -28,7 +28,7 @@ const ALLOWED_ELEMENTS = [
   "td",
 ];
 
-const heading = (Tag: "h3" | "h4" | "h5" | "h6", className: string) =>
+export const heading = (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6", className: string) =>
   function Heading({ children }: ComponentProps<"h3">) {
     return <Tag className={className}>{children}</Tag>;
   };
@@ -42,13 +42,29 @@ const LINK_PROTOCOLS = /^(https?:|mailto:)/i;
 const isSitePath = (url: string) => url.startsWith("/") && !/^\/[/\\]/.test(url);
 
 /** Links: http(s), mailto and our own pages. Images: only our own `/media/` files. */
-function urlTransform(url: string, key: string): string {
+export function urlTransform(url: string, key: string): string {
   if (key === "href") return LINK_PROTOCOLS.test(url) || isSitePath(url) ? url : "";
   if (key === "src") return url.startsWith("/media/") ? url : "";
   return "";
 }
 
-const components: Components = {
+/** A link that survived `urlTransform`; one it emptied keeps its text only. */
+export function SafeLink({ href, children, ...props }: ComponentProps<"a">) {
+  return href ? (
+    <a
+      href={href}
+      // Only links that leave the site are nofollow.
+      rel={isSitePath(href) ? undefined : "nofollow noopener"}
+      {...props}
+    >
+      {children}
+    </a>
+  ) : (
+    children
+  );
+}
+
+export const descriptionComponents: Components = {
   // A wide table scrolls inside its own box instead of widening the page.
   table: ({ children }) => (
     <div className="overflow-x-auto">
@@ -62,19 +78,11 @@ const components: Components = {
     src ? (
       <img src={src} alt={alt ?? ""} loading="lazy" className="h-auto max-w-full rounded-md" />
     ) : null,
-  a: ({ href, children }) =>
-    href ? (
-      <a
-        href={href}
-        // Only links that leave the site are nofollow.
-        rel={isSitePath(href) ? undefined : "nofollow noopener"}
-        className="underline underline-offset-4"
-      >
-        {children}
-      </a>
-    ) : (
-      children
-    ),
+  a: ({ href, children }) => (
+    <SafeLink href={href} className="underline underline-offset-4">
+      {children}
+    </SafeLink>
+  ),
   h1: h3,
   h2: h3,
   h3,
@@ -90,9 +98,9 @@ export function ProductDescription({ source }: { source: string }) {
       <Markdown
         skipHtml
         urlTransform={urlTransform}
-        allowedElements={ALLOWED_ELEMENTS}
+        allowedElements={DESCRIPTION_ELEMENTS}
         unwrapDisallowed
-        components={components}
+        components={descriptionComponents}
         remarkPlugins={[remarkGfmTables, remarkBreaks]}
       >
         {source}

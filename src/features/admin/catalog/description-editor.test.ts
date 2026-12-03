@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   type Edit,
   imagesMissingAlt,
+  insertCallout,
+  insertCollapsible,
   insertImage,
   insertLink,
   insertTable,
@@ -57,9 +59,35 @@ describe("prefixLines", () => {
   });
 
   it("makes a heading of the cursor's line, h3 by default, and keeps the cursor in the text", () => {
-    const out = prefixLines(edit("önce\nbaşl|ık"), "heading");
+    const out = prefixLines(edit("önce\nbaşl|ık"), "h3");
     expect(out.text).toBe("önce\n### başlık");
     expect(show(out)).toBe("önce\n### başl|ık");
+  });
+});
+
+describe("prefixLines in a page editor", () => {
+  it("quotes every selected line and back", () => {
+    const quoted = prefixLines(edit("[bir\niki]"), "quote");
+    expect(quoted.text).toBe("> bir\n> iki");
+    expect(prefixLines(quoted, "quote").text).toBe("bir\niki");
+  });
+
+  it("puts list and heading markers inside a quote, where they toggle off again", () => {
+    expect(prefixLines(edit("[- bir]"), "quote").text).toBe("> - bir");
+    const listed = prefixLines(edit("[> bir]"), "bullet");
+    expect(listed.text).toBe("> - bir");
+    expect(prefixLines(listed, "bullet").text).toBe("> bir");
+    expect(prefixLines(edit("> bir|"), "h2").text).toBe("> ## bir");
+  });
+
+  it("does not quote an already quoted line twice", () => {
+    expect(prefixLines(edit("[> bir\niki]"), "quote").text).toBe("> bir\n> iki");
+  });
+
+  it("makes h1 and h2 headings, replacing another level, and toggles them off", () => {
+    expect(prefixLines(edit("### bir|"), "h1").text).toBe("# bir");
+    expect(prefixLines(edit("# bir|"), "h2").text).toBe("## bir");
+    expect(prefixLines(edit("## bir|"), "h2").text).toBe("bir");
   });
 });
 
@@ -96,6 +124,31 @@ describe("blocks: images and tables", () => {
   });
 });
 
+describe("Content block templates", () => {
+  it("inserts a filled-in collapsible with its title selected", () => {
+    const out = insertCollapsible(edit("önce|sonra"));
+
+    expect(out.text).toBe("önce\n\n:::collapsible[Soru başlığı]\nYanıt metni\n:::\n\nsonra");
+    expect(out.text.slice(out.start, out.end)).toBe("Soru başlığı");
+  });
+
+  it("inserts a callout of the type asked, with its text selected", () => {
+    const out = insertCallout(edit("|"), "warning");
+
+    expect(out.text).toBe(':::callout{type="warning"}\nÖnemli not\n:::');
+    expect(out.text.slice(out.start, out.end)).toBe("Önemli not");
+  });
+
+  it("puts the selected text inside the block instead of replacing it", () => {
+    expect(insertCollapsible(edit("[2-3 iş günü]")).text).toBe(
+      ":::collapsible[Soru başlığı]\n2-3 iş günü\n:::",
+    );
+    expect(insertCallout(edit("[Gecikme]"), "info").text).toBe(
+      ':::callout{type="info"}\nGecikme\n:::',
+    );
+  });
+});
+
 describe("imagesMissingAlt", () => {
   it("counts images whose alt text is empty or still the placeholder", () => {
     const md =
@@ -103,5 +156,22 @@ describe("imagesMissingAlt", () => {
 
     expect(imagesMissingAlt(md)).toBe(3);
     expect(imagesMissingAlt("metin [bağlantı](https://x.com)")).toBe(0);
+  });
+});
+
+// An image or table has nothing to do with the selected words, so they stay (store-infra#233).
+describe.each([
+  ["an image", (e: Edit) => insertImage(e, "/media/a.jpg"), "![görsel açıklaması](/media/a.jpg)"],
+  ["a table", insertTable, "| Başlık 1 | Başlık 2 |\n| --- | --- |\n| Hücre | Hücre |"],
+])("inserting %s over a selection", (_name, insert, block) => {
+  it.each([
+    ["a word", "bir iki üç\n\nson", "iki", "bir iki üç\n\n", "\n\nson"],
+    ["a button's label", '::button[Git]{href="/"}', "Git", '::button[Git]{href="/"}\n\n', ""],
+    ["a tab's title", "::::tab[A]\nmetin\n::::\n", "A", "::::tab[A]\nmetin\n::::\n\n", ""],
+    ["a whole line", "bir\niki\n\nson", "bir\n", "bir\niki\n\n", "\n\nson"],
+  ])("keeps %s and goes after its paragraph", (_what, text, selected, before, after) => {
+    const start = text.indexOf(selected);
+    const out = insert({ text, start, end: start + selected.length });
+    expect(out.text.replace(/\n+$/, "")).toBe(`${before}${block}${after}`);
   });
 });

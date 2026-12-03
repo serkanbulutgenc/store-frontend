@@ -2,6 +2,10 @@
  * Text edits behind the Description toolbar. Each takes the textarea's text and selection and
  * returns the new text and selection, so the component only has to apply the result.
  */
+
+import type { CalloutType } from "@/features/static-pages/blocks";
+import type { ContentIcon } from "@/features/static-pages/components/content-icons";
+
 export type Edit = { text: string; start: number; end: number };
 
 /** How many `*` sit right before and after the selection (bold is 2, italics 1, both 3). */
@@ -35,19 +39,31 @@ export function wrapSelection(edit: Edit, marker: string, placeholder: string): 
   };
 }
 
-export type LineKind = "bullet" | "number" | "heading";
+export type LineKind = "bullet" | "number" | "h3" | "h1" | "h2" | "quote";
 
 const OWN_MARKER: Record<LineKind, RegExp> = {
   bullet: /^- /,
   number: /^\d+\. /,
-  heading: /^### /,
+  h3: /^### /,
+  h1: /^# /,
+  h2: /^## /,
+  quote: /^> ?/,
 };
 // Any list or heading marker, so switching from a bullet to a number replaces it.
 const ANY_MARKER = /^(?:#{1,6} |[-*+] |\d+[.)] )/;
 
+const MARKER: Record<Exclude<LineKind, "number">, string> = {
+  bullet: "- ",
+  h3: "### ",
+  h1: "# ",
+  h2: "## ",
+  quote: "> ",
+};
+
 /**
- * Heading (h3, the smallest the page allows below its own h1 and h2), bullet or numbered list
- * on every line touched by the selection. Applying it to lines that already have it removes it.
+ * A heading (h3 is the Description's only one), list or quote marker on every line
+ * touched by the selection. Applying it to lines that already have it removes it. A quote goes
+ * around whatever the line already is; the others go inside it and replace a heading or list marker.
  */
 export function prefixLines(edit: Edit, kind: LineKind): Edit {
   const { text, start, end } = edit;
@@ -56,15 +72,22 @@ export function prefixLines(edit: Edit, kind: LineKind): Edit {
   const lineEnd = found === -1 ? text.length : found;
   const lines = text.slice(lineStart, lineEnd).split("\n");
   const filled = lines.filter((l) => l.trim() !== "");
-  const remove = filled.length > 0 && filled.every((l) => OWN_MARKER[kind].test(l));
+  // The other markers belong after a quote's, so it is set aside while they are changed.
+  const split = (line: string) => {
+    const quote = kind === "quote" ? "" : (/^(?:> ?)+/.exec(line)?.[0] ?? "");
+    return [quote, line.slice(quote.length)] as const;
+  };
+  const remove = filled.length > 0 && filled.every((l) => OWN_MARKER[kind].test(split(l)[1]));
 
   let n = 0;
   const changed = lines.map((line) => {
     if (line.trim() === "") return line;
-    const bare = line.replace(remove ? OWN_MARKER[kind] : ANY_MARKER, "");
-    if (remove) return bare;
+    const [quote, rest] = split(line);
+    if (remove) return quote + rest.replace(OWN_MARKER[kind], "");
+    if (kind === "quote" && OWN_MARKER.quote.test(rest)) return line;
+    const bare = kind === "quote" ? rest : rest.replace(ANY_MARKER, "");
     n++;
-    return `${kind === "bullet" ? "- " : kind === "number" ? `${n}. ` : "### "}${bare}`;
+    return `${quote}${kind === "number" ? `${n}. ` : MARKER[kind]}${bare}`;
   });
   const joined = changed.join("\n");
   const result = text.slice(0, lineStart) + joined + text.slice(lineEnd);
@@ -108,12 +131,62 @@ function insertBlock({ text, start, end }: Edit, block: string, select: string):
   };
 }
 
+/** For a block that has no use for the selected text: a caret stays where it is, while a
+ * selection is kept and the block goes after its paragraph. Anywhere nearer could split the line
+ * or the table the selection is in. */
+function pastSelection(edit: Edit): Edit {
+  const { text, start, end } = edit;
+  if (start === end) return edit;
+  const blank = /\n[ \t]*(\n|$)/g;
+  // A selection ending in a newline belongs to the line before it.
+  blank.lastIndex = text[end - 1] === "\n" ? end - 1 : end;
+  const at = blank.exec(text)?.index ?? text.length;
+  return { text, start: at, end: at };
+}
+
 export function insertImage(edit: Edit, url: string): Edit {
-  return insertBlock(edit, `![${ALT_PLACEHOLDER}](${url})`, ALT_PLACEHOLDER);
+  return insertBlock(pastSelection(edit), `![${ALT_PLACEHOLDER}](${url})`, ALT_PLACEHOLDER);
 }
 
 export function insertTable(edit: Edit): Edit {
-  return insertBlock(edit, "| Başlık 1 | Başlık 2 |\n| --- | --- |\n| Hücre | Hücre |", "Başlık 1");
+  const table = "| Başlık 1 | Başlık 2 |\n| --- | --- |\n| Hücre | Hücre |";
+  return insertBlock(pastSelection(edit), table, "Başlık 1");
+}
+
+// Content block templates (ADR 0014). Selected text becomes the block's body, never lost.
+export function insertCollapsible(edit: Edit): Edit {
+  const body = edit.text.slice(edit.start, edit.end) || "Yanıt metni";
+  const title = "Soru başlığı";
+  return insertBlock(edit, `:::collapsible[${title}]\n${body}\n:::`, title);
+}
+
+export function insertCallout(edit: Edit, type: CalloutType): Edit {
+  const body = edit.text.slice(edit.start, edit.end) || "Önemli not";
+  return insertBlock(edit, `:::callout{type="${type}"}\n${body}\n:::`, body);
+}
+
+// Longer fences than the other blocks' `:::`, so those fit inside a tab.
+export function insertTabs(edit: Edit): Edit {
+  const body = edit.text.slice(edit.start, edit.end) || "İlk sekmenin metni";
+  const tab = (name: string, text: string) => `::::tab[${name}]\n${text}\n::::`;
+  const block = `:::::tabs\n${tab("Sekme 1", body)}\n${tab("Sekme 2", "İkinci sekmenin metni")}\n:::::`;
+  return insertBlock(edit, block, "Sekme 1");
+}
+
+// A one-line block: the selected text is its label, on one line with its brackets and `<` escaped.
+function insertButtonLine(edit: Edit, name: string, fallback: string, attributes: string): Edit {
+  const selected = edit.text.slice(edit.start, edit.end).replace(/\s+/g, " ").trim();
+  const label = selected.replace(/[[\]\\<]/g, "\\$&") || fallback;
+  return insertBlock(edit, `::${name}[${label}]{${attributes}}`, label);
+}
+
+export function insertButton(edit: Edit, style: "primary" | "outline", icon?: ContentIcon): Edit {
+  const attributes = `href="/" style="${style}"${icon ? ` icon="${icon}"` : ""}`;
+  return insertButtonLine(edit, "button", "Düğme yazısı", attributes);
+}
+
+export function insertIconButton(edit: Edit, icon: ContentIcon, name: string): Edit {
+  return insertButtonLine(edit, "icon-button", name, `href="https://" icon="${icon}"`);
 }
 
 /** Images the Dashboard should warn about: no alt text, or the placeholder left in. */

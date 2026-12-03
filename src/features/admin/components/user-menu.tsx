@@ -45,6 +45,8 @@ export function UserMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
+              // Drawn on <body>, so it needs the Dashboard's colours of its own.
+              data-theme="admin"
               side={isMobile ? "top" : "right"}
               align="end"
               className="w-(--radix-dropdown-menu-trigger-width) min-w-48"

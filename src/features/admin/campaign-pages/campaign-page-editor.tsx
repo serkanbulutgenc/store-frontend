@@ -276,7 +276,9 @@ export function FieldsForm({
             Metin (Markdown)
           </label>
           <MarkdownField
+            kind="campaign"
             id={ids.text}
+            disabled={readOnly || saving}
             maxLength={DESCRIPTION_MAX}
             invalid={!!errors.description}
             value={description}

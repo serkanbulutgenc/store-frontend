@@ -93,6 +93,8 @@ describe("FieldsForm", () => {
       />,
     );
     expect(out).toContain("<fieldset disabled");
+    // The toolbar is off by itself too, not only through the fieldset.
+    expect(out).toMatch(/<button(?=[^>]* disabled="")[^>]*aria-label="Kalın/);
     expect(out).not.toContain(">Kaydet<");
   });
 

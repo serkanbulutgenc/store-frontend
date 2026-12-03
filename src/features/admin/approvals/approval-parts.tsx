@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Markdown, type PageKind } from "@/features/static-pages/markdown";
 import { formatDate } from "@/lib/format";
 import {
   type ApprovalItem,
@@ -79,10 +81,67 @@ export function QueueTable({
   );
 }
 
-/** The live and the waiting text side by side; a field that differs is marked. For a first draft
- * the live column is empty and every field counts as new. */
-export function DiffTable({ fields, isChange }: { fields: FieldDiff[]; isChange: boolean }) {
+// The approval types with page text, the field that holds it and how it is rendered.
+const PAGE_TEXT: Record<string, { field: string; kind: PageKind }> = {
+  static_page: { field: "body", kind: "static" },
+  campaign_page: { field: "description", kind: "campaign" },
+};
+
+const changedBadge = (
+  <Badge tone="warn" className="ml-1.5">
+    Değişti
+  </Badge>
+);
+
+/** One version of a page's text, as the Storefront will show it. */
+function TextPreview({
+  label,
+  kind,
+  value,
+  changed,
+}: {
+  label: string;
+  kind: PageKind;
+  value: unknown;
+  changed: boolean;
+}) {
   return (
+    <div className="space-y-1">
+      <p className="font-medium">
+        {label}
+        {changed && changedBadge}
+      </p>
+      <section
+        aria-label={label}
+        className={`rounded-md border border-border p-3 ${changed ? "bg-amber-50" : ""}`}
+      >
+        {typeof value === "string" && value.trim() ? (
+          <Markdown kind={kind} source={value} />
+        ) : (
+          <p className="text-muted-foreground">—</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** The live and the waiting text side by side; a field that differs is marked. For a first draft
+ * the live column is empty and every field counts as new. Page text can also be previewed: it
+ * then leaves the table for two full-width boxes, since a column is too narrow for a page. */
+export function DiffTable({
+  type,
+  fields,
+  isChange,
+}: {
+  type: string;
+  fields: FieldDiff[];
+  isChange: boolean;
+}) {
+  const [preview, setPreview] = useState(false);
+  const page = PAGE_TEXT[type];
+  const text = fields.find((f) => f.field === page?.field);
+  const rows = preview ? fields.filter((f) => f !== text) : fields;
+  const table = (
     <div className="overflow-x-auto rounded-md border border-border">
       <Table>
         <TableHeader>
@@ -93,7 +152,7 @@ export function DiffTable({ fields, isChange }: { fields: FieldDiff[]; isChange:
           </TableRow>
         </TableHeader>
         <TableBody>
-          {fields.map((f) => (
+          {rows.map((f) => (
             <TableRow
               key={f.field}
               data-changed={f.changed}
@@ -101,11 +160,7 @@ export function DiffTable({ fields, isChange }: { fields: FieldDiff[]; isChange:
             >
               <TableCell className="font-medium">
                 {fieldLabel(f.field)}
-                {f.changed && (
-                  <Badge tone="warn" className="ml-1.5">
-                    Değişti
-                  </Badge>
-                )}
+                {f.changed && changedBadge}
               </TableCell>
               <TableCell className="whitespace-pre-wrap text-muted-foreground">
                 {isChange ? formatValue(f.live) : "—"}
@@ -115,6 +170,44 @@ export function DiffTable({ fields, isChange }: { fields: FieldDiff[]; isChange:
           ))}
         </TableBody>
       </Table>
+    </div>
+  );
+  if (!page || !text) return table;
+  return (
+    <div className="space-y-3">
+      <div className="flex justify-end gap-1">
+        {[false, true].map((mode) => (
+          <Button
+            key={String(mode)}
+            type="button"
+            size="sm"
+            variant={preview === mode ? "default" : "outline"}
+            aria-pressed={preview === mode}
+            onClick={() => setPreview(mode)}
+          >
+            {mode ? "Önizleme" : "Metin"}
+          </Button>
+        ))}
+      </div>
+      {rows.length > 0 && table}
+      {preview && (
+        <>
+          {isChange && (
+            <TextPreview
+              label="Yayındaki"
+              kind={page.kind}
+              value={text.live}
+              changed={text.changed}
+            />
+          )}
+          <TextPreview
+            label="Bekleyen"
+            kind={page.kind}
+            value={text.pending}
+            changed={text.changed}
+          />
+        </>
+      )}
     </div>
   );
 }
