@@ -157,6 +157,22 @@ export function insertTabs(edit: Edit): Edit {
   return insertBlock(edit, block, "Sekme 1");
 }
 
+// A one-line block: the selected text is its label, on one line with its brackets escaped.
+function insertButtonLine(edit: Edit, name: string, fallback: string, attributes: string): Edit {
+  const selected = edit.text.slice(edit.start, edit.end).replace(/\s+/g, " ").trim();
+  const label = selected.replace(/[[\]\\]/g, "\\$&") || fallback;
+  return insertBlock(edit, `::${name}[${label}]{${attributes}}`, label);
+}
+
+export function insertButton(edit: Edit, style: "primary" | "outline", icon?: string): Edit {
+  const attributes = `href="/" style="${style}"${icon ? ` icon="${icon}"` : ""}`;
+  return insertButtonLine(edit, "button", "Düğme yazısı", attributes);
+}
+
+export function insertIconButton(edit: Edit, icon: string, name: string): Edit {
+  return insertButtonLine(edit, "icon-button", name, `href="https://" icon="${icon}"`);
+}
+
 /** Images the Dashboard should warn about: no alt text, or the placeholder left in. */
 export function imagesMissingAlt(markdown: string): number {
   let missing = 0;

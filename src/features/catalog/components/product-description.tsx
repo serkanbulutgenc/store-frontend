@@ -49,13 +49,13 @@ export function urlTransform(url: string, key: string): string {
 }
 
 /** A link that survived `urlTransform`; one it emptied keeps its text only. */
-export function SafeLink({ href, children, className }: ComponentProps<"a">) {
+export function SafeLink({ href, children, ...props }: ComponentProps<"a">) {
   return href ? (
     <a
       href={href}
       // Only links that leave the site are nofollow.
       rel={isSitePath(href) ? undefined : "nofollow noopener"}
-      className={className}
+      {...props}
     >
       {children}
     </a>
