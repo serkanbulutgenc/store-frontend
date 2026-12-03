@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { blockProblems, hasContentBlock } from "@/features/static-pages/blocks";
-import { CONTENT_ICONS } from "@/features/static-pages/components/content-icons";
+import { CONTENT_ICONS, type ContentIcon } from "@/features/static-pages/components/content-icons";
 import { Markdown, type PageKind } from "@/features/static-pages/markdown";
 import {
   type Edit,
@@ -70,7 +70,7 @@ const BLOCKS = [
   { label: "Uyarı kutusu", change: (e: Edit) => insertCallout(e, "warning") },
 ];
 
-const ICONS = Object.entries(CONTENT_ICONS);
+const ICONS = Object.entries(CONTENT_ICONS) as [ContentIcon, { label: string }][];
 
 // Buttons pick their icon from a submenu, so nobody has to know an icon's name.
 const BUTTON_BLOCKS = [
@@ -131,7 +131,7 @@ export function MarkdownField({
   const warnings = noBlocks && hasContentBlock(value) ? [REQUIRED_WARNING] : blockProblems(value);
   // The menu hands focus back to its button as it closes, which would take it from the text.
   const refocusText = useRef(false);
-  const item = ({ label, change }: { label: string; change: (e: Edit) => Edit }) => (
+  const renderItem = ({ label, change }: { label: string; change: (e: Edit) => Edit }) => (
     <DropdownMenuItem
       key={label}
       onSelect={() => {
@@ -175,11 +175,11 @@ export function MarkdownField({
                 ref.current?.focus();
               }}
             >
-              {BLOCKS.map(item)}
+              {BLOCKS.map(renderItem)}
               {BUTTON_BLOCKS.map(({ label, choices }) => (
                 <DropdownMenuSub key={label}>
                   <DropdownMenuSubTrigger>{label}</DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>{choices.map(item)}</DropdownMenuSubContent>
+                  <DropdownMenuSubContent>{choices.map(renderItem)}</DropdownMenuSubContent>
                 </DropdownMenuSub>
               ))}
             </DropdownMenuContent>

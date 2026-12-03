@@ -108,15 +108,19 @@ function buildButton(node: LeafDirective, source: string, problems: string[]): R
     return { type: "paragraph", children: [{ type: "text", value: sourceOf(node, source) }] };
   }
   const { href, icon, style } = node.attributes ?? {};
-  const url = urlTransform(href ?? "", "href");
+  // A scheme with nothing after it is the template's address, not yet filled in.
+  const given = /^(https?:(\/\/)?|mailto:)$/i.test(href ?? "") ? "" : (href ?? "");
+  const url = urlTransform(given, "href");
   if (!url) {
     problems.push(
-      href
+      given
         ? `“${label}” düğmesinin adresi kullanılamaz: /, https:// ya da mailto: ile başlamalı.`
         : `“${label}” düğmesinin adresi eksik: {href="/"}`,
     );
     return { type: "paragraph", children: [{ type: "text", value: label }] };
   }
+  if (node.children.some((child) => child.type === "html"))
+    problems.push("Düğme yazısında “<” ile başlayan bölüm gösterilmez; \\< yazın.");
   const iconOnly = node.name === "icon-button";
   const known = icon != null && Object.hasOwn(CONTENT_ICONS, icon);
   if (icon && !known) problems.push(`“${icon}” adında bir simge yok.`);
@@ -186,6 +190,8 @@ function buildBlocks(
         : [{ type: "text" as const, value: sourceOf(node, source) }];
       return [{ type: "paragraph", children }];
     }
+    if (node.type === "tableCell" && /::(icon-)?button\b/.test(sourceOf(node, source)))
+      problems.push("Tablo içinde düğme olmaz.");
     // A fence the parser could not read stays in the text as typed.
     if (node.type === "paragraph" && /^:{2,}/m.test(sourceOf(node, source)))
       problems.push("“::” ile başlayan bir satır blok olarak okunamadı.");

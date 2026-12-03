@@ -143,17 +143,19 @@ describe("MarkdownField blocks", () => {
     await userEvent.click(screen.getByRole("menuitem", { name: menu }));
     await userEvent.click(await screen.findByRole("menuitem", { name: item }));
     expect(box().value).toBe(line);
+    // An icon button's address is still to be typed, and says so.
+    expect(screen.queryByRole("status") !== null).toBe(menu === "Simge düğmesi");
   });
 
   it("makes the selected text a button's label", async () => {
-    render(<Editor initial={"Yeni [sezon]\nburada"} />);
+    render(<Editor initial={"<Yeni> [sezon]\nburada"} />);
     select(0, box().value.length);
     await userEvent.click(button("Blok ekle"));
     await userEvent.click(screen.getByRole("menuitem", { name: "Düğme" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Simgesiz" }));
     expect(screen.queryByRole("status")).toBeNull();
     await userEvent.click(button("Önizleme"));
-    expect(screen.getByRole("link").textContent).toBe("Yeni [sezon] burada");
+    expect(screen.getByRole("link").textContent).toBe("<Yeni> [sezon] burada");
   });
 
   it("makes the selected text the first tab, ready to take a block", async () => {

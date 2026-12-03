@@ -2,7 +2,9 @@
  * Text edits behind the Description toolbar. Each takes the textarea's text and selection and
  * returns the new text and selection, so the component only has to apply the result.
  */
+
 import type { CalloutType } from "@/features/static-pages/blocks";
+import type { ContentIcon } from "@/features/static-pages/components/content-icons";
 
 export type Edit = { text: string; start: number; end: number };
 
@@ -157,19 +159,19 @@ export function insertTabs(edit: Edit): Edit {
   return insertBlock(edit, block, "Sekme 1");
 }
 
-// A one-line block: the selected text is its label, on one line with its brackets escaped.
+// A one-line block: the selected text is its label, on one line with its brackets and `<` escaped.
 function insertButtonLine(edit: Edit, name: string, fallback: string, attributes: string): Edit {
   const selected = edit.text.slice(edit.start, edit.end).replace(/\s+/g, " ").trim();
-  const label = selected.replace(/[[\]\\]/g, "\\$&") || fallback;
+  const label = selected.replace(/[[\]\\<]/g, "\\$&") || fallback;
   return insertBlock(edit, `::${name}[${label}]{${attributes}}`, label);
 }
 
-export function insertButton(edit: Edit, style: "primary" | "outline", icon?: string): Edit {
+export function insertButton(edit: Edit, style: "primary" | "outline", icon?: ContentIcon): Edit {
   const attributes = `href="/" style="${style}"${icon ? ` icon="${icon}"` : ""}`;
   return insertButtonLine(edit, "button", "Düğme yazısı", attributes);
 }
 
-export function insertIconButton(edit: Edit, icon: string, name: string): Edit {
+export function insertIconButton(edit: Edit, icon: ContentIcon, name: string): Edit {
   return insertButtonLine(edit, "icon-button", name, `href="https://" icon="${icon}"`);
 }
 

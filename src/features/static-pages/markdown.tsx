@@ -67,7 +67,7 @@ function PageLink({
 
 const blocks: Components = {
   // Tabs: each `section` is one tab's panel, its title on the element.
-  // Any other `div` is a stray block the parser left behind: its text shows as it is.
+  // A row of buttons or a set of tabs, as marked. Any other `div` is a stray block the parser left behind: its text shows as it is.
   div: ({ node, children }) =>
     node?.properties.dataRow !== undefined ? (
       <div data-row="" className="flex flex-wrap gap-2">

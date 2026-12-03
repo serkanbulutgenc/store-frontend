@@ -109,3 +109,24 @@ describe("buttons elsewhere", () => {
     expect(pageExcerpt(source)).toBe("Git Instagram");
   });
 });
+
+describe("easy slips", () => {
+  it.each(["https://", "http://", "mailto:"])("treats a bare %s as no address", (href) => {
+    const source = icon(`href="${href}" icon="mail"`);
+    expect(dom(source).querySelector("a")).toBeNull();
+    expect(dom(source).textContent).toBe("Instagram");
+    expect(blockProblems(source).join(" ")).toContain("adresi eksik");
+  });
+
+  it("warns that a table cell cannot hold a button", () => {
+    const source = "| A |\n| - |\n| ::button[Git]{href=/x} |";
+    expect(dom(source).textContent).toContain("::button[Git]");
+    expect(blockProblems(source).join(" ")).toContain("Tablo içinde");
+  });
+
+  it("warns that a tag in a label is not shown", () => {
+    expect(blockProblems(button("href=/x", "<Yeni> sezon")).join(" ")).toContain("“<”");
+    expect(blockProblems(button("href=/x", "\\<Yeni> sezon"))).toEqual([]);
+    expect(dom(button("href=/x", "\\<Yeni> sezon")).textContent).toBe("<Yeni> sezon");
+  });
+});
