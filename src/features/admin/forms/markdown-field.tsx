@@ -212,6 +212,8 @@ export function MarkdownField({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
+              // Drawn on <body>, so it needs the Dashboard's colours of its own.
+              data-theme="admin"
               align="start"
               onCloseAutoFocus={(e) => {
                 if (!refocusText.current) return;

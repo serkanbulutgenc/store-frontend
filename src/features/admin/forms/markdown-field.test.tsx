@@ -290,3 +290,12 @@ describe("MarkdownField images", () => {
     expect((button("Metne görsel ekle") as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+// The menu is drawn on <body>, outside the Dashboard's theme, where its background has no colour.
+describe("MarkdownField block menu", () => {
+  it("carries the Dashboard theme with it", async () => {
+    render(<Editor />);
+    await userEvent.click(button("Blok ekle"));
+    expect(screen.getByRole("menu").getAttribute("data-theme")).toBe("admin");
+  });
+});
