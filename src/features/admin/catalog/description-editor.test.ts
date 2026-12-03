@@ -158,3 +158,20 @@ describe("imagesMissingAlt", () => {
     expect(imagesMissingAlt("metin [bağlantı](https://x.com)")).toBe(0);
   });
 });
+
+// An image or table has nothing to do with the selected words, so they stay (store-infra#233).
+describe.each([
+  ["an image", (e: Edit) => insertImage(e, "/media/a.jpg"), "![görsel açıklaması](/media/a.jpg)"],
+  ["a table", insertTable, "| Başlık 1 | Başlık 2 |\n| --- | --- |\n| Hücre | Hücre |"],
+])("inserting %s over a selection", (_name, insert, block) => {
+  it.each([
+    ["a word", "bir iki üç\n\nson", "iki", "bir iki üç\n\n", "\n\nson"],
+    ["a button's label", '::button[Git]{href="/"}', "Git", '::button[Git]{href="/"}\n\n', ""],
+    ["a tab's title", "::::tab[A]\nmetin\n::::\n", "A", "::::tab[A]\nmetin\n::::\n\n", ""],
+    ["a whole line", "bir\niki\n\nson", "bir\n", "bir\niki\n\n", "\n\nson"],
+  ])("keeps %s and goes after its paragraph", (_what, text, selected, before, after) => {
+    const start = text.indexOf(selected);
+    const out = insert({ text, start, end: start + selected.length });
+    expect(out.text.replace(/\n+$/, "")).toBe(`${before}${block}${after}`);
+  });
+});
