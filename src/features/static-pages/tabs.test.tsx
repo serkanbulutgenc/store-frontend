@@ -156,3 +156,13 @@ describe.each([
     expect(blockProblems(source).join(" ")).toContain(warning);
   });
 });
+
+it("shows a tab when an edit removes the one that was open", async () => {
+  const view = render(<Markdown kind="static" source={TABS} />);
+  await userEvent.click(tab("İade"));
+  view.rerender(
+    <Markdown kind="static" source={":::::tabs\n::::tab[Kargo]\nbir\n::::\n:::::"} />,
+  );
+  expect(selected()).toEqual([true]);
+  expect(panelOf("Kargo").hasAttribute("hidden")).toBe(false);
+});

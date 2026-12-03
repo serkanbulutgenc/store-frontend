@@ -31,15 +31,19 @@ const CALLOUT_STYLES: Record<CalloutType, string> = {
 
 const blocks: Components = {
   // Tabs: each `section` is one tab's panel, its title on the element.
-  div: ({ node, children }) => (
-    <ContentTabs
-      labels={(node?.children ?? []).flatMap((child) =>
-        child.type === "element" ? [String(child.properties.dataTab)] : [],
-      )}
-    >
-      {children}
-    </ContentTabs>
-  ),
+  // Any other `div` is a stray block the parser left behind: its text shows as it is.
+  div: ({ node, children }) =>
+    node?.properties.dataTabs === undefined ? (
+      <div>{children}</div>
+    ) : (
+      <ContentTabs
+        labels={node.children.flatMap((child) =>
+          child.type === "element" ? [String(child.properties.dataTab)] : [],
+        )}
+      >
+        {children}
+      </ContentTabs>
+    ),
   section: ({ children }) => <>{children}</>,
   details: ({ children }) => (
     <details className="min-w-0 space-y-3 break-words rounded-md border px-3 py-2">

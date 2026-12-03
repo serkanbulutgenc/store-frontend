@@ -58,17 +58,17 @@ const UNCLOSED = "Bir blok “:::” satırıyla kapatılmamış.";
  * built here, together with the rest, so broken tabs never leave a panel behind. */
 function buildTabs(node: ContainerDirective, source: string, inTabs: boolean): string | null {
   if (inTabs) return "Sekmeler iç içe olamaz.";
+  // This covers an unclosed tab too: the parser runs it on into the tabs' own closing line.
   if (!isClosed(node, source)) return UNCLOSED;
   const tabs = node.children.filter(isTab);
   if (!tabs.length || tabs.length !== node.children.length)
     return "Sekmeler bloğunda yalnızca sekme olabilir. İçine blok eklediyseniz sekmelerin “:” sayısı bloğunkinden fazla olmalı.";
-  if (!tabs.every((tab) => isClosed(tab, source))) return UNCLOSED;
   if (!tabs.every(title)) return "Bir sekmenin başlığı eksik: ::::tab[Başlık]";
   for (const tab of tabs) {
     tab.data = { hName: "section", hProperties: { dataTab: title(tab) } };
     tab.children = tab.children.slice(1);
   }
-  node.data = { hName: "div" };
+  node.data = { hName: "div", hProperties: { dataTabs: "" } };
   return null;
 }
 
