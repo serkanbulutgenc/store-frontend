@@ -15,17 +15,22 @@ import type { ProductDetail } from "../queries";
 import { ProductGallery } from "./product-gallery";
 
 // The real carousel, noting the options it was given: jsdom has no layout to swipe.
-const carousel = vi.hoisted(() => ({
-  options: undefined as Record<string, unknown> | undefined,
-  api: undefined as ReturnType<typeof import("embla-carousel-react").default>[1],
-}));
+// Two carousels: the viewer's is the one told where to start, the other is the main Photo's.
+const { carousel, page } = vi.hoisted(() => {
+  const record = () => ({
+    options: undefined as Record<string, unknown> | undefined,
+    api: undefined as ReturnType<typeof import("embla-carousel-react").default>[1],
+  });
+  return { carousel: record(), page: record() };
+});
 vi.mock("embla-carousel-react", async (original) => {
   const real = await original<typeof import("embla-carousel-react")>();
   return {
     default: (options: Parameters<typeof real.default>[0]) => {
-      carousel.options = options as Record<string, unknown>;
+      const seen = options && "startIndex" in options ? carousel : page;
+      seen.options = options as Record<string, unknown>;
       const result = real.default(options);
-      carousel.api = result[1];
+      seen.api = result[1];
       return result;
     },
   };
@@ -67,18 +72,19 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 async function show(photos: Photo[]) {
   const root = createRootRoute({ component: () => <Outlet /> });
-  const page = createRoute({
+  const productPage = createRoute({
     getParentRoute: () => root,
     path: "/urun/$slug",
     component: () => <ProductGallery photos={photos} fallback={null} sizes="50vw" />,
   });
   const history = createMemoryHistory({ initialEntries: ["/", "/urun/elbise"], initialIndex: 1 });
-  const router = createRouter({ routeTree: root.addChildren([page]), history });
+  const router = createRouter({ routeTree: root.addChildren([productPage]), history });
   await router.load();
   render(<RouterProvider router={router} />);
   await screen.findAllByRole("img", { name: photos[0]?.alt ?? "Fotoğraf yok" });
@@ -91,6 +97,12 @@ const gone = () => expect(screen.queryByRole("dialog")).toBeNull();
 /** The Photo the viewer says it is on. */
 const shown = () => within(viewer()).getByRole("status").textContent;
 const mainAlt = () => within(opener()).getByRole("img").getAttribute("alt");
+/** What the main Photo's carousel would say after a swipe: jsdom cannot swipe it. */
+function swipeTo(index: number) {
+  const api = page.api as NonNullable<typeof page.api>;
+  vi.spyOn(api, "selectedScrollSnap").mockReturnValue(index);
+  act(() => void api.emit("select"));
+}
 
 describe("Photo viewer", () => {
   it("opens from the main Photo at the Photo that is showing", async () => {
@@ -188,8 +200,8 @@ describe("Photo viewer", () => {
 
   it("loads nothing for the viewer until it opens", async () => {
     await show(THREE);
-    // Only the main Photo and its three Thumbnails.
-    expect(document.querySelectorAll("img")).toHaveLength(4);
+    // Only the three main Photos and their Thumbnails.
+    expect(document.querySelectorAll("img")).toHaveLength(6);
     expect(document.querySelector('img[sizes="100vw"]')).toBeNull();
   });
 
@@ -409,5 +421,95 @@ describe("Zoom in the Photo viewer", () => {
     within(viewer()).getByRole("button", { name: "Yakınlaştır" }).focus();
     await user.keyboard("{ArrowRight}");
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Kapat");
+  });
+});
+
+describe("Swiping the main Photo", () => {
+  const thumb = (n: number) => screen.getByRole("button", { name: `Fotoğraf ${n}` });
+
+  it("changes the main Photo, and the Thumbnail row follows", async () => {
+    await show(THREE);
+    swipeTo(1);
+    expect(mainAlt()).toBe("Resim 2");
+    expect(thumb(2).getAttribute("aria-current")).toBe("true");
+    expect(thumb(1).getAttribute("aria-current")).toBe("false");
+  });
+});
+
+describe("Main Photo carousel", () => {
+  const thumb = (n: number) => screen.getByRole("button", { name: `Fotoğraf ${n}` });
+
+  it("goes to the Photo of the Thumbnail picked, without animating", async () => {
+    const { user } = await show(THREE);
+    const to = vi.spyOn(page.api as NonNullable<typeof page.api>, "scrollTo");
+    await user.click(thumb(3));
+    expect(to).toHaveBeenCalledWith(2, true);
+  });
+});
+
+describe("Main Photo loading", () => {
+  it("loads only the first Photo eagerly", async () => {
+    await show(THREE);
+    const main = [...opener().querySelectorAll("img")];
+    expect(main.map((i) => i.getAttribute("loading"))).toEqual(["eager", "lazy", "lazy"]);
+  });
+});
+
+describe("Main Photo gestures", () => {
+  const frame = () => within(opener()).getByRole("img");
+  const drags = (type: "touchstart" | "mousedown") =>
+    (page.options as { watchDrag: (api: unknown, e: Event) => boolean }).watchDrag(
+      page.api,
+      new Event(type),
+    );
+
+  it("drags by touch only, so a mouse still clicks and hovers", async () => {
+    await show(THREE);
+    expect(drags("touchstart")).toBe(true);
+    expect(drags("mousedown")).toBe(false);
+  });
+
+  it("opens the viewer on a tap but not after a swipe", async () => {
+    // The carousel listens for drags only on an element that is laid out.
+    vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(() => document.body);
+    await show(THREE);
+    const at = (x: number) => ({ touches: [{ clientX: x, clientY: 300 }] });
+    fireEvent.touchStart(frame(), at(300));
+    fireEvent.touchMove(frame(), at(200));
+    fireEvent.touchEnd(frame(), { touches: [] });
+    fireEvent.click(frame());
+    gone();
+
+    fireEvent.touchStart(frame(), at(300));
+    fireEvent.touchEnd(frame(), { touches: [] });
+    fireEvent.click(frame());
+    await waitFor(() => expect(viewer()).toBeTruthy());
+  });
+
+  it("leaves vertical scrolling and pinching the page to the browser", async () => {
+    await show(THREE);
+    const track = frame().closest(".flex") as HTMLElement;
+    expect(track.className).toContain("touch-pan-y");
+    expect(track.className).toContain("touch-pinch-zoom");
+  });
+});
+
+describe("Thumbnail row", () => {
+  it("scrolls itself, not the page, to the Photo swiped to", async () => {
+    await show(THREE);
+    const list = screen.getByRole("list", { name: "Fotoğraflar" });
+    const box = (left: number) => ({ left, right: left + 64, top: 0, bottom: 80 }) as DOMRect;
+    // A row 140 wide, showing two of the three Thumbnails.
+    list.getBoundingClientRect = () => ({ left: 0, right: 140, top: 0, bottom: 80 }) as DOMRect;
+    within(list)
+      .getAllByRole("listitem")
+      .forEach((item, i) => {
+        item.getBoundingClientRect = () => box(i * 72 - list.scrollLeft);
+      });
+
+    swipeTo(2);
+    expect(list.scrollLeft).toBe(68);
+    swipeTo(0);
+    expect(list.scrollLeft).toBe(0);
   });
 });
