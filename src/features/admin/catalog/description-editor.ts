@@ -149,6 +149,14 @@ export function insertCallout(edit: Edit, type: CalloutType): Edit {
   return insertBlock(edit, `:::callout{type="${type}"}\n${body}\n:::`, body);
 }
 
+// Longer fences than the other blocks' `:::`, so those fit inside a tab.
+export function insertTabs(edit: Edit): Edit {
+  const body = edit.text.slice(edit.start, edit.end) || "İlk sekmenin metni";
+  const tab = (name: string, text: string) => `::::tab[${name}]\n${text}\n::::`;
+  const block = `:::::tabs\n${tab("Sekme 1", body)}\n${tab("Sekme 2", "İkinci sekmenin metni")}\n:::::`;
+  return insertBlock(edit, block, "Sekme 1");
+}
+
 /** Images the Dashboard should warn about: no alt text, or the placeholder left in. */
 export function imagesMissingAlt(markdown: string): number {
   let missing = 0;

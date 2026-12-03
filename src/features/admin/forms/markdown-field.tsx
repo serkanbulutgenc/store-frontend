@@ -26,6 +26,7 @@ import {
   insertCollapsible,
   insertLink,
   insertTable,
+  insertTabs,
   type LineKind,
   prefixLines,
 } from "../catalog/description-editor";
@@ -57,6 +58,7 @@ const AFTER_HEADINGS = [
 ];
 
 const BLOCKS = [
+  { label: "Sekmeler", change: insertTabs },
   { label: "Açılır bölüm", change: insertCollapsible },
   { label: "Bilgi kutusu", change: (e: Edit) => insertCallout(e, "info") },
   { label: "Uyarı kutusu", change: (e: Edit) => insertCallout(e, "warning") },
