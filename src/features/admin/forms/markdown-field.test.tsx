@@ -118,6 +118,7 @@ describe("MarkdownField toolbar", () => {
 
 describe("MarkdownField blocks", () => {
   it.each([
+    ["Sekmeler", ":::::tabs"],
     ["Açılır bölüm", ":::collapsible[Soru başlığı]"],
     ["Bilgi kutusu", ':::callout{type="info"}'],
     ["Uyarı kutusu", ':::callout{type="warning"}'],
@@ -126,6 +127,21 @@ describe("MarkdownField blocks", () => {
     await userEvent.click(button("Blok ekle"));
     await userEvent.click(screen.getByRole("menuitem", { name: item }));
     expect(box().value.split("\n")[0]).toBe(opening);
+  });
+
+  it("makes the selected text the first tab, ready to take a block", async () => {
+    render(<Editor initial="metin" />);
+    select(0, 5);
+    await userEvent.click(button("Blok ekle"));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Sekmeler" }));
+    expect(box().value).toContain("::::tab[Sekme 1]\nmetin\n::::");
+    const at = box().value.indexOf("metin");
+    select(at, at + 5);
+    await userEvent.click(button("Blok ekle"));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Açılır bölüm" }));
+    expect(screen.queryByRole("status")).toBeNull();
+    await userEvent.click(button("Önizleme"));
+    expect(screen.getByRole("tabpanel").querySelector("details")?.textContent).toContain("metin");
   });
 
   it("cannot add a block to a read-only editor", () => {

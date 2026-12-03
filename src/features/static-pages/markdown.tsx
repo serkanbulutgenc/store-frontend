@@ -9,11 +9,20 @@ import {
 } from "@/features/catalog/components/product-description";
 import { remarkGfmTables } from "@/features/catalog/remark-gfm-tables";
 import { CALLOUT_LABELS, type CalloutType, remarkContentBlocks, withoutBom } from "./blocks";
+import { ContentTabs } from "./components/content-tabs";
 
 export type PageKind = "static" | "campaign";
 
-// `details`, `summary` and `aside` only ever come from Content blocks: raw HTML is skipped.
-const ALLOWED_ELEMENTS = [...DESCRIPTION_ELEMENTS, "blockquote", "details", "summary", "aside"];
+// `details`, `summary`, `aside`, `div` and `section` only ever come from Content blocks: raw HTML is skipped.
+const ALLOWED_ELEMENTS = [
+  ...DESCRIPTION_ELEMENTS,
+  "blockquote",
+  "details",
+  "summary",
+  "aside",
+  "div",
+  "section",
+];
 
 const CALLOUT_STYLES: Record<CalloutType, string> = {
   info: "border-sky-300 bg-sky-50 text-sky-950",
@@ -21,6 +30,17 @@ const CALLOUT_STYLES: Record<CalloutType, string> = {
 };
 
 const blocks: Components = {
+  // Tabs: each `section` is one tab's panel, its title on the element.
+  div: ({ node, children }) => (
+    <ContentTabs
+      labels={(node?.children ?? []).flatMap((child) =>
+        child.type === "element" ? [String(child.properties.dataTab)] : [],
+      )}
+    >
+      {children}
+    </ContentTabs>
+  ),
+  section: ({ children }) => <>{children}</>,
   details: ({ children }) => (
     <details className="min-w-0 space-y-3 break-words rounded-md border px-3 py-2">
       {children}

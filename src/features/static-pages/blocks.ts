@@ -43,14 +43,45 @@ function isClosed(node: ContainerDirective, source: string): boolean {
   return lines.length > 1 && last >= opening && inner !== node.position?.end.line;
 }
 
+const isTab = (node: RootContent): node is ContainerDirective =>
+  node.type === "containerDirective" && node.name === "tab";
+
+/** A block's title, or "" when it has none to show. */
+function title(node: ContainerDirective): string {
+  const label = node.children[0];
+  return isLabel(label) ? words(label).trim() : "";
+}
+
+const UNCLOSED = "Bir blok “:::” satırıyla kapatılmamış.";
+
+/** Turns good tabs into elements and returns null, or says why they are not. A tab is only ever
+ * built here, together with the rest, so broken tabs never leave a panel behind. */
+function buildTabs(node: ContainerDirective, source: string, inTabs: boolean): string | null {
+  if (inTabs) return "Sekmeler iç içe olamaz.";
+  if (!isClosed(node, source)) return UNCLOSED;
+  const tabs = node.children.filter(isTab);
+  if (!tabs.length || tabs.length !== node.children.length)
+    return "Sekmeler bloğunda yalnızca sekme olabilir. İçine blok eklediyseniz sekmelerin “:” sayısı bloğunkinden fazla olmalı.";
+  if (!tabs.every((tab) => isClosed(tab, source))) return UNCLOSED;
+  if (!tabs.every(title)) return "Bir sekmenin başlığı eksik: ::::tab[Başlık]";
+  for (const tab of tabs) {
+    tab.data = { hName: "section", hProperties: { dataTab: title(tab) } };
+    tab.children = tab.children.slice(1);
+  }
+  node.data = { hName: "div", hProperties: { dataTabs: true } };
+  return null;
+}
+
 /** Turns a good block into its element and returns null, or says why it is not one. */
-function build(node: ContainerDirective, source: string): string | null {
+function build(node: ContainerDirective, source: string, inTabs: boolean): string | null {
+  if (node.name === "tabs") return buildTabs(node, source, inTabs);
+  if (node.name === "tab") return "Sekme yalnızca sekmeler bloğunun içinde olur.";
   if (node.name !== "collapsible" && node.name !== "callout")
     return `“${node.name}” adında bir blok yok.`;
-  if (!isClosed(node, source)) return "Bir blok “:::” satırıyla kapatılmamış.";
+  if (!isClosed(node, source)) return UNCLOSED;
   if (node.name === "collapsible") {
     const label = node.children[0];
-    if (!isLabel(label) || !words(label).trim())
+    if (!isLabel(label) || !title(node))
       return "Açılır bölümün başlığı eksik: :::collapsible[Başlık]";
     label.data = { ...label.data, hName: "summary" };
     node.data = { hName: "details" };
@@ -64,14 +95,30 @@ function build(node: ContainerDirective, source: string): string | null {
 
 /** Builds the blocks of a tree in place. A broken or unknown one is replaced by its inner
  * text, so nothing disappears, and reported. */
-function buildBlocks(parent: { children: RootContent[] }, source: string, problems: string[]) {
+function buildBlocks(
+  parent: { children: RootContent[] },
+  source: string,
+  problems: string[],
+  inTabs = false,
+) {
+  const walk = (node: RootContent, within: boolean) => {
+    if ("children" in node)
+      buildBlocks(node as { children: RootContent[] }, source, problems, within);
+  };
   parent.children = parent.children.flatMap((node): RootContent[] => {
-    if ("children" in node) buildBlocks(node as { children: RootContent[] }, source, problems);
+    const tabs = node.type === "containerDirective" && node.name === "tabs";
+    // The tabs' own `tab` children are left for `buildTabs`: only their text is walked here.
+    if (tabs)
+      for (const child of node.children)
+        if (isTab(child)) buildBlocks(child, source, problems, true);
+        else walk(child, true);
+    else walk(node, inTabs);
     if (node.type === "containerDirective") {
-      const problem = build(node, source);
+      const problem = build(node, source, inTabs);
       if (!problem) return [node];
       problems.push(problem);
-      return node.children;
+      // Broken tabs give up their tabs' text too.
+      return tabs ? node.children.flatMap((c) => (isTab(c) ? c.children : [c])) : node.children;
     }
     if (node.type === "leafDirective") {
       problems.push(`“::${node.name}” adında bir blok yok.`);
