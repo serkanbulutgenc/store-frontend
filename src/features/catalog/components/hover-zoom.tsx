@@ -12,9 +12,11 @@ type Hover = { scale: number; x: number; y: number };
 export function HoverZoom({
   image,
   sizes,
+  eager = false,
 }: {
   image: NonNullable<ComponentProps<typeof ProductImage>["image"]>;
   sizes: string;
+  eager?: boolean;
 }) {
   const [hover, setHover] = useState<Hover | null>(null);
   const [wanted, setWanted] = useState(false);
@@ -54,7 +56,7 @@ export function HoverZoom({
             : undefined
         }
       >
-        <ProductImage image={image} sizes={wanted ? `${largest}px` : sizes} eager />
+        <ProductImage image={image} sizes={wanted ? `${largest}px` : sizes} eager={eager} />
       </span>
     </span>
   );
