@@ -1,6 +1,6 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import useEmblaCarousel from "embla-carousel-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/features/banners/rotation";
 import { cn } from "@/lib/utils";
 import type { ProductDetail } from "../queries";
@@ -92,6 +92,24 @@ export function ProductGallery({
       api.off("select", on);
     };
   }, [api, photos]);
+  // The carousel drops the click that ends a drag, and only its next drag forgets that. A swipe
+  // sends no click and a mouse never drags, so start afresh before a mouse click after a touch.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!api) return;
+    const on = () => {
+      touched.current = true;
+    };
+    api.on("pointerDown", on);
+    return () => {
+      api.off("pointerDown", on);
+    };
+  }, [api]);
+  const forgetSwipe = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse" || !touched.current) return;
+    touched.current = false;
+    api?.reInit();
+  };
   const index = current ? photos.indexOf(current) : 0;
   useEffect(() => {
     // A swipe is already there; a Thumbnail or the viewer moves it from here.
@@ -121,6 +139,7 @@ export function ProductGallery({
           ref={opener}
           type="button"
           onClick={viewer.show}
+          onPointerDown={forgetSwipe}
           aria-label="Fotoğrafı tam ekran aç"
           aria-haspopup="dialog"
           className="block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-ring"

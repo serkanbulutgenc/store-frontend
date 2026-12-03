@@ -424,9 +424,9 @@ describe("Zoom in the Photo viewer", () => {
   });
 });
 
-describe("Swiping the main Photo", () => {
-  const thumb = (n: number) => screen.getByRole("button", { name: `Fotoğraf ${n}` });
+const thumb = (n: number) => screen.getByRole("button", { name: `Fotoğraf ${n}` });
 
+describe("Swiping the main Photo", () => {
   it("changes the main Photo, and the Thumbnail row follows", async () => {
     await show(THREE);
     swipeTo(1);
@@ -434,10 +434,6 @@ describe("Swiping the main Photo", () => {
     expect(thumb(2).getAttribute("aria-current")).toBe("true");
     expect(thumb(1).getAttribute("aria-current")).toBe("false");
   });
-});
-
-describe("Main Photo carousel", () => {
-  const thumb = (n: number) => screen.getByRole("button", { name: `Fotoğraf ${n}` });
 
   it("goes to the Photo of the Thumbnail picked, without animating", async () => {
     const { user } = await show(THREE);
@@ -482,6 +478,21 @@ describe("Main Photo gestures", () => {
 
     fireEvent.touchStart(frame(), at(300));
     fireEvent.touchEnd(frame(), { touches: [] });
+    fireEvent.click(frame());
+    await waitFor(() => expect(viewer()).toBeTruthy());
+  });
+
+  it("opens the viewer on the first mouse click after a swipe", async () => {
+    vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(() => document.body);
+    await show(THREE);
+    const at = (x: number) => ({ touches: [{ clientX: x, clientY: 300 }] });
+    fireEvent.touchStart(frame(), at(300));
+    fireEvent.touchMove(frame(), at(200));
+    fireEvent.touchEnd(frame(), { touches: [] }); // a swipe sends no click
+
+    fireEvent.pointerDown(frame(), { pointerType: "mouse" });
+    fireEvent.mouseDown(frame());
+    fireEvent.mouseUp(frame());
     fireEvent.click(frame());
     await waitFor(() => expect(viewer()).toBeTruthy());
   });
