@@ -139,3 +139,20 @@ describe("tabs elsewhere", () => {
     expect(pageExcerpt(TABS)).toBe("Kargo 2-3 iş günü. İade 14 gün.");
   });
 });
+
+const beside = (block: string) => `:::::tabs\n::::tab[A]\nbir\n::::\n${block}\n:::::`;
+
+describe.each([
+  ["a collapsible", beside(":::collapsible[Soru]\niç metin\n:::"), "yalnızca sekme"],
+  ["a callout alone", ":::::tabs\n:::callout{type=info}\niç metin\n:::\n:::::", "yalnızca sekme"],
+  ["an unknown block", beside(":::foo\niç metin\n:::"), "“foo” adında bir blok yok"],
+  ["an unknown one-line block", beside("::video[iç metin]"), "“::video” adında bir blok yok"],
+  ["more tabs", beside("::::tabs\n:::tab[B]\niç metin\n:::\n::::"), "iç içe olamaz"],
+])("%s directly inside tabs", (_, source, warning) => {
+  it("is not taken for a tab: the text shows and the warning names the problem", () => {
+    const out = dom(source);
+    expect(out.querySelector("[role=tablist],[role=tabpanel]")).toBeNull();
+    expect(out.textContent).toContain("iç metin");
+    expect(blockProblems(source).join(" ")).toContain(warning);
+  });
+});

@@ -144,6 +144,14 @@ describe("MarkdownField blocks", () => {
     expect(screen.getByRole("tabpanel").querySelector("details")?.textContent).toContain("metin");
   });
 
+  it("warns about broken tabs, and about tabs on a Required page", () => {
+    render(<Editor initial={":::::tabs\nx\n:::::"} />);
+    expect(screen.getByRole("status").textContent).toContain("yalnızca sekme");
+    cleanup();
+    render(<Editor noBlocks initial={":::::tabs\n::::tab[A]\nx\n::::\n:::::"} />);
+    expect(screen.getByRole("status").textContent).toContain("Zorunlu sayfada blok");
+  });
+
   it("cannot add a block to a read-only editor", () => {
     render(<Editor disabled />);
     expect((button("Blok ekle") as HTMLButtonElement).disabled).toBe(true);

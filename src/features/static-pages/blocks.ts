@@ -68,7 +68,7 @@ function buildTabs(node: ContainerDirective, source: string, inTabs: boolean): s
     tab.data = { hName: "section", hProperties: { dataTab: title(tab) } };
     tab.children = tab.children.slice(1);
   }
-  node.data = { hName: "div", hProperties: { dataTabs: true } };
+  node.data = { hName: "div" };
   return null;
 }
 
@@ -96,29 +96,26 @@ function build(node: ContainerDirective, source: string, inTabs: boolean): strin
 /** Builds the blocks of a tree in place. A broken or unknown one is replaced by its inner
  * text, so nothing disappears, and reported. */
 function buildBlocks(
-  parent: { children: RootContent[] },
+  parent: Root | RootContent,
   source: string,
   problems: string[],
   inTabs = false,
 ) {
-  const walk = (node: RootContent, within: boolean) => {
-    if ("children" in node)
-      buildBlocks(node as { children: RootContent[] }, source, problems, within);
-  };
-  parent.children = parent.children.flatMap((node): RootContent[] => {
-    const tabs = node.type === "containerDirective" && node.name === "tabs";
-    // The tabs' own `tab` children are left for `buildTabs`: only their text is walked here.
-    if (tabs)
-      for (const child of node.children)
-        if (isTab(child)) buildBlocks(child, source, problems, true);
-        else walk(child, true);
-    else walk(node, inTabs);
+  if (!("children" in parent)) return;
+  const isTabsBlock = parent.type === "containerDirective" && parent.name === "tabs";
+  parent.children = (parent.children as RootContent[]).flatMap((node): RootContent[] => {
+    const within = inTabs || isTabsBlock;
+    buildBlocks(node, source, problems, within);
+    // A tab among tabs is built with them, by `buildTabs`. Anything else there is built here.
+    if (isTabsBlock && isTab(node)) return [node];
     if (node.type === "containerDirective") {
-      const problem = build(node, source, inTabs);
+      const problem = build(node, source, within);
       if (!problem) return [node];
       problems.push(problem);
       // Broken tabs give up their tabs' text too.
-      return tabs ? node.children.flatMap((c) => (isTab(c) ? c.children : [c])) : node.children;
+      return node.name === "tabs"
+        ? node.children.flatMap((c) => (isTab(c) ? c.children : [c]))
+        : node.children;
     }
     if (node.type === "leafDirective") {
       problems.push(`“::${node.name}” adında bir blok yok.`);
