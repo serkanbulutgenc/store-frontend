@@ -3,13 +3,21 @@ import {
   createColumnHelper,
   type RowData,
   rowPaginationFeature,
+  rowSelectionFeature,
   rowSortingFeature,
   type TableOptions,
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Ellipsis } from "lucide-react";
+import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -26,8 +34,13 @@ import {
   paginationToSearch,
   sortingToOrdering,
 } from "./search";
+import type { RowSelection } from "./selection";
 
-export const features = tableFeatures({ rowPaginationFeature, rowSortingFeature });
+export const features = tableFeatures({
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+});
 export const columnHelper = <T extends RowData>() => createColumnHelper<typeof features, T>();
 // A table mixes columns with different cell value types, so the value type is `any` here.
 // biome-ignore lint/suspicious/noExplicitAny: heterogeneous column values
@@ -45,8 +58,13 @@ export function serverTableOptions<T extends RowData>(args: {
   total: number;
   search: ListSearch;
   onSearchChange: (patch: Partial<ListSearch>) => void;
+  selection?: RowSelection;
+  getRowId?: (row: T) => string;
 }): TableOptions<typeof features, T> {
-  const { search, onSearchChange } = args;
+  const { search, onSearchChange, selection } = args;
+  const rowSelection = Object.fromEntries(
+    [...(selection?.selected ?? [])].map((id) => [id, true as const]),
+  );
   const pagination = { pageIndex: search.page - 1, pageSize: search.size };
   const sorting = orderingToSorting(search.ordering);
   return {
@@ -57,7 +75,12 @@ export function serverTableOptions<T extends RowData>(args: {
     manualPagination: true,
     manualSorting: true,
     enableSortingRemoval: true,
-    state: { pagination, sorting },
+    state: { pagination, sorting, rowSelection },
+    getRowId: args.getRowId,
+    onRowSelectionChange: (updater) => {
+      const next = typeof updater === "function" ? updater(rowSelection) : updater;
+      selection?.select(Object.keys(next).filter((id) => next[id]));
+    },
     onPaginationChange: (updater) => {
       const next = typeof updater === "function" ? updater(pagination) : updater;
       // A size change goes back to page 1; otherwise the page may no longer exist.
@@ -86,7 +109,14 @@ export type DataTableProps<T extends RowData> = {
   toolbar?: React.ReactNode;
   /** Show the `q` search box. Off for lists whose endpoint has no search. */
   searchable?: boolean;
+  /** Adds the tick boxes; needs `getRowId`, which also names them. */
+  selection?: RowSelection;
+  getRowId?: (row: T) => string;
+  /** The row's "⋯" menu; a row with no actions gets none. */
+  rowActions?: (row: T) => RowAction[];
 };
+
+export type RowAction = { label: string; onSelect: () => void };
 
 export function DataTable<T extends RowData>({
   isFetching,
@@ -95,7 +125,9 @@ export function DataTable<T extends RowData>({
   toolbar,
   ...args
 }: DataTableProps<T>) {
+  const { selection, getRowId, rowActions } = args;
   const table = useTable(serverTableOptions(args));
+  const columnCount = args.columns.length + (selection ? 1 : 0) + (rowActions ? 1 : 0);
   const { pageIndex, pageSize } = table.state.pagination;
   const pageCount = table.getPageCount();
 
@@ -123,6 +155,16 @@ export function DataTable<T extends RowData>({
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id} className="hover:bg-transparent">
+                {selection && (
+                  <TableHead className="w-8">
+                    <input
+                      type="checkbox"
+                      aria-label="Sayfadaki tümünü seç"
+                      checked={table.getIsAllPageRowsSelected()}
+                      onChange={(e) => table.toggleAllPageRowsSelected(e.target.checked)}
+                    />
+                  </TableHead>
+                )}
                 {group.headers.map((header) => {
                   const sorted = header.column.getIsSorted();
                   return (
@@ -148,29 +190,56 @@ export function DataTable<T extends RowData>({
                     </TableHead>
                   );
                 })}
+                {rowActions && <TableHead className="w-10" aria-label="İşlemler" />}
               </TableRow>
             ))}
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.length === 0 ? (
               <TableRow>
-                <TableCell
-                  colSpan={args.columns.length}
-                  className="text-center text-muted-foreground"
-                >
+                <TableCell colSpan={columnCount} className="text-center text-muted-foreground">
                   {emptyMessage}
                 </TableCell>
               </TableRow>
             ) : (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
-                  {row.getAllCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
+              table.getRowModel().rows.map((row) => {
+                const id = getRowId?.(row.original) ?? row.id;
+                const failure = selection?.failures[id];
+                const actions = rowActions?.(row.original) ?? [];
+                return (
+                  <Fragment key={row.id}>
+                    <TableRow>
+                      {selection && (
+                        <TableCell>
+                          <input
+                            type="checkbox"
+                            aria-label={`${id} seç`}
+                            checked={row.getIsSelected()}
+                            onChange={(e) => row.toggleSelected(e.target.checked)}
+                          />
+                        </TableCell>
+                      )}
+                      {row.getAllCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          <table.FlexRender cell={cell} />
+                        </TableCell>
+                      ))}
+                      {rowActions && (
+                        <TableCell className="text-right">
+                          {actions.length > 0 && <RowMenu id={id} actions={actions} />}
+                        </TableCell>
+                      )}
+                    </TableRow>
+                    {failure && (
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell colSpan={columnCount} className="pt-0 text-red-700">
+                          {failure}
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </Fragment>
+                );
+              })
             )}
           </TableBody>
         </Table>
@@ -212,5 +281,25 @@ export function DataTable<T extends RowData>({
         </div>
       </div>
     </div>
+  );
+}
+
+function RowMenu({ id, actions }: { id: string; actions: RowAction[] }) {
+  return (
+    // Not modal: an item often opens a dialog, which takes the focus itself.
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" aria-label={`${id} işlemleri`}>
+          <Ellipsis className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {actions.map((a) => (
+          <DropdownMenuItem key={a.label} onSelect={a.onSelect}>
+            {a.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

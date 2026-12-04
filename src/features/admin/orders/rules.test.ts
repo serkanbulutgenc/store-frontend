@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { Me } from "@/lib/api/me";
 import {
   allowedActions,
-  canBulkMarkPaid,
-  canBulkShip,
   canDo,
   orderBasketCampaignRows,
   orderLineCampaign,
@@ -53,18 +51,6 @@ describe("allowedActions", () => {
   });
   it("ignores actions this screen does not know", () => {
     expect(allowedActions(owner, { actions: ["mystery"], payment_status: "paid" })).toEqual([]);
-  });
-});
-
-describe("bulk validity", () => {
-  it("marks paid only unpaid, payable orders", () => {
-    expect(canBulkMarkPaid({ status: "new", payment_status: "unpaid" })).toBe(true);
-    expect(canBulkMarkPaid({ status: "cancelled", payment_status: "unpaid" })).toBe(false);
-    expect(canBulkMarkPaid({ status: "new", payment_status: "paid" })).toBe(false);
-  });
-  it("ships only preparing orders", () => {
-    expect(canBulkShip({ status: "preparing", payment_status: "paid" })).toBe(true);
-    expect(canBulkShip({ status: "new", payment_status: "paid" })).toBe(false);
   });
 });
 

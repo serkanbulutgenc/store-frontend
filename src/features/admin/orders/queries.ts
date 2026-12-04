@@ -69,6 +69,32 @@ function useOrderMutation<V extends Num>(fn: (v: V) => Promise<OrderDetail | und
 
 const path = (number: string) => ({ params: { path: { number } } });
 
+export type BulkResult = S["OrderBulkResult"];
+
+export type Batch =
+  | { action: "pay"; body: S["OrderBulkPayIn"] }
+  | { action: "ship"; body: S["OrderBulkShipIn"] }
+  | { action: "deliver"; body: S["OrderBulkIn"] };
+
+function sendBatch(batch: Batch) {
+  switch (batch.action) {
+    case "pay":
+      return adminApi.POST("/api/admin/orders/bulk/pay", { body: batch.body });
+    case "ship":
+      return adminApi.POST("/api/admin/orders/bulk/ship", { body: batch.body });
+    case "deliver":
+      return adminApi.POST("/api/admin/orders/bulk/deliver", { body: batch.body });
+  }
+}
+
+export function useOrderBatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (batch: Batch) => (await sendBatch(batch)).data as BulkResult[],
+    onSuccess: () => qc.invalidateQueries({ queryKey: orderKeys.all }),
+  });
+}
+
 export const useMarkPaid = () =>
   useOrderMutation(
     async (v: Num & { body: S["OrderPayIn"] }) =>
