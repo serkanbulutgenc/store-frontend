@@ -1340,6 +1340,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/contact-threads/bulk/assign-to-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Assign Threads To Me
+         * @description Assign each thread to the caller, taking it over from anyone else. One already
+         *     the caller's is skipped.
+         */
+        post: operations["contact_threads_bulk_assign_to_me"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/contact-threads/bulk/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Set Thread Status
+         * @description One result per thread; one already in the status is skipped.
+         */
+        post: operations["contact_threads_bulk_set_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/contact-threads/{thread_id}": {
         parameters: {
             query?: never;
@@ -2662,6 +2703,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/returns/bulk/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Approve Returns
+         * @description Accept the return requests, emailing each Shopper. One result per request.
+         */
+        post: operations["returns_bulk_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reviews": {
         parameters: {
             query?: never;
@@ -2677,6 +2738,27 @@ export interface paths {
         get: operations["reviews_admin_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reviews/bulk/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Set Review Status
+         * @description Approve (`published`) or reject. One result per Review; one already there is
+         *     skipped.
+         */
+        post: operations["reviews_admin_bulk_set_status"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3870,6 +3952,30 @@ export interface components {
              */
             outcome: "ok" | "skipped" | "failed";
         };
+        /** BulkReviewResult */
+        BulkReviewResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
+        /** BulkReviewStatusIn */
+        BulkReviewStatusIn: {
+            /** Ids */
+            ids: number[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "published" | "rejected";
+        };
         /** BulkStatusIn */
         BulkStatusIn: {
             /** Ids */
@@ -3879,6 +3985,35 @@ export interface components {
              * @enum {string}
              */
             status: "published" | "draft";
+        };
+        /** BulkThreadIdsIn */
+        BulkThreadIdsIn: {
+            /** Ids */
+            ids: number[];
+        };
+        /** BulkThreadResult */
+        BulkThreadResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
+        /** BulkThreadStatusIn */
+        BulkThreadStatusIn: {
+            /** Ids */
+            ids: number[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "in_progress" | "answered";
         };
         /** CampaignIn */
         CampaignIn: {
@@ -6514,6 +6649,25 @@ export interface components {
             shop_pays_shipping: boolean;
             status: components["schemas"]["ReturnStatus"];
         };
+        /** ReturnBulkIn */
+        ReturnBulkIn: {
+            /** Ids */
+            ids: number[];
+        };
+        /** ReturnBulkResult */
+        ReturnBulkResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
         /** ReturnLineAdminOut */
         ReturnLineAdminOut: {
             /** Line Id */
@@ -6572,6 +6726,11 @@ export interface components {
         };
         /** ReturnRow */
         ReturnRow: {
+            /**
+             * Actions
+             * @description The review steps legal right now.
+             */
+            actions: string[];
             /** Customer */
             customer: string;
             /** Id */
@@ -9746,6 +9905,54 @@ export interface operations {
             };
         };
     };
+    contact_threads_bulk_assign_to_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkThreadIdsIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkThreadResult"][];
+                };
+            };
+        };
+    };
+    contact_threads_bulk_set_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkThreadStatusIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkThreadResult"][];
+                };
+            };
+        };
+    };
     contact_threads_get: {
         parameters: {
             query?: never;
@@ -11708,6 +11915,30 @@ export interface operations {
             };
         };
     };
+    returns_bulk_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnBulkIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnBulkResult"][];
+                };
+            };
+        };
+    };
     reviews_admin_list: {
         parameters: {
             query?: {
@@ -11728,6 +11959,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagedAdminReviewOut"];
+                };
+            };
+        };
+    };
+    reviews_admin_bulk_set_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReviewStatusIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkReviewResult"][];
                 };
             };
         };

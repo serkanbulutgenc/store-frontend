@@ -40,6 +40,8 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   voucher_deactivated: "Kupon kapatıldı",
   voucher_activated: "Kupon açıldı",
   voucher_deleted: "Kupon silindi",
+  contact_status_changed: "Yazışma durumu",
+  contact_assignee_changed: "Yazışma ataması",
   approval_submitted: "Onaya gönderildi",
   approval_withdrawn: "Onaydan geri çekildi",
   approval_approved: "Onaylandı ve yayınlandı",

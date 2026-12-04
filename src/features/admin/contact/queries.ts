@@ -76,6 +76,21 @@ export function useContactMutation<T, R = unknown>(run: (input: T) => Promise<R>
   });
 }
 
+type BulkResults = components["schemas"]["BulkThreadResult"][];
+
+export const useBulkSetThreadStatus = () =>
+  useContactMutation(
+    async (body: components["schemas"]["BulkThreadStatusIn"]) =>
+      (await adminApi.POST("/api/admin/contact-threads/bulk/status", { body })).data as BulkResults,
+  );
+
+export const useBulkAssignToMe = () =>
+  useContactMutation(
+    async (body: components["schemas"]["BulkThreadIdsIn"]) =>
+      (await adminApi.POST("/api/admin/contact-threads/bulk/assign-to-me", { body }))
+        .data as BulkResults,
+  );
+
 const reply = (id: number) => ({ params: { path: { reply_id: id } } });
 const thread = (id: number) => ({ params: { path: { thread_id: id } } });
 
