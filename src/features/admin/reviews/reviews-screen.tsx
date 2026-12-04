@@ -23,7 +23,7 @@ import {
 
 const STATUSES = ["pending", "published", "rejected"] as const;
 
-/** What a batch can do to the ticked Reviews. */
+/** Approve and reject, for one card or the ticked Reviews. */
 const MOVES = [
   { to: "published", label: "Onayla", done: "yayınlandı", question: "onaylanıp yayınlansın mı?" },
   { to: "rejected", label: "Reddet", done: "reddedildi", question: "reddedilsin mi?" },
@@ -37,6 +37,7 @@ function ReviewCard({ review, tick }: { review: AdminReview; tick?: Tick }) {
   const approve = useApproveReview();
   const reject = useRejectReview();
   const remove = useDeleteAdminReview();
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const busy = approve.isPending || reject.isPending || remove.isPending;
 
   async function run(fn: () => Promise<unknown>, ok: string) {
@@ -47,6 +48,18 @@ function ReviewCard({ review, tick }: { review: AdminReview; tick?: Tick }) {
       toast.error(e instanceof Error ? e.message : "İşlem yapılamadı.");
     }
   }
+
+  /** Approving and rejecting change what Shoppers see, so both are confirmed. */
+  const confirmMove = (move: Move, change: () => Promise<unknown>, ok: string) =>
+    setConfirmation({
+      title: move.label,
+      message: `“${review.product_title}” yorumu ${move.question}`,
+      run: async () => {
+        await change();
+        toast.success(ok);
+      },
+    });
+  const [approval, rejection] = MOVES;
 
   return (
     <li className="space-y-3 rounded-md border border-border bg-card p-4">
@@ -89,7 +102,9 @@ function ReviewCard({ review, tick }: { review: AdminReview; tick?: Tick }) {
             <Button
               size="sm"
               disabled={busy}
-              onClick={() => run(() => approve.mutateAsync(review.id), "Yorum yayınlandı.")}
+              onClick={() =>
+                confirmMove(approval, () => approve.mutateAsync(review.id), "Yorum yayınlandı.")
+              }
             >
               Onayla
             </Button>
@@ -99,7 +114,9 @@ function ReviewCard({ review, tick }: { review: AdminReview; tick?: Tick }) {
               size="sm"
               variant="outline"
               disabled={busy}
-              onClick={() => run(() => reject.mutateAsync(review.id), "Yorum reddedildi.")}
+              onClick={() =>
+                confirmMove(rejection, () => reject.mutateAsync(review.id), "Yorum reddedildi.")
+              }
             >
               Reddet
             </Button>
@@ -117,6 +134,7 @@ function ReviewCard({ review, tick }: { review: AdminReview; tick?: Tick }) {
           </Button>
         </div>
       )}
+      <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
     </li>
   );
 }

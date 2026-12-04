@@ -116,14 +116,22 @@ describe("ReviewsScreen batches", () => {
     expect(toast.success).toHaveBeenCalledWith("1 yorum reddedildi.");
   });
 
-  it("keeps the card's own buttons, which act without a dialog", async () => {
+  it.each([
+    ["Onayla", "approve", "“Elbise” yorumu onaylanıp yayınlansın mı?", "Yorum yayınlandı."],
+    ["Reddet", "reject", "“Elbise” yorumu reddedilsin mi?", "Yorum reddedildi."],
+  ])("confirms the card's own %s through the single endpoint", async (label, path, ask, done) => {
     api.POST.mockResolvedValue({ data: {} });
     const user = await show([review(1)]);
-    await user.click(button("Onayla"));
-    expect(api.POST).toHaveBeenCalledWith("/api/admin/reviews/{review_id}/approve", {
+
+    await user.click(button(label));
+    expect(dialog().getByText(ask)).toBeTruthy();
+    expect(api.POST).not.toHaveBeenCalled();
+    await user.click(dialog().getByRole("button", { name: "Onayla" }));
+
+    expect(api.POST).toHaveBeenCalledExactlyOnceWith(`/api/admin/reviews/{review_id}/${path}`, {
       params: { path: { review_id: 1 } },
     });
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(toast.success).toHaveBeenCalledWith(done);
   });
 
   it("offers no selection without the permission", async () => {
