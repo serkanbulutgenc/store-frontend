@@ -5,7 +5,7 @@ import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import { can, type Me } from "@/lib/api/me";
 import { LOGO_ACCEPT, uploadBrandLogo, validateLogo } from "./brand-logo";
-import { ReferenceScreen } from "./components/reference-screen";
+import { type ListPaging, ReferenceScreen } from "./components/reference-screen";
 import {
   brandsQuery,
   type ColourOut,
@@ -33,7 +33,7 @@ function useSave<V>(fn: (v: V) => Promise<unknown>) {
   }).mutateAsync;
 }
 
-export function BrandsScreen({ me }: { me: Me }) {
+export function BrandsScreen({ me, ...paging }: { me: Me } & ListPaging) {
   const { data } = useSuspenseQuery(brandsQuery);
   const save = useSave(async ({ values, row }: { values: { name: string }; row?: NamedOut }) =>
     row
@@ -51,6 +51,7 @@ export function BrandsScreen({ me }: { me: Me }) {
   const refresh = () => qc.invalidateQueries({ queryKey: keys.refs });
   return (
     <ReferenceScreen
+      {...paging}
       title="Markalar"
       singular="marka"
       rows={data}
@@ -97,7 +98,7 @@ export function BrandsScreen({ me }: { me: Me }) {
   );
 }
 
-export function SuppliersScreen({ me }: { me: Me }) {
+export function SuppliersScreen({ me, ...paging }: { me: Me } & ListPaging) {
   const { data } = useSuspenseQuery(suppliersQuery);
   const save = useSave(
     async ({ values, row }: { values: { name: string; code: string }; row?: SupplierOut }) =>
@@ -115,6 +116,7 @@ export function SuppliersScreen({ me }: { me: Me }) {
   );
   return (
     <ReferenceScreen
+      {...paging}
       title="Tedarikçiler"
       singular="tedarikçi"
       rows={data}
@@ -140,7 +142,7 @@ export const hexSchema = z
   .string()
   .regex(/^#[0-9a-fA-F]{6}$/, "Renk kodu #RRGGBB biçiminde olmalı.");
 
-export function ColoursScreen({ me }: { me: Me }) {
+export function ColoursScreen({ me, ...paging }: { me: Me } & ListPaging) {
   const { data } = useSuspenseQuery(coloursQuery);
   const save = useSave(
     async ({
@@ -182,6 +184,7 @@ export function ColoursScreen({ me }: { me: Me }) {
   }
   return (
     <ReferenceScreen
+      {...paging}
       title="Renkler"
       singular="renk"
       rows={data}

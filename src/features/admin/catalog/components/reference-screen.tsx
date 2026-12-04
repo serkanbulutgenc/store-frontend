@@ -6,16 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { ConfirmDeleteDialog } from "../../components/delete-confirm";
-import { type RowAction, RowMenu } from "../../data-table/data-table";
+import { columnHelper, DataTable, type RowAction } from "../../data-table/data-table";
+import type { PageSearch } from "../../data-table/search";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
 import { bind, Field, FormActions, FormMessage } from "../../forms/field";
 import { ColourField } from "./colour-field";
@@ -46,7 +39,13 @@ export type ImageFieldDef<Row> = {
   current: (row: Row) => { url: string | null; status: string; error: string } | null;
 };
 
-export type ReferenceProps<Row extends { id: number; name: string }> = {
+/** The paging of the list, from the URL. */
+export type ListPaging = {
+  search: PageSearch;
+  onSearchChange: (patch: Partial<PageSearch>) => void;
+};
+
+export type ReferenceProps<Row extends { id: number; name: string }> = ListPaging & {
   title: string;
   singular: string;
   rows: Row[];
@@ -75,7 +74,8 @@ export type ReferenceProps<Row extends { id: number; name: string }> = {
   };
 };
 
-/** A small list with a create/edit dialog, for the reference data that has no paging or search. */
+/** A list with a create/edit dialog, for the reference data whose endpoint returns all of it
+ * (paged in the browser, no search). */
 export function ReferenceScreen<Row extends { id: number; name: string }>(
   props: ReferenceProps<Row>,
 ) {
@@ -83,6 +83,14 @@ export function ReferenceScreen<Row extends { id: number; name: string }>(
   const close = () => setEditing(null);
   const [deleting, setDeleting] = useState<Row | null>(null);
   const { remove } = props;
+  const helper = columnHelper<Row>();
+  const columns = props.columns.map((c) =>
+    helper.display({
+      id: c.header,
+      header: c.header,
+      cell: ({ row }) => c.cell(row.original),
+    }),
+  );
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -93,52 +101,27 @@ export function ReferenceScreen<Row extends { id: number; name: string }>(
           </Button>
         )}
       </div>
-      <div className="rounded-md border border-border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              {props.columns.map((c) => (
-                <TableHead key={c.header}>{c.header}</TableHead>
-              ))}
-              <TableHead className="w-0" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {props.rows.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={props.columns.length + 1}
-                  className="text-center text-muted-foreground"
-                >
-                  Kayıt yok.
-                </TableCell>
-              </TableRow>
-            ) : (
-              props.rows.map((row) => (
-                <TableRow key={row.id}>
-                  {props.columns.map((c) => (
-                    <TableCell key={c.header}>{c.cell(row)}</TableCell>
-                  ))}
-                  <TableCell className="text-right">
-                    {props.canManage && (
-                      <RowMenu
-                        name={row.name}
-                        actions={[
-                          ...(props.rowActions?.(row) ?? []),
-                          { label: "Düzenle", onSelect: () => setEditing(row) },
-                          ...(remove && props.canDelete
-                            ? [{ label: "Sil", onSelect: () => setDeleting(row) }]
-                            : []),
-                        ]}
-                      />
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <DataTable
+        paging="client"
+        data={props.rows}
+        columns={columns}
+        search={props.search}
+        onSearchChange={props.onSearchChange}
+        emptyMessage="Kayıt yok."
+        getRowId={(row) => String(row.id)}
+        getRowLabel={(row) => row.name}
+        rowActions={
+          props.canManage
+            ? (row) => [
+                ...(props.rowActions?.(row) ?? []),
+                { label: "Düzenle", onSelect: () => setEditing(row) },
+                ...(remove && props.canDelete
+                  ? [{ label: "Sil", onSelect: () => setDeleting(row) }]
+                  : []),
+              ]
+            : undefined
+        }
+      />
       {remove && (
         <ConfirmDeleteDialog
           target={deleting && { key: deleting.id, name: deleting.name }}

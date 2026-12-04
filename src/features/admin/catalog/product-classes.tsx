@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import type { z } from "zod";
 import { adminApi } from "@/lib/api/clients";
 import { can, type Me } from "@/lib/api/me";
-import { ReferenceScreen } from "./components/reference-screen";
+import { type ListPaging, ReferenceScreen } from "./components/reference-screen";
 import {
   CLASS_SCHEME_OPTIONS,
   classFormSchema,
@@ -13,7 +13,7 @@ import {
 } from "./product-class-form";
 import { keys, productClassesQuery } from "./queries";
 
-export function ProductClassesScreen({ me }: { me: Me }) {
+export function ProductClassesScreen({ me, ...paging }: { me: Me } & ListPaging) {
   const { data } = useSuspenseQuery(productClassesQuery);
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -52,6 +52,7 @@ export function ProductClassesScreen({ me }: { me: Me }) {
 
   return (
     <ReferenceScreen
+      {...paging}
       title="Ürün sınıfları"
       singular="sınıf"
       rows={data}

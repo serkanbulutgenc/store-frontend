@@ -17,6 +17,8 @@ async function open(canDelete: boolean) {
       singular="marka"
       rows={[{ id: 1, name: "Nike" }]}
       canManage
+      search={{ page: 1, size: 10 }}
+      onSearchChange={() => {}}
       canDelete={canDelete}
       columns={[{ header: "Ad", cell: (r) => r.name }]}
       fields={[{ name: "name", label: "Ad" }]}
