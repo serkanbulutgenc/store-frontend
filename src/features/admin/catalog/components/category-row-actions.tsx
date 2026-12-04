@@ -5,6 +5,7 @@ export type CategoryRowHandlers = {
   onAddChild: (id: number) => void;
   onEdit: (id: number) => void;
   onToggleHidden: (id: number) => void;
+  onToggleHome: (id: number) => void;
   onMove: (id: number) => void;
   onDelete: (id: number) => void;
   onUp: (id: number) => void;
@@ -21,6 +22,7 @@ export function CategoryRowActions({
   onAddChild,
   onEdit,
   onToggleHidden,
+  onToggleHome,
   onMove,
   onDelete,
   onUp,
@@ -85,6 +87,16 @@ export function CategoryRowActions({
           onClick={() => onToggleHidden(c.id)}
         >
           {c.is_hidden ? "Göster" : "Gizle"}
+        </Button>
+      )}
+      {canManage && (
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={`${c.name} ${c.show_on_home ? "ana sayfadan kaldır" : "ana sayfada göster"}`}
+          onClick={() => onToggleHome(c.id)}
+        >
+          {c.show_on_home ? "Ana sayfadan kaldır" : "Ana sayfada göster"}
         </Button>
       )}
       {canRestructure && (

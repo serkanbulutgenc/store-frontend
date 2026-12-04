@@ -105,6 +105,16 @@ export function CategoriesScreen({ me }: { me: Me }) {
     },
     onError: (e) => toast.error(message(e)),
   });
+  const toggleHome = useMutation({
+    mutationFn: async (c: CategoryOut) => {
+      await adminApi.PATCH("/api/admin/categories/{category_id}", {
+        params: { path: { category_id: c.id } },
+        body: { show_on_home: !c.show_on_home },
+      });
+      await refresh();
+    },
+    onError: (e) => toast.error(message(e)),
+  });
   const step = (id: number, delta: -1 | 1) => {
     const request = siblingReorder(data, id, delta);
     if (request) reorder.mutate(request);
@@ -162,6 +172,10 @@ export function CategoriesScreen({ me }: { me: Me }) {
                 onToggleHidden={(id) => {
                   const c = find(id);
                   if (c) toggleHidden.mutate(c);
+                }}
+                onToggleHome={(id) => {
+                  const c = find(id);
+                  if (c) toggleHome.mutate(c);
                 }}
                 onMove={setMovingId}
                 onDelete={setDeletingId}
