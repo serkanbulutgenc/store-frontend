@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 
 export type Confirmation = {
   title: string;
-  message: string;
+  message: ReactNode;
+  /** Holds back "Onayla" while the message is still being worked out. */
+  waiting?: boolean;
   /** Does the work and reports success itself; a throw is shown here and keeps it open. */
   run: () => Promise<unknown>;
 };
@@ -39,7 +41,7 @@ export function ConfirmDialog({
         <Button variant="outline" size="sm" disabled={busy} onClick={onClose}>
           Vazgeç
         </Button>
-        <Button size="sm" disabled={busy} onClick={confirm}>
+        <Button size="sm" disabled={busy || confirmation?.waiting} onClick={confirm}>
           Onayla
         </Button>
       </div>

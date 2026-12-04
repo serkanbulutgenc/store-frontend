@@ -12,8 +12,11 @@ export const Route = createFileRoute("/admin/_app/collections/")({
   component: function CollectionsPage() {
     const search = Route.useSearch();
     const navigate = Route.useNavigate();
+    const { me } = Route.useRouteContext();
+    if (!me) return null;
     return (
       <CollectionsScreen
+        me={me}
         search={search}
         onSearchChange={(patch) => navigate({ search: { ...search, ...patch } })}
       />

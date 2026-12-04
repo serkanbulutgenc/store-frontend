@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -18,11 +18,14 @@ import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import type { Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
+import { publishCheck, rowMoves, StatusRowMenu } from "../components/status-row-menu";
 import { VitrinTabs } from "../homepage/vitrin-tabs";
 import { DeleteBannerButton } from "./delete-banner-button";
-import { bannerKeys, bannersQuery } from "./queries";
+import { type BannerRow, bannerKeys, bannerQuery, bannersQuery, useBannerActions } from "./queries";
 import {
+  availableActions,
   canDelete,
+  completeness,
   isImageSlot,
   MESSAGE_MAX,
   SLOT_KEYS,
@@ -31,6 +34,7 @@ import {
   slotLabel,
   statusLabel,
   statusTone,
+  warnings,
 } from "./rules";
 import type { BannerSearch } from "./search";
 
@@ -138,6 +142,7 @@ export function BannersScreen({
                         { status: b.status as never, hasPendingChange: b.has_pending_change },
                         { owner, submitter: false },
                       ) && <DeleteBannerButton id={b.id} name={name} />}
+                      <BannerRowMenu me={me} owner={owner} row={b} name={name} />
                     </TableCell>
                   </TableRow>
                 );
@@ -155,6 +160,50 @@ export function BannersScreen({
         )}
       </Dialog>
     </div>
+  );
+}
+
+/** The editor's status moves, on the list row. */
+function BannerRowMenu({
+  me,
+  owner,
+  row,
+  name,
+}: {
+  me: Me;
+  owner: boolean;
+  row: BannerRow;
+  name: string;
+}) {
+  const { move } = useBannerActions(row.id);
+  const [publishing, setPublishing] = useState(false);
+  // The editor's warnings need the images, which the list does not carry.
+  const detail = useQuery({
+    ...bannerQuery(row.id),
+    enabled: publishing,
+    staleTime: 0,
+    refetchInterval: false,
+    retry: false,
+  });
+  const check = publishCheck(publishing, detail, "Banner", (b) => {
+    const missing = completeness(b);
+    return [
+      missing.length > 0 ? `Mağazada görünmesi için eksik: ${missing.join(" ")}` : null,
+      warnings(b).join(" "),
+    ];
+  });
+  const moves = availableActions(
+    { status: row.status as never, hasPendingChange: row.has_pending_change },
+    { owner, submitter: row.submitted_by?.id === me.id },
+  );
+  return (
+    <StatusRowMenu
+      name={name}
+      moves={rowMoves(moves)}
+      run={(action) => move({ action })}
+      {...check}
+      onConfirming={(action) => setPublishing(action === "publish")}
+    />
   );
 }
 

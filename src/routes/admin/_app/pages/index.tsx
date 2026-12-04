@@ -6,5 +6,9 @@ import { pagesAdminQuery } from "@/features/admin/pages/queries";
 export const Route = createFileRoute("/admin/_app/pages/")({
   beforeLoad: ({ context }) => requirePermission(context.me, "edit_static_pages"),
   loader: ({ context }) => context.queryClient.query(pagesAdminQuery),
-  component: PagesScreen,
+  component: function Page() {
+    const { me } = Route.useRouteContext();
+    if (!me) return null;
+    return <PagesScreen me={me} />;
+  },
 });
