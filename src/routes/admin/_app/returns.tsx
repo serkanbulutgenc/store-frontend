@@ -21,9 +21,11 @@ export const Route = createFileRoute("/admin/_app/returns")({
   component: function ReturnsPage() {
     const search: ReturnsSearch = Route.useSearch();
     const navigate = Route.useNavigate();
+    const { me } = Route.useRouteContext();
     return (
       <ReturnsScreen
         search={search}
+        me={me}
         onSearchChange={(patch) => navigate({ search: { ...search, ...patch } })}
       />
     );

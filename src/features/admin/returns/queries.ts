@@ -1,4 +1,10 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  type QueryClient,
+  queryOptions,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { adminApi } from "@/lib/api/clients";
 import type { components } from "../../../../api/specs/openapi-admin";
 import type { ListSearch } from "../data-table/search";
@@ -34,8 +40,28 @@ export const homeQuery = () =>
     queryFn: async () => (await adminApi.GET("/api/admin/home")).data as HomeData,
   });
 
+export type ReturnBulkResult = S["ReturnBulkResult"];
+
+export function useReturnBatchApprove() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: number[]) =>
+      (await adminApi.POST("/api/admin/returns/bulk/approve", { body: { ids } }))
+        .data as ReturnBulkResult[],
+    onSuccess: () => refreshReturns(qc),
+  });
+}
+
 type Target = { number: string; id: number };
 const path = (v: Target) => ({ params: { path: { number: v.number, return_id: v.id } } });
+
+/** A decided return changes its Order, the returns list and the Ana sayfa counts. */
+const refreshReturns = (qc: QueryClient) =>
+  Promise.all([
+    qc.invalidateQueries({ queryKey: orderKeys.all }),
+    qc.invalidateQueries({ queryKey: returnKeys.all }),
+    qc.invalidateQueries({ queryKey: homeKey }),
+  ]);
 
 function useReturnMutation<V extends Target>(fn: (v: V) => Promise<OrderDetail | undefined>) {
   const qc = useQueryClient();
@@ -43,11 +69,7 @@ function useReturnMutation<V extends Target>(fn: (v: V) => Promise<OrderDetail |
     mutationFn: fn,
     onSuccess: async (detail, v) => {
       if (detail) qc.setQueryData(orderKeys.detail(v.number), detail);
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: orderKeys.all }),
-        qc.invalidateQueries({ queryKey: returnKeys.all }),
-        qc.invalidateQueries({ queryKey: homeKey }),
-      ]);
+      await refreshReturns(qc);
     },
   });
 }
