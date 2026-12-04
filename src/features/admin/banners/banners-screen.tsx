@@ -10,11 +10,26 @@ import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import type { Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
+import {
+  publishNotes,
+  RowNotes,
+  RowNotesContext,
+  useContentBatch,
+} from "../components/content-batch";
 import { publishCheck, rowMoves, StatusRowMenu } from "../components/status-row-menu";
 import { type Column, columnHelper, DataTable } from "../data-table/data-table";
+import { useRowSelection } from "../data-table/selection";
 import { VitrinTabs } from "../homepage/vitrin-tabs";
 import { DeleteBannerDialog } from "./delete-banner-button";
-import { type BannerRow, bannerKeys, bannerQuery, bannersQuery, useBannerActions } from "./queries";
+import {
+  type BannerOut,
+  type BannerRow,
+  bannerKeys,
+  bannerQuery,
+  bannersQuery,
+  useBannerActions,
+  useBannerBatch,
+} from "./queries";
 import {
   availableActions,
   canDelete,
@@ -37,6 +52,22 @@ const range = (start: string | null, end: string | null) =>
 const bannerName = (b: BannerRow) => b.message || `${slotLabel(b.slot)} #${b.id}`;
 
 const helper = columnHelper<BannerRow>();
+const rowId = (b: BannerRow) => String(b.id);
+
+const movesOf = (b: BannerRow, owner: boolean, userId: number) =>
+  availableActions(
+    { status: b.status as never, hasPendingChange: b.has_pending_change },
+    { owner, submitter: b.submitted_by?.id === userId },
+  );
+
+/** What the editor would warn about before this Banner goes live. */
+const publishWarnings = (b: BannerOut) => {
+  const missing = completeness(b);
+  return [
+    missing.length > 0 ? `Mağazada görünmesi için eksik: ${missing.join(" ")}` : null,
+    warnings(b).join(" "),
+  ];
+};
 
 /** A cell function is a component to the table: build these once, or an open menu or dialog
  * is thrown away on the next render. */
@@ -56,6 +87,7 @@ const columnsFor = (owner: boolean, userId: number): Column<BannerRow>[] => [
         {b.category && (
           <span className="block text-xs text-muted-foreground">{b.category.name}</span>
         )}
+        <RowNotes id={rowId(b)} />
       </>
     ),
   }),
@@ -109,6 +141,26 @@ export function BannersScreen({
   const { data } = useSuspenseQuery(bannersQuery(search.status, search.slot));
   const [creating, setCreating] = useState(false);
   const columns = useMemo(() => columnsFor(owner, me.id), [owner, me.id]);
+  const selection = useRowSelection(search);
+  const runBatch = useBannerBatch();
+  const qc = useQueryClient();
+  const batch = useContentBatch({
+    rows: data,
+    rowId,
+    movesOf: (b) => rowMoves(movesOf(b, owner, me.id)).map((m) => m.action),
+    owner,
+    noun: "banner",
+    selection,
+    run: (action, rows) => runBatch({ action, ids: rows.map((b) => b.id) }),
+    listKey: search,
+    notesAfterPublish: (ids) =>
+      publishNotes(
+        ids,
+        (id) => qc.fetchQuery({ ...bannerQuery(Number(id)), staleTime: 0, retry: false }),
+        "Banner",
+        publishWarnings,
+      ),
+  });
   return (
     <div className="space-y-3">
       <VitrinTabs me={me} active={search.slot ?? null} />
@@ -137,16 +189,21 @@ export function BannersScreen({
           </Button>
         </div>
       </div>
-      <DataTable
-        paging="client"
-        data={data}
-        columns={columns}
-        search={search}
-        onSearchChange={onSearchChange}
-        getRowId={(b) => String(b.id)}
-        getRowLabel={bannerName}
-        emptyMessage="Banner yok."
-      />
+      <RowNotesContext value={batch.notes}>
+        <DataTable
+          paging="client"
+          data={data}
+          columns={columns}
+          search={search}
+          onSearchChange={onSearchChange}
+          getRowId={rowId}
+          selection={selection}
+          batchBar={batch.batchBar}
+          getRowLabel={bannerName}
+          emptyMessage="Banner yok."
+        />
+      </RowNotesContext>
+      {batch.dialog}
       <Dialog open={creating} onClose={() => setCreating(false)} title="Yeni banner">
         {creating && (
           <CreateForm
@@ -180,17 +237,8 @@ function BannerRowMenu({ owner, userId, row }: { owner: boolean; userId: number;
     refetchInterval: false,
     retry: false,
   });
-  const check = publishCheck(publishing, detail, "Banner", (b) => {
-    const missing = completeness(b);
-    return [
-      missing.length > 0 ? `Mağazada görünmesi için eksik: ${missing.join(" ")}` : null,
-      warnings(b).join(" "),
-    ];
-  });
-  const moves = availableActions(
-    { status: row.status as never, hasPendingChange: row.has_pending_change },
-    { owner, submitter: row.submitted_by?.id === userId },
-  );
+  const check = publishCheck(publishing, detail, "Banner", publishWarnings);
+  const moves = movesOf(row, owner, userId);
   return (
     <>
       <StatusRowMenu

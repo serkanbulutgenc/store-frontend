@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { can, type Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
+import { useContentBatch } from "../components/content-batch";
 import { rowMoves, StatusRowMenu } from "../components/status-row-menu";
 import { type Column, columnHelper, DataTable } from "../data-table/data-table";
 import type { PageSearch as Paging } from "../data-table/search";
-import { type PageRow, pagesQuery, usePageActions } from "./queries";
+import { useRowSelection } from "../data-table/selection";
+import { type PageRow, pagesQuery, usePageActions, usePageBatch } from "./queries";
 import { availableActions, PAGE_STATUSES, pageStatusLabel, pageStatusTone } from "./rules";
 import type { PageSearch } from "./search";
 
@@ -17,6 +19,13 @@ const range = (start: string | null, end: string | null) =>
   start || end ? `${start ? formatDate(start) : "…"} – ${end ? formatDate(end) : "…"}` : "—";
 
 const helper = columnHelper<PageRow>();
+const rowId = (p: PageRow) => String(p.id);
+
+const movesOf = (p: PageRow, owner: boolean, userId: number) =>
+  availableActions(
+    { status: p.status as never, hasPendingChange: p.has_pending_change },
+    { owner, submitter: p.submitted_by?.id === userId },
+  );
 
 /** A cell function is a component to the table: build these once, or an open menu or dialog
  * is thrown away on the next render. */
@@ -86,6 +95,18 @@ export function CampaignPagesTab({
   const { data } = useSuspenseQuery(pagesQuery(status));
   const owner = can(me, "manage_campaign_pages");
   const columns = useMemo(() => columnsFor(owner, me.id), [owner, me.id]);
+  // The URL keys of this tab alone; the screen's other search keys leave the ticks.
+  const selection = useRowSelection({ ppage: search.page, psize: search.size, pstatus: status });
+  const runBatch = usePageBatch();
+  const batch = useContentBatch({
+    rows: data,
+    rowId,
+    movesOf: (p) => rowMoves(movesOf(p, owner, me.id)).map((m) => m.action),
+    owner,
+    noun: "kampanya sayfası",
+    selection,
+    run: (action, rows) => runBatch({ action, ids: rows.map((p) => p.id) }),
+  });
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-end gap-2">
@@ -114,10 +135,13 @@ export function CampaignPagesTab({
         columns={columns}
         search={search}
         onSearchChange={onSearchChange}
-        getRowId={(p) => String(p.id)}
+        getRowId={rowId}
+        selection={selection}
+        batchBar={batch.batchBar}
         getRowLabel={(p) => p.title}
         emptyMessage="Kampanya sayfası yok."
       />
+      {batch.dialog}
     </div>
   );
 }
@@ -128,10 +152,7 @@ function PageRowMenu({ owner, userId, row }: { owner: boolean; userId: number; r
   const navigate = useNavigate();
   const edit = () =>
     navigate({ to: "/admin/campaign-pages/$pageId", params: { pageId: String(row.id) } });
-  const moves = availableActions(
-    { status: row.status as never, hasPendingChange: row.has_pending_change },
-    { owner, submitter: row.submitted_by?.id === userId },
-  );
+  const moves = movesOf(row, owner, userId);
   return (
     <StatusRowMenu
       name={row.title}

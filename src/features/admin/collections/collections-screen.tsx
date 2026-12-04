@@ -10,14 +10,23 @@ import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import { can, type Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
+import {
+  publishNotes,
+  RowNotes,
+  RowNotesContext,
+  useContentBatch,
+} from "../components/content-batch";
 import { publishCheck, rowMoves, StatusRowMenu } from "../components/status-row-menu";
 import { type Column, columnHelper, DataTable } from "../data-table/data-table";
+import { useRowSelection } from "../data-table/selection";
 import {
+  type CollectionOut,
   type CollectionRow,
   collectionKeys,
   collectionQuery,
   collectionsQuery,
   useCollectionActions,
+  useCollectionBatch,
 } from "./queries";
 import {
   availableActions,
@@ -29,6 +38,18 @@ import {
 import type { CollectionSearch } from "./search";
 
 const helper = columnHelper<CollectionRow>();
+const rowId = (c: CollectionRow) => String(c.id);
+
+const movesOf = (c: CollectionRow, owner: boolean, userId: number) =>
+  availableActions(
+    { status: c.status as never, hasPendingChange: c.has_pending_change },
+    { owner, submitter: c.submitted_by?.id === userId },
+  );
+
+/** The empty-Collection warning, about the version that goes live. */
+const publishWarnings = (c: CollectionOut) => [
+  emptyWarning([{ action: "publish" }], (c.pending_change ?? c).products),
+];
 
 /** A cell function is a component to the table: build these once, or an open menu or dialog
  * is thrown away on the next render. */
@@ -46,6 +67,7 @@ const columnsFor = (owner: boolean, userId: number): Column<CollectionRow>[] => 
           {c.name}
         </Link>
         <span className="block font-mono text-xs text-muted-foreground">/collections/{c.slug}</span>
+        <RowNotes id={rowId(c)} />
       </>
     ),
   }),
@@ -93,6 +115,26 @@ export function CollectionsScreen({
   const [creating, setCreating] = useState(false);
   const owner = can(me, "manage_collections");
   const columns = useMemo(() => columnsFor(owner, me.id), [owner, me.id]);
+  const selection = useRowSelection(search);
+  const runBatch = useCollectionBatch();
+  const qc = useQueryClient();
+  const batch = useContentBatch({
+    rows: data,
+    rowId,
+    movesOf: (c) => rowMoves(movesOf(c, owner, me.id)).map((m) => m.action),
+    owner,
+    noun: "koleksiyon",
+    selection,
+    run: (action, rows) => runBatch({ action, ids: rows.map((c) => c.id) }),
+    listKey: search,
+    notesAfterPublish: (ids) =>
+      publishNotes(
+        ids,
+        (id) => qc.fetchQuery({ ...collectionQuery(Number(id)), staleTime: 0, retry: false }),
+        "Ürünler",
+        publishWarnings,
+      ),
+  });
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -120,16 +162,21 @@ export function CollectionsScreen({
           </Button>
         </div>
       </div>
-      <DataTable
-        paging="client"
-        data={data}
-        columns={columns}
-        search={search}
-        onSearchChange={onSearchChange}
-        getRowId={(c) => String(c.id)}
-        getRowLabel={(c) => c.name}
-        emptyMessage="Koleksiyon yok."
-      />
+      <RowNotesContext value={batch.notes}>
+        <DataTable
+          paging="client"
+          data={data}
+          columns={columns}
+          search={search}
+          onSearchChange={onSearchChange}
+          getRowId={rowId}
+          selection={selection}
+          batchBar={batch.batchBar}
+          getRowLabel={(c) => c.name}
+          emptyMessage="Koleksiyon yok."
+        />
+      </RowNotesContext>
+      {batch.dialog}
       <Dialog open={creating} onClose={() => setCreating(false)} title="Yeni koleksiyon">
         {creating && <CreateForm onClose={() => setCreating(false)} />}
       </Dialog>
@@ -163,13 +210,8 @@ function CollectionRowMenu({
     refetchInterval: false,
     retry: false,
   });
-  const moves = availableActions(
-    { status: row.status as never, hasPendingChange: row.has_pending_change },
-    { owner, submitter: row.submitted_by?.id === userId },
-  );
-  const check = publishCheck(publishing, detail, "Ürünler", (c) => [
-    emptyWarning([{ action: "publish" }], (c.pending_change ?? c).products),
-  ]);
+  const moves = movesOf(row, owner, userId);
+  const check = publishCheck(publishing, detail, "Ürünler", publishWarnings);
   return (
     <StatusRowMenu
       name={row.name}

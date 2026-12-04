@@ -3,6 +3,7 @@ import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "../../../../api/specs/openapi-admin";
 import { approvalKeys, decide } from "../approvals/queries";
+import type { RowMove } from "../components/status-row-menu";
 import type { PageAction } from "./rules";
 
 export type PageRow = components["schemas"]["CampaignPageRowOut"];
@@ -124,4 +125,19 @@ export function usePageActions(id: number) {
     onSuccess: refresh,
   }).mutateAsync;
   return { move, save, link, removeImage, setAlt, upload };
+}
+
+/** One status move over many campaign-pages; each is answered for on its own (ADR 0015). */
+export function usePageBatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ action, ids }: { action: RowMove; ids: number[] }) =>
+      (await adminApi.POST(`/api/admin/campaign-pages/bulk/${action}`, { body: { ids } }))
+        .data as components["schemas"]["BulkContentResult"][],
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: pageKeys.all }),
+        qc.invalidateQueries({ queryKey: approvalKeys.all }),
+      ]),
+  }).mutateAsync;
 }

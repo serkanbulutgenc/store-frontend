@@ -5,12 +5,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { can, type Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
+import { useContentBatch } from "../components/content-batch";
 import { type MoveSpec, type RowMove, StatusRowMenu } from "../components/status-row-menu";
 import { type Column, columnHelper, DataTable } from "../data-table/data-table";
 import type { PageSearch } from "../data-table/search";
+import { useRowSelection } from "../data-table/selection";
 import {
   type PageRow,
   pagesAdminQuery,
+  usePageBatch,
   usePublishPage,
   useSubmitPage,
   useUnpublishPage,
@@ -26,6 +29,17 @@ import {
 } from "./rules";
 
 const helper = columnHelper<PageRow>();
+const rowId = (p: PageRow) => p.page;
+
+/** The moves a row offers. The list does not say who sent a waiting page; the API refuses a
+ * withdraw by anyone else. */
+function movesOf(row: PageRow, owner: boolean): RowMove[] {
+  const moves: RowMove[] = availableActions(row, { owner }).map((m) => m.action);
+  if (owner && canPublish(row)) moves.push("publish");
+  // As in the editor: a pending change is decided before the page can be taken down.
+  if (owner && canUnpublish(row) && !row.has_pending_change) moves.push("unpublish");
+  return moves;
+}
 
 /** A cell function is a component to the table: build these once, or an open menu or dialog
  * is thrown away on the next render. */
@@ -86,6 +100,17 @@ export function PagesScreen({
   const { data: pages } = useSuspenseQuery(pagesAdminQuery);
   const owner = can(me, "manage_static_pages");
   const columns = useMemo(() => columnsFor(owner), [owner]);
+  const selection = useRowSelection(search);
+  const runBatch = usePageBatch();
+  const batch = useContentBatch({
+    rows: pages,
+    rowId,
+    movesOf: (p) => movesOf(p, owner),
+    owner,
+    noun: "sayfa",
+    selection,
+    run: (action, rows) => runBatch({ action, ids: rows.map(rowId) }),
+  });
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -104,9 +129,12 @@ export function PagesScreen({
         columns={columns}
         search={search}
         onSearchChange={onSearchChange}
-        getRowId={(p) => p.page}
+        getRowId={rowId}
+        selection={selection}
+        batchBar={batch.batchBar}
         getRowLabel={(p) => p.title}
       />
+      {batch.dialog}
     </div>
   );
 }
@@ -118,8 +146,7 @@ const MOVES: Record<RowMove, Omit<MoveSpec, "action">> = {
   unpublish: { label: "Yayından kaldır", success: "Sayfa yayından kaldırıldı." },
 };
 
-/** The editor's status moves, on the list row. The list does not say who sent a waiting page;
- * the API refuses a withdraw by anyone else. */
+/** The editor's status moves, on the list row. */
 function PageRowMenu({ owner, row }: { owner: boolean; row: PageRow }) {
   const run = {
     submit: useSubmitPage(row.page),
@@ -129,10 +156,7 @@ function PageRowMenu({ owner, row }: { owner: boolean; row: PageRow }) {
   };
   const navigate = useNavigate();
   const edit = () => navigate({ to: "/admin/pages/$page", params: { page: row.page } });
-  const actions: RowMove[] = availableActions(row, { owner }).map((m) => m.action);
-  if (owner && canPublish(row)) actions.push("publish");
-  // As in the editor: a pending change is decided before the page can be taken down.
-  if (owner && canUnpublish(row) && !row.has_pending_change) actions.push("unpublish");
+  const actions = movesOf(row, owner);
   return (
     <StatusRowMenu
       name={row.title}
