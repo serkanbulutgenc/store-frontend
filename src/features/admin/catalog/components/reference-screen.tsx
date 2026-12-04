@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { ConfirmDeleteDialog } from "../../components/delete-confirm";
 import { columnHelper, DataTable, type RowAction } from "../../data-table/data-table";
 import type { PageSearch } from "../../data-table/search";
+import type { RowSelection } from "../../data-table/selection";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
 import { bind, Field, FormActions, FormMessage } from "../../forms/field";
 import { ColourField } from "./colour-field";
@@ -62,6 +63,9 @@ export type ReferenceProps<Row extends { id: number; name: string }> = ListPagin
   image?: ImageFieldDef<Row>;
   /** Fields the API will not change for this row, with the reason shown under the field. */
   lockedFields?: (row: Row) => Record<string, string>;
+  /** Tick boxes and the panel for the ticked rows (see `useReferenceBatch`). */
+  selection?: RowSelection;
+  batchBar?: ReactNode;
   /** Delete button per row, through the shared confirm dialog. The backend's refusal names
    * what blocks it; `alternative` is offered after a refusal (Deactivate a Colour in use). */
   remove?: {
@@ -110,6 +114,8 @@ export function ReferenceScreen<Row extends { id: number; name: string }>(
         emptyMessage="Kayıt yok."
         getRowId={(row) => String(row.id)}
         getRowLabel={(row) => row.name}
+        selection={props.selection}
+        batchBar={props.batchBar}
         rowActions={
           props.canManage
             ? (row) => [

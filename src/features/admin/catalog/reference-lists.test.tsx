@@ -128,6 +128,7 @@ describe("Product classes list", () => {
     await show(classes, <ProductClassesScreen me={who(["manage_product_classes"])} {...page2} />);
     expect(menus()).toEqual(secondPage);
     expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual([
+      "", // the tick boxes
       "Sınıf",
       "Beden düzeni",
       "KDV",

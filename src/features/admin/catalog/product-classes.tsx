@@ -3,6 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import type { z } from "zod";
 import { adminApi } from "@/lib/api/clients";
 import { can, type Me } from "@/lib/api/me";
+import type { components } from "../../../../api/specs/openapi-admin";
+import { useReferenceBatch } from "./components/reference-batch";
 import { type ListPaging, ReferenceScreen } from "./components/reference-screen";
 import {
   CLASS_SCHEME_OPTIONS,
@@ -50,9 +52,32 @@ export function ProductClassesScreen({ me, ...paging }: { me: Me } & ListPaging)
     onSuccess: refresh,
   }).mutateAsync;
 
+  const removeMany = useMutation({
+    mutationFn: async (ids: number[]) =>
+      (await adminApi.POST("/api/admin/product-classes/bulk/delete", { body: { ids } }))
+        .data as components["schemas"]["BulkReferenceDeleteResult"][],
+    onSuccess: refresh,
+  }).mutateAsync;
+  const batch = useReferenceBatch({
+    search: paging.search,
+    rows: data,
+    noun: "sınıf",
+    moves: can(me, "manage_product_classes")
+      ? [
+          {
+            label: "Sil",
+            done: "silindi",
+            question: (count) => `${count} sınıf kalıcı olarak silinsin mi?`,
+            run: removeMany,
+          },
+        ]
+      : [],
+  });
+
   return (
     <ReferenceScreen
       {...paging}
+      {...batch}
       title="Ürün sınıfları"
       singular="sınıf"
       rows={data}

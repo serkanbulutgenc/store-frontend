@@ -504,6 +504,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/brands/bulk/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Delete Brands
+         * @description Owner only. One result per Brand; one in use is refused with the reason.
+         */
+        post: operations["catalog_bulk_delete_brands"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/brands/{brand_id}": {
         parameters: {
             query?: never;
@@ -1159,6 +1179,46 @@ export interface paths {
         put?: never;
         /** Create Colour */
         post: operations["catalog_create_colour"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/colours/bulk/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Set Colour Active
+         * @description Activate or deactivate. One result per Colour; one already there is skipped.
+         */
+        post: operations["catalog_bulk_set_colour_active"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/colours/bulk/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Delete Colours
+         * @description Owner only. One result per Colour; one in use is refused with the reason.
+         */
+        post: operations["catalog_bulk_delete_colours"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2255,6 +2315,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/product-classes/bulk/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Delete Product Classes
+         * @description One result per Product class; one with Products is refused with the reason.
+         */
+        post: operations["catalog_bulk_delete_product_classes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/product-classes/{class_id}": {
         parameters: {
             query?: never;
@@ -3161,6 +3241,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/suppliers/bulk/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Delete Suppliers
+         * @description Owner only. One result per Supplier; one in use is refused with the reason.
+         */
+        post: operations["catalog_bulk_delete_suppliers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/suppliers/{supplier_id}": {
         parameters: {
             query?: never;
@@ -3938,8 +4038,48 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** BulkColourActiveIn */
+        BulkColourActiveIn: {
+            /** Ids */
+            ids: number[];
+            /** Is Active */
+            is_active: boolean;
+        };
+        /** BulkColourResult */
+        BulkColourResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
         /** BulkProductResult */
         BulkProductResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
+        /** BulkReferenceDeleteIn */
+        BulkReferenceDeleteIn: {
+            /** Ids */
+            ids: number[];
+        };
+        /** BulkReferenceDeleteResult */
+        BulkReferenceDeleteResult: {
             /** Code */
             code?: string | null;
             /** Id */
@@ -8407,6 +8547,30 @@ export interface operations {
             };
         };
     };
+    catalog_bulk_delete_brands: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
+                };
+            };
+        };
+    };
     catalog_delete_brand: {
         parameters: {
             query?: never;
@@ -9635,6 +9799,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ColourOut"];
+                };
+            };
+        };
+    };
+    catalog_bulk_set_colour_active: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkColourActiveIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkColourResult"][];
+                };
+            };
+        };
+    };
+    catalog_bulk_delete_colours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
                 };
             };
         };
@@ -11192,6 +11404,30 @@ export interface operations {
             };
         };
     };
+    catalog_bulk_delete_product_classes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
+                };
+            };
+        };
+    };
     catalog_delete_product_class: {
         parameters: {
             query?: never;
@@ -12596,6 +12832,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+        };
+    };
+    catalog_bulk_delete_suppliers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
                 };
             };
         };
