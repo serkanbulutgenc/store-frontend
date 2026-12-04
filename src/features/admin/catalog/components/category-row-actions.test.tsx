@@ -20,6 +20,7 @@ const handlers = {
   onAddChild: vi.fn(),
   onEdit: vi.fn(),
   onToggleHidden: vi.fn(),
+  onToggleHome: vi.fn(),
   onMove: vi.fn(),
   onDelete: vi.fn(),
   onUp: vi.fn(),

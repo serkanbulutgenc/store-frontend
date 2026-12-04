@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
 import { adminApi } from "@/lib/api/clients";
+import { ApiError } from "@/lib/api/errors";
 import { can, type Me } from "@/lib/api/me";
 import { LOGO_ACCEPT, uploadBrandLogo, validateLogo } from "./brand-logo";
 import { ReferenceScreen } from "./components/reference-screen";
@@ -164,12 +167,20 @@ export function ColoursScreen({ me }: { me: Me }) {
   const remove = useSave(async (id: number) =>
     adminApi.DELETE("/api/admin/colours/{colour_id}", { params: { path: { colour_id: id } } }),
   );
-  const deactivate = useSave(async (r: ColourOut) =>
+  const setActive = useSave(async ({ id, is_active }: { id: number; is_active: boolean }) =>
     adminApi.PATCH("/api/admin/colours/{colour_id}", {
-      params: { path: { colour_id: r.id } },
-      body: { is_active: false },
+      params: { path: { colour_id: id } },
+      body: { is_active },
     }),
   );
+  async function flip(r: ColourOut) {
+    try {
+      await setActive({ id: r.id, is_active: !r.is_active });
+      toast.success(r.is_active ? "Renk pasifleştirildi." : "Renk aktifleştirildi.");
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : "Beklenmeyen bir hata oluştu.");
+    }
+  }
   return (
     <ReferenceScreen
       title="Renkler"
@@ -181,10 +192,20 @@ export function ColoursScreen({ me }: { me: Me }) {
         run: (r) => remove(r.id),
         alternative: (r) => ({
           label: "Pasifleştir",
-          run: () => deactivate(r),
+          run: () => setActive({ id: r.id, is_active: false }),
           success: "Renk pasifleştirildi.",
         }),
       }}
+      rowActions={(r) => (
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={`${r.name} ${r.is_active ? "pasifleştir" : "aktifleştir"}`}
+          onClick={() => void flip(r)}
+        >
+          {r.is_active ? "Pasifleştir" : "Aktifleştir"}
+        </Button>
+      )}
       columns={[
         {
           header: "Renk",
