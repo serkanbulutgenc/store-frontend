@@ -1,17 +1,35 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { isOwner, type Me } from "@/lib/api/me";
+import { type Confirmation, ConfirmDialog } from "../components/confirm-dialog";
+import { reportBatch } from "../components/report-batch";
 import { useStepBackWhenEmpty } from "../components/row-actions";
 import { StatusFilter } from "../components/row-list";
-import { type Column, columnHelper, DataTable } from "../data-table/data-table";
+import { type Column, columnHelper, DataTable, type RowAction } from "../data-table/data-table";
+import { useRowSelection } from "../data-table/selection";
 import { CategoriesDialog } from "./categories-dialog";
-import { filterCategoriesQuery, type ThreadSummary, threadsQuery } from "./queries";
-import { THREAD_STATUSES, threadStatusLabel, threadStatusTone, waitingText } from "./rules";
+import {
+  contactCalls,
+  filterCategoriesQuery,
+  type ThreadSummary,
+  threadsQuery,
+  useBulkAssignToMe,
+  useBulkSetThreadStatus,
+  useContactMutation,
+} from "./queries";
+import {
+  THREAD_STATUSES,
+  type ThreadStatus,
+  threadStatusLabel,
+  threadStatusTone,
+  waitingText,
+} from "./rules";
 import type { ContactSearch } from "./search";
 import { formatWhen } from "./thread-parts";
 
@@ -74,6 +92,10 @@ const columns: Column<ThreadSummary>[] = [
   }),
 ];
 
+const rowId = (t: ThreadSummary) => String(t.id);
+/** Names repeat and anonymised threads have none, so the id is part of it. */
+const rowLabel = (t: ThreadSummary) => `${t.anonymised ? "Anonimleştirildi" : t.name} #${t.id}`;
+
 export function InboxScreen({
   search,
   me,
@@ -88,6 +110,67 @@ export function InboxScreen({
   const categories = useQuery(filterCategoriesQuery(owner));
   const [managing, setManaging] = useState(false);
   useStepBackWhenEmpty(data, search.page, onSearchChange);
+  const setStatus = useContactMutation((v: { id: number; status: ThreadStatus }) =>
+    contactCalls.setStatus(v.id, v.status),
+  );
+  const assign = useContactMutation((id: number) => contactCalls.assign(id, me.id));
+  const bulkSetStatus = useBulkSetThreadStatus();
+  const bulkAssign = useBulkAssignToMe();
+  const selection = useRowSelection(search);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const chosen = data.items.filter((t) => selection.selected.has(rowId(t)));
+  const notIn = (status: ThreadStatus) => chosen.filter((t) => t.status !== status);
+  const notMine = chosen.filter((t) => t.assignee?.id !== me.id);
+
+  /** A row's own action: no dialog, the change is easy to undo. */
+  async function runRow(change: () => Promise<unknown>, done: string) {
+    try {
+      await change();
+      toast.success(done);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "İşlem yapılamadı.");
+    }
+  }
+  const rowActions = (t: ThreadSummary): RowAction[] => [
+    ...(t.assignee?.id === me.id
+      ? []
+      : [
+          {
+            label: "Bana ata",
+            onSelect: () => runRow(() => assign.mutateAsync(t.id), "Yazışma size atandı."),
+          },
+        ]),
+    ...THREAD_STATUSES.filter((s) => s !== t.status).map((status) => ({
+      label: `Durum: ${threadStatusLabel(status)}`,
+      onSelect: () =>
+        runRow(() => setStatus.mutateAsync({ id: t.id, status }), "Durum güncellendi."),
+    })),
+  ];
+
+  const report = (results: Awaited<ReturnType<typeof bulkAssign.mutateAsync>>, done: string) =>
+    reportBatch(results, { selection, rowId: (r) => String(r.id), noun: "yazışma", done });
+  const confirmStatusBatch = (status: ThreadStatus) => {
+    const ids = notIn(status).map((t) => t.id);
+    const label = threadStatusLabel(status);
+    setConfirmation({
+      title: `Durum: ${label}`,
+      message: `${ids.length} yazışmanın durumu “${label}” yapılsın mı?`,
+      run: async () =>
+        report(await bulkSetStatus.mutateAsync({ ids, status }), `“${label}” durumuna alındı`),
+    });
+  };
+  const confirmAssignBatch = () => {
+    const ids = notMine.map((t) => t.id);
+    const taken = notMine.filter((t) => t.assignee).length;
+    const takeover = taken
+      ? ` ${taken} tanesi başkasına atanmış; atamayı siz devralacaksınız.`
+      : "";
+    setConfirmation({
+      title: "Bana ata",
+      message: `${ids.length} yazışma size atansın mı?${takeover}`,
+      run: async () => report(await bulkAssign.mutateAsync({ ids }), "size atandı"),
+    });
+  };
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -106,6 +189,10 @@ export function InboxScreen({
         onSearchChange={onSearchChange}
         isFetching={isFetching}
         emptyMessage="Mesaj yok."
+        getRowId={rowId}
+        getRowLabel={rowLabel}
+        selection={selection}
+        rowActions={rowActions}
         toolbar={
           <div className="flex flex-wrap items-center gap-2">
             <StatusFilter
@@ -167,6 +254,29 @@ export function InboxScreen({
           </div>
         }
       />
+      {chosen.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
+          <span>{chosen.length} yazışma seçili</span>
+          <Button size="sm" disabled={notMine.length === 0} onClick={confirmAssignBatch}>
+            Bana ata ({notMine.length}/{chosen.length})
+          </Button>
+          {THREAD_STATUSES.map((status) => (
+            <Button
+              key={status}
+              size="sm"
+              variant="outline"
+              disabled={notIn(status).length === 0}
+              onClick={() => confirmStatusBatch(status)}
+            >
+              Durum: {threadStatusLabel(status)} ({notIn(status).length}/{chosen.length})
+            </Button>
+          ))}
+          <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
+            Seçimi temizle
+          </Button>
+        </div>
+      )}
+      <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
       {owner && <CategoriesDialog open={managing} onClose={() => setManaging(false)} />}
     </div>
   );
