@@ -1790,6 +1790,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/bulk/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Deliver
+         * @description Mark delivered; cash on delivery becomes paid. One result per Order.
+         */
+        post: operations["orders_bulk_deliver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/bulk/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Mark Paid
+         * @description Record each Order's payment, paid now. One result per Order.
+         */
+        post: operations["orders_bulk_mark_paid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/bulk/ship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Ship
+         * @description Ship with one carrier and a tracking number per Order. One result per Order.
+         */
+        post: operations["orders_bulk_ship"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/orders/{number}": {
         parameters: {
             query?: never;
@@ -5228,6 +5288,51 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** OrderBulkIn */
+        OrderBulkIn: {
+            /** Numbers */
+            numbers: string[];
+        };
+        /** OrderBulkPayIn */
+        OrderBulkPayIn: {
+            /** Items */
+            items: components["schemas"]["OrderBulkPayItem"][];
+        };
+        /** OrderBulkPayItem */
+        OrderBulkPayItem: {
+            /** Amount */
+            amount: number | string;
+            /** Number */
+            number: string;
+        };
+        /** OrderBulkResult */
+        OrderBulkResult: {
+            /** Code */
+            code?: string | null;
+            /** Message */
+            message?: string | null;
+            /** Number */
+            number: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
+        /** OrderBulkShipIn */
+        OrderBulkShipIn: {
+            /** Carrier */
+            carrier: string;
+            /** Items */
+            items: components["schemas"]["OrderBulkShipItem"][];
+        };
+        /** OrderBulkShipItem */
+        OrderBulkShipItem: {
+            /** Number */
+            number: string;
+            /** Tracking Number */
+            tracking_number: string;
+        };
         /** OrderCancelIn */
         OrderCancelIn: {
             /** Reason */
@@ -5432,6 +5537,11 @@ export interface components {
         };
         /** OrderRow */
         OrderRow: {
+            /**
+             * Actions
+             * @description The transitions legal right now.
+             */
+            actions: string[];
             /** Customer */
             customer: string;
             /** Email */
@@ -10266,6 +10376,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagedOrderRow"];
+                };
+            };
+        };
+    };
+    orders_bulk_deliver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderBulkIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderBulkResult"][];
+                };
+            };
+        };
+    };
+    orders_bulk_mark_paid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderBulkPayIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderBulkResult"][];
+                };
+            };
+        };
+    };
+    orders_bulk_ship: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderBulkShipIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderBulkResult"][];
                 };
             };
         };

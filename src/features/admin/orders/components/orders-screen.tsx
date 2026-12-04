@@ -7,18 +7,24 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { can, type Me } from "@/lib/api/me";
 import { formatDate, formatTry } from "@/lib/format";
-import { type Column, columnHelper, DataTable } from "../../data-table/data-table";
+import { type Confirmation, ConfirmDialog } from "../../components/confirm-dialog";
+import { type Column, columnHelper, DataTable, type RowAction } from "../../data-table/data-table";
+import { useRowSelection } from "../../data-table/selection";
+import { ActionDialog } from "../../forms/action-dialog";
 import {
   carriersQuery,
   type OrderRow,
   type OrdersSearch,
   ordersQuery,
+  useCancelOrder,
+  useDeliverOrder,
   useMarkPaid,
+  useOrderBatch,
   useShipOrder,
 } from "../queries";
 import {
-  canBulkMarkPaid,
-  canBulkShip,
+  ACTION_LABEL,
+  allowedActions,
   ORDER_STATUSES,
   orderStatusLabel,
   orderStatusTone,
@@ -27,9 +33,16 @@ import {
   paymentLabel,
   paymentTone,
 } from "../rules";
+import { cancelFormSchema } from "../schemas";
 import { BulkShipDialog } from "./bulk-ship-dialog";
 
 const helper = columnHelper<OrderRow>();
+
+/** The actions the row menu offers, in order. */
+const ROW_ACTIONS = ["deliver", "ship", "mark_paid", "cancel"] as const;
+const COD_NOTE = "Kapıda ödemeli siparişlerde tutar ödendi olarak kaydedilir.";
+
+const rowId = (r: OrderRow) => r.number;
 
 export function OrdersScreen({
   search,
@@ -42,71 +55,94 @@ export function OrdersScreen({
 }) {
   const { data, isFetching } = useSuspenseQuery(ordersQuery(search));
   const carriers = useQuery(carriersQuery).data ?? [];
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [shipNumbers, setShipNumbers] = useState<string[] | null>(null);
-  const [busy, setBusy] = useState(false);
+  const selection = useRowSelection(search);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  /** `batch` goes to the bulk endpoint; one row's own "Kargola" does not. */
+  const [shipping, setShipping] = useState<{ numbers: string[]; batch: boolean } | null>(null);
+  const [cancelling, setCancelling] = useState<OrderRow | null>(null);
   const markPaid = useMarkPaid();
   const ship = useShipOrder();
+  const deliver = useDeliverOrder();
+  const cancel = useCancelOrder();
+  const batch = useOrderBatch();
 
-  const chosen = data.items.filter((r) => selected.has(r.number));
-  const payable = chosen.filter((r) => canBulkMarkPaid(r));
-  const shippable = chosen.filter(canBulkShip);
+  const chosen = data.items.filter((r) => selection.selected.has(r.number));
+  const fitting = (action: string) => chosen.filter((r) => r.actions.includes(action));
+  const payable = fitting("mark_paid");
+  const shippable = fitting("ship");
+  const deliverable = fitting("deliver");
   const mayPay = can(me, "mark_paid");
-  const mayShip = can(me, "manage_orders");
-  const bulk = mayPay || mayShip;
+  const mayManage = can(me, "manage_orders");
+  const bulk = mayPay || mayManage;
 
-  const toggle = (n: string) =>
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (!next.delete(n)) next.add(n);
-      return next;
-    });
-  const allOnPage = data.items.length > 0 && data.items.every((r) => selected.has(r.number));
-
-  async function payAll() {
-    if (!window.confirm(`${payable.length} sipariş tam tutarıyla ödendi olarak işaretlensin mi?`))
-      return;
-    setBusy(true);
-    const failed: string[] = [];
-    for (const r of payable) {
-      try {
-        await markPaid.mutateAsync({ number: r.number, body: { amount: r.total } });
-      } catch {
-        failed.push(r.number);
-      }
-    }
-    setBusy(false);
-    setSelected(new Set(failed));
-    if (failed.length) toast.error(`Ödeme kaydedilemedi: ${failed.join(", ")}`);
-    else toast.success(`${payable.length} sipariş ödendi olarak işaretlendi.`);
+  /** Run a batch; what failed stays ticked, each with its reason. */
+  async function runBatch(request: Parameters<typeof batch.mutateAsync>[0], done: string) {
+    const results = await batch.mutateAsync(request);
+    const failed = results.filter((r) => r.outcome === "failed");
+    selection.select(
+      failed.map((r) => r.number),
+      Object.fromEntries(failed.map((r) => [r.number, r.message ?? "İşlem yapılamadı."])),
+    );
+    const message = `${results.length - failed.length} sipariş ${done}.`;
+    if (failed.length) toast.error(`${message} ${failed.length} sipariş başarısız.`);
+    else toast.success(message);
   }
 
+  const confirmPayBatch = () =>
+    setConfirmation({
+      title: "Ödendi işaretle",
+      message: `${payable.length} sipariş tam tutarıyla ödendi olarak işaretlensin mi?`,
+      run: () =>
+        runBatch(
+          {
+            action: "pay",
+            body: { items: payable.map((r) => ({ number: r.number, amount: r.total })) },
+          },
+          "ödendi olarak işaretlendi",
+        ),
+    });
+  const confirmDeliverBatch = () =>
+    setConfirmation({
+      title: "Teslim edildi",
+      message: `${deliverable.length} sipariş teslim edildi olarak işaretlensin mi? ${COD_NOTE}`,
+      run: () =>
+        runBatch(
+          { action: "deliver", body: { numbers: deliverable.map(rowId) } },
+          "teslim edildi olarak işaretlendi",
+        ),
+    });
+
+  const open: Record<(typeof ROW_ACTIONS)[number], (r: OrderRow) => void> = {
+    deliver: (r) =>
+      setConfirmation({
+        title: "Teslim edildi",
+        message: `${r.number} teslim edildi olarak işaretlensin mi? ${COD_NOTE}`,
+        run: async () => {
+          await deliver.mutateAsync({ number: r.number });
+          toast.success("Sipariş teslim edildi olarak işaretlendi.");
+        },
+      }),
+    ship: (r) => setShipping({ numbers: [r.number], batch: false }),
+    mark_paid: (r) =>
+      setConfirmation({
+        title: "Ödendi işaretle",
+        message: `${r.number} için ${formatTry(r.total)} ödeme alındı olarak kaydedilsin mi?`,
+        run: async () => {
+          await markPaid.mutateAsync({ number: r.number, body: { amount: r.total } });
+          toast.success("Ödeme kaydedildi.");
+        },
+      }),
+    cancel: setCancelling,
+  };
+  const rowActions = (r: OrderRow): RowAction[] => {
+    const allowed = allowedActions(me, r);
+    return ROW_ACTIONS.filter((a) => allowed.includes(a)).map((a) => ({
+      label: ACTION_LABEL[a],
+      onSelect: () => open[a](r),
+    }));
+  };
+
   const columns: Column<OrderRow>[] = [
-    ...(bulk
-      ? [
-          helper.display({
-            id: "select",
-            header: () => (
-              <input
-                type="checkbox"
-                aria-label="Sayfadaki tümünü seç"
-                checked={allOnPage}
-                onChange={() =>
-                  setSelected(allOnPage ? new Set() : new Set(data.items.map((r) => r.number)))
-                }
-              />
-            ),
-            cell: (c) => (
-              <input
-                type="checkbox"
-                aria-label={`${c.row.original.number} seç`}
-                checked={selected.has(c.row.original.number)}
-                onChange={() => toggle(c.row.original.number)}
-              />
-            ),
-          }),
-        ]
-      : []),
     helper.accessor("number", {
       header: "Sipariş",
       cell: (c) => (
@@ -159,6 +195,9 @@ export function OrdersScreen({
         onSearchChange={onSearchChange}
         isFetching={isFetching}
         emptyMessage="Sipariş bulunamadı."
+        getRowId={rowId}
+        selection={bulk ? selection : undefined}
+        rowActions={bulk ? rowActions : undefined}
         toolbar={
           <>
             <Select
@@ -196,34 +235,66 @@ export function OrdersScreen({
         <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
           <span>{chosen.length} sipariş seçili</span>
           {mayPay && (
-            <Button size="sm" disabled={busy || payable.length === 0} onClick={payAll}>
-              Ödendi işaretle ({payable.length})
+            <Button size="sm" disabled={payable.length === 0} onClick={confirmPayBatch}>
+              Ödendi işaretle ({payable.length}/{chosen.length})
             </Button>
           )}
-          {mayShip && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={busy || shippable.length === 0}
-              onClick={() => setShipNumbers(shippable.map((r) => r.number))}
-            >
-              Kargola ({shippable.length})
-            </Button>
+          {mayManage && (
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={shippable.length === 0}
+                onClick={() => setShipping({ numbers: shippable.map(rowId), batch: true })}
+              >
+                Kargola ({shippable.length}/{chosen.length})
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={deliverable.length === 0}
+                onClick={confirmDeliverBatch}
+              >
+                Teslim edildi ({deliverable.length}/{chosen.length})
+              </Button>
+            </>
           )}
-          <Button size="sm" variant="outline" onClick={() => setSelected(new Set())}>
+          <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
             Seçimi temizle
           </Button>
         </div>
       )}
+      <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
       <BulkShipDialog
-        open={shipNumbers !== null}
-        numbers={shipNumbers ?? []}
+        open={shipping !== null}
+        numbers={shipping?.numbers ?? []}
         carriers={carriers}
-        ship={(number, body) => ship.mutateAsync({ number, body })}
-        onDone={(failed) => {
-          setShipNumbers(null);
-          if (failed) setSelected(new Set(failed));
+        ship={async (carrier, items) => {
+          if (shipping?.batch) {
+            await runBatch({ action: "ship", body: { carrier, items } }, "kargolandı");
+            return;
+          }
+          for (const { number, tracking_number } of items) {
+            await ship.mutateAsync({ number, body: { carrier, tracking_number } });
+            toast.success("Sipariş kargolandı.");
+          }
         }}
+        onClose={() => setShipping(null)}
+      />
+      <ActionDialog
+        open={cancelling !== null}
+        title={`${cancelling?.number ?? ""} siparişini iptal et`}
+        intro={
+          cancelling?.payment_status === "paid"
+            ? "Sipariş ödenmiş; iptalden sonra iade ödemesi kaydetmeniz gerekir."
+            : "Ayrılan stok serbest bırakılır."
+        }
+        fields={[{ name: "reason", label: "Gerekçe" }]}
+        defaults={{ reason: "" }}
+        schema={cancelFormSchema}
+        success="Sipariş iptal edildi."
+        submit={(v) => cancel.mutateAsync({ number: cancelling?.number as string, body: v })}
+        onClose={() => setCancelling(null)}
       />
     </div>
   );

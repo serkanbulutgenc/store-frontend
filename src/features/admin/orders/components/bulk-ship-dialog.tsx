@@ -1,68 +1,39 @@
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
-/**
- * Ship several preparing orders at once: one carrier, one tracking number per order. Orders
- * are sent one by one so a failure on one does not hide the rest; failures stay selected.
- */
-export function BulkShipDialog({
-  open,
-  numbers,
-  carriers,
-  ship,
-  onDone,
-}: {
-  open: boolean;
+export type Parcel = { number: string; tracking_number: string };
+
+type Props = {
   numbers: string[];
   /** The shop's carriers; the API refuses any other name. */
   carriers: string[];
-  ship: (number: string, body: { carrier: string; tracking_number: string }) => Promise<unknown>;
-  /** `null` when the dialog was dismissed without shipping. */
-  onDone: (failed: string[] | null) => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const dismiss = () => {
-    if (!busy) onDone(null);
-  };
+  /** Reports the outcome itself; a throw is shown in the form and keeps it open. */
+  ship: (carrier: string, parcels: Parcel[]) => Promise<unknown>;
+  onClose: () => void;
+};
+
+/** Ship preparing orders: one carrier, one tracking number per order. */
+export function BulkShipDialog({ open, ...props }: Props & { open: boolean }) {
+  const count = props.numbers.length;
   return (
-    <Dialog open={open} onClose={dismiss} title="Toplu kargola">
-      {open && (
-        <Form
-          numbers={numbers}
-          carriers={carriers}
-          ship={ship}
-          busy={busy}
-          setBusy={setBusy}
-          onDone={onDone}
-          onCancel={dismiss}
-        />
-      )}
+    <Dialog
+      open={open}
+      onClose={props.onClose}
+      title={count > 1 ? `${count} siparişi kargola` : "Kargola"}
+    >
+      {open && <Form {...props} />}
     </Dialog>
   );
 }
 
-function Form({
-  numbers,
-  carriers,
-  ship,
-  busy,
-  setBusy,
-  onDone,
-  onCancel,
-}: {
-  busy: boolean;
-  setBusy: (b: boolean) => void;
-  onCancel: () => void;
-  numbers: string[];
-  carriers: string[];
-  ship: (number: string, body: { carrier: string; tracking_number: string }) => Promise<unknown>;
-  onDone: (failed: string[]) => void;
-}) {
-  const [carrier, setCarrier] = useState(carriers[0] ?? "");
+function Form({ numbers, carriers, ship, onClose }: Props) {
+  const [busy, setBusy] = useState(false);
+  const [picked, setCarrier] = useState("");
+  // The carriers may still be loading when the form opens.
+  const carrier = picked || (carriers[0] ?? "");
   const [tracking, setTracking] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
@@ -73,18 +44,16 @@ function Form({
       return;
     }
     setBusy(true);
-    const failed: string[] = [];
-    for (const n of numbers) {
-      try {
-        await ship(n, { carrier: carrier.trim(), tracking_number: (tracking[n] ?? "").trim() });
-      } catch {
-        failed.push(n);
-      }
+    try {
+      await ship(
+        carrier,
+        numbers.map((number) => ({ number, tracking_number: (tracking[number] ?? "").trim() })),
+      );
+      onClose();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "İşlem yapılamadı.");
+      setBusy(false);
     }
-    setBusy(false);
-    if (failed.length) toast.error(`Kargolanamadı: ${failed.join(", ")}`);
-    else toast.success(`${numbers.length} sipariş kargolandı.`);
-    onDone(failed);
   }
 
   return (
@@ -124,7 +93,7 @@ function Form({
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onCancel}>
+        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onClose}>
           Vazgeç
         </Button>
         <Button type="submit" size="sm" disabled={busy}>
