@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import type { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { adminApi } from "@/lib/api/clients";
 import { can, type Me } from "@/lib/api/me";
 import { ReferenceScreen } from "./components/reference-screen";
@@ -17,6 +16,7 @@ import { keys, productClassesQuery } from "./queries";
 export function ProductClassesScreen({ me }: { me: Me }) {
   const { data } = useSuspenseQuery(productClassesQuery);
   const qc = useQueryClient();
+  const navigate = useNavigate();
   // Product editors, imports and the shipping screen read classes too.
   const refresh = () =>
     Promise.all(
@@ -98,23 +98,19 @@ export function ProductClassesScreen({ me }: { me: Me }) {
         default_desi: String(r?.default_desi ?? 1),
       })}
       save={(values, row) => save({ values: values as ProductClassForm, id: row?.id })}
-      rowActions={(r) => (
-        <>
-          <Button size="sm" variant="outline" asChild>
-            <Link to="/admin/product-classes/$classId" params={{ classId: String(r.id) }}>
-              Özellikler
-            </Link>
-          </Button>
-          <Button size="sm" variant="outline" asChild>
-            <Link
-              to="/admin/product-classes/$classId/size-guide"
-              params={{ classId: String(r.id) }}
-            >
-              Beden tablosu
-            </Link>
-          </Button>
-        </>
-      )}
+      rowActions={(r) => {
+        const params = { classId: String(r.id) };
+        return [
+          {
+            label: "Özellikler",
+            onSelect: () => navigate({ to: "/admin/product-classes/$classId", params }),
+          },
+          {
+            label: "Beden tablosu",
+            onSelect: () => navigate({ to: "/admin/product-classes/$classId/size-guide", params }),
+          },
+        ];
+      }}
       lockedFields={classLocks}
       canDelete={can(me, "manage_product_classes")}
       remove={{

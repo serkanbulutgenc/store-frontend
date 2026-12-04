@@ -205,26 +205,29 @@ export function ProductsScreen({
             </Select>
           </>
         }
+        batchBar={
+          manage &&
+          chosen.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
+              <span>{chosen.length} ürün seçili</span>
+              {MOVES.map((move) => (
+                <Button
+                  key={move.to}
+                  size="sm"
+                  variant={move.to === "published" ? "default" : "outline"}
+                  disabled={fitting(move).length === 0}
+                  onClick={() => confirmBatch(move)}
+                >
+                  {move.label} ({fitting(move).length}/{chosen.length})
+                </Button>
+              ))}
+              <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
+                Seçimi temizle
+              </Button>
+            </div>
+          )
+        }
       />
-      {manage && chosen.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
-          <span>{chosen.length} ürün seçili</span>
-          {MOVES.map((move) => (
-            <Button
-              key={move.to}
-              size="sm"
-              variant={move.to === "published" ? "default" : "outline"}
-              disabled={fitting(move).length === 0}
-              onClick={() => confirmBatch(move)}
-            >
-              {move.label} ({fitting(move).length}/{chosen.length})
-            </Button>
-          ))}
-          <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
-            Seçimi temizle
-          </Button>
-        </div>
-      )}
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
     </div>
   );

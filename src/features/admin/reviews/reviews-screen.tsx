@@ -216,6 +216,25 @@ export function ReviewsScreen({
           Sayfadaki tümünü seç
         </label>
       )}
+      {canManage && chosen.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
+          <span>{chosen.length} yorum seçili</span>
+          {MOVES.map((move) => (
+            <Button
+              key={move.to}
+              size="sm"
+              variant={move.to === "published" ? "default" : "outline"}
+              disabled={fitting(move).length === 0}
+              onClick={() => confirmBatch(move)}
+            >
+              {move.label} ({fitting(move).length}/{chosen.length})
+            </Button>
+          ))}
+          <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
+            Seçimi temizle
+          </Button>
+        </div>
+      )}
       <ul className="space-y-3">
         {data.items.map((r) => {
           const id = String(r.id);
@@ -236,25 +255,6 @@ export function ReviewsScreen({
           );
         })}
       </ul>
-      {canManage && chosen.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
-          <span>{chosen.length} yorum seçili</span>
-          {MOVES.map((move) => (
-            <Button
-              key={move.to}
-              size="sm"
-              variant={move.to === "published" ? "default" : "outline"}
-              disabled={fitting(move).length === 0}
-              onClick={() => confirmBatch(move)}
-            >
-              {move.label} ({fitting(move).length}/{chosen.length})
-            </Button>
-          ))}
-          <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
-            Seçimi temizle
-          </Button>
-        </div>
-      )}
       {pages > 1 && (
         <div className="flex items-center gap-2">
           <Button

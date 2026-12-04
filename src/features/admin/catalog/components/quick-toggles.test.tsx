@@ -41,6 +41,11 @@ async function show(row: Record<string, unknown>, screenFor: ReactNode) {
   return userEvent.setup();
 }
 const button = (name: string) => screen.getByRole("button", { name });
+const menu = () => screen.queryByRole("button", { name: "Bordo işlemleri" });
+async function openMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(button("Bordo işlemleri"));
+}
+const item = (name: string) => screen.getByRole("menuitem", { name });
 const missing = (name: string) => expect(screen.queryByRole("button", { name })).toBeNull();
 
 afterEach(() => {
@@ -59,24 +64,27 @@ describe("Colour on/off", () => {
   const manager = who(["manage_colours"]);
 
   it.each([
-    [true, "Bordo pasifleştir", "Bordo aktifleştir", "Pasif", "Renk pasifleştirildi."],
-    [false, "Bordo aktifleştir", "Bordo pasifleştir", "Aktif", "Renk aktifleştirildi."],
+    [true, "Pasifleştir", "Aktifleştir", "Pasif", "Renk pasifleştirildi."],
+    [false, "Aktifleştir", "Pasifleştir", "Aktif", "Renk aktifleştirildi."],
   ])("flips an active=%s Colour at once and shows it", async (active, from, to, cell, done) => {
     const user = await show(colour(active), <ColoursScreen me={manager} />);
-    await user.click(button(from));
+    await openMenu(user);
+    await user.click(item(from));
     expect(api.PATCH).toHaveBeenCalledExactlyOnceWith("/api/admin/colours/{colour_id}", {
       params: { path: { colour_id: 3 } },
       body: { is_active: !active },
     });
-    expect(await screen.findByRole("button", { name: to })).toBeTruthy();
-    expect(screen.getByRole("cell", { name: cell })).toBeTruthy();
+    expect(await screen.findByRole("cell", { name: cell })).toBeTruthy();
+    await openMenu(user);
+    expect(item(to)).toBeTruthy();
     expect(toast.success).toHaveBeenCalledWith(done);
   });
 
   it("shows why it failed and keeps the old state", async () => {
     const user = await show(colour(true), <ColoursScreen me={manager} />);
     api.PATCH.mockRejectedValue(new ApiError(409, "x", "Renk kullanımda."));
-    await user.click(button("Bordo pasifleştir"));
+    await openMenu(user);
+    await user.click(item("Pasifleştir"));
     await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith("Renk kullanımda."));
     expect(screen.getByRole("cell", { name: "Aktif" })).toBeTruthy();
     expect(toast.success).not.toHaveBeenCalled();
@@ -84,7 +92,7 @@ describe("Colour on/off", () => {
 
   it("offers nothing to someone who cannot manage Colours", async () => {
     await show(colour(true), <ColoursScreen me={who([])} />);
-    missing("Bordo pasifleştir");
+    expect(menu()).toBeNull();
   });
 });
 

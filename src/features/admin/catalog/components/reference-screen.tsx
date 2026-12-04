@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ConfirmDeleteDialog } from "../../components/delete-confirm";
+import { type RowAction, RowMenu } from "../../data-table/data-table";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
 import { bind, Field, FormActions, FormMessage } from "../../forms/field";
 import { ColourField } from "./colour-field";
@@ -57,8 +58,8 @@ export type ReferenceProps<Row extends { id: number; name: string }> = {
   schema: z.ZodType<Record<string, string>, Record<string, string>>;
   defaults: (row?: Row) => Record<string, string>;
   save: (values: Record<string, string>, row?: Row) => Promise<unknown>;
-  /** Extra per-row controls, shown before "Düzenle" (for example a link to a detail page). */
-  rowActions?: (row: Row) => ReactNode;
+  /** Extra items of the row's "⋯" menu, before "Düzenle" (for example a detail page). */
+  rowActions?: (row: Row) => RowAction[];
   image?: ImageFieldDef<Row>;
   /** Fields the API will not change for this row, with the reason shown under the field. */
   lockedFields?: (row: Row) => Record<string, string>;
@@ -118,24 +119,18 @@ export function ReferenceScreen<Row extends { id: number; name: string }>(
                   {props.columns.map((c) => (
                     <TableCell key={c.header}>{c.cell(row)}</TableCell>
                   ))}
-                  <TableCell>
+                  <TableCell className="text-right">
                     {props.canManage && (
-                      <div className="flex justify-end gap-2">
-                        {props.rowActions?.(row)}
-                        <Button size="sm" variant="outline" onClick={() => setEditing(row)}>
-                          Düzenle
-                        </Button>
-                        {remove && props.canDelete && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            aria-label={`${row.name} sil`}
-                            onClick={() => setDeleting(row)}
-                          >
-                            Sil
-                          </Button>
-                        )}
-                      </div>
+                      <RowMenu
+                        name={row.name}
+                        actions={[
+                          ...(props.rowActions?.(row) ?? []),
+                          { label: "Düzenle", onSelect: () => setEditing(row) },
+                          ...(remove && props.canDelete
+                            ? [{ label: "Sil", onSelect: () => setDeleting(row) }]
+                            : []),
+                        ]}
+                      />
                     )}
                   </TableCell>
                 </TableRow>

@@ -107,6 +107,8 @@ export type DataTableProps<T extends RowData> = {
   emptyMessage?: string;
   /** Extra filter controls rendered next to the search box. */
   toolbar?: React.ReactNode;
+  /** The panel for the ticked rows, shown above the table. */
+  batchBar?: React.ReactNode;
   /** Show the `q` search box. Off for lists whose endpoint has no search. */
   searchable?: boolean;
   /** Adds the tick boxes; needs `getRowId`, which also names them. */
@@ -125,6 +127,7 @@ export function DataTable<T extends RowData>({
   searchable = true,
   emptyMessage = "Kayıt bulunamadı.",
   toolbar,
+  batchBar,
   ...args
 }: DataTableProps<T>) {
   const { selection, getRowId, getRowLabel, rowActions } = args;
@@ -152,6 +155,7 @@ export function DataTable<T extends RowData>({
         )}
         {toolbar}
       </div>
+      {batchBar}
       <div className="rounded-md border border-border bg-card">
         <Table>
           <TableHeader>

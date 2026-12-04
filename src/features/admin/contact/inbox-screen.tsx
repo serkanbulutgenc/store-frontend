@@ -253,29 +253,31 @@ export function InboxScreen({
             />
           </div>
         }
+        batchBar={
+          chosen.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
+              <span>{chosen.length} yazışma seçili</span>
+              <Button size="sm" disabled={notMine.length === 0} onClick={confirmAssignBatch}>
+                Bana ata ({notMine.length}/{chosen.length})
+              </Button>
+              {THREAD_STATUSES.map((status) => (
+                <Button
+                  key={status}
+                  size="sm"
+                  variant="outline"
+                  disabled={notIn(status).length === 0}
+                  onClick={() => confirmStatusBatch(status)}
+                >
+                  Durum: {threadStatusLabel(status)} ({notIn(status).length}/{chosen.length})
+                </Button>
+              ))}
+              <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
+                Seçimi temizle
+              </Button>
+            </div>
+          )
+        }
       />
-      {chosen.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
-          <span>{chosen.length} yazışma seçili</span>
-          <Button size="sm" disabled={notMine.length === 0} onClick={confirmAssignBatch}>
-            Bana ata ({notMine.length}/{chosen.length})
-          </Button>
-          {THREAD_STATUSES.map((status) => (
-            <Button
-              key={status}
-              size="sm"
-              variant="outline"
-              disabled={notIn(status).length === 0}
-              onClick={() => confirmStatusBatch(status)}
-            >
-              Durum: {threadStatusLabel(status)} ({notIn(status).length}/{chosen.length})
-            </Button>
-          ))}
-          <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
-            Seçimi temizle
-          </Button>
-        </div>
-      )}
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
       {owner && <CategoriesDialog open={managing} onClose={() => setManaging(false)} />}
     </div>

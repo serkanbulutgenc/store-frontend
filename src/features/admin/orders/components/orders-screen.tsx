@@ -223,40 +223,43 @@ export function OrdersScreen({
             </Select>
           </>
         }
+        batchBar={
+          bulk &&
+          chosen.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
+              <span>{chosen.length} sipariş seçili</span>
+              {mayPay && (
+                <Button size="sm" disabled={payable.length === 0} onClick={confirmPayBatch}>
+                  Ödendi işaretle ({payable.length}/{chosen.length})
+                </Button>
+              )}
+              {mayManage && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={shippable.length === 0}
+                    onClick={() => setShipping({ numbers: shippable.map(rowId), batch: true })}
+                  >
+                    Kargola ({shippable.length}/{chosen.length})
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={deliverable.length === 0}
+                    onClick={confirmDeliverBatch}
+                  >
+                    Teslim edildi ({deliverable.length}/{chosen.length})
+                  </Button>
+                </>
+              )}
+              <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
+                Seçimi temizle
+              </Button>
+            </div>
+          )
+        }
       />
-      {bulk && chosen.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
-          <span>{chosen.length} sipariş seçili</span>
-          {mayPay && (
-            <Button size="sm" disabled={payable.length === 0} onClick={confirmPayBatch}>
-              Ödendi işaretle ({payable.length}/{chosen.length})
-            </Button>
-          )}
-          {mayManage && (
-            <>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={shippable.length === 0}
-                onClick={() => setShipping({ numbers: shippable.map(rowId), batch: true })}
-              >
-                Kargola ({shippable.length}/{chosen.length})
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={deliverable.length === 0}
-                onClick={confirmDeliverBatch}
-              >
-                Teslim edildi ({deliverable.length}/{chosen.length})
-              </Button>
-            </>
-          )}
-          <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
-            Seçimi temizle
-          </Button>
-        </div>
-      )}
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
       <BulkShipDialog
         open={shipping !== null}

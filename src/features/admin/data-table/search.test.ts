@@ -10,7 +10,7 @@ import {
 
 describe("listSearchSchema", () => {
   it("fills defaults", () => {
-    expect(listSearchSchema.parse({})).toEqual({ page: 1, size: 25 });
+    expect(listSearchSchema.parse({})).toEqual({ page: 1, size: 10 });
   });
 
   it("coerces numeric strings from the URL", () => {
@@ -20,7 +20,7 @@ describe("listSearchSchema", () => {
   it("falls back instead of throwing on garbage", () => {
     expect(listSearchSchema.parse({ page: "-4", size: "7", ordering: 5 })).toEqual({
       page: 1,
-      size: 25,
+      size: 10,
     });
   });
 

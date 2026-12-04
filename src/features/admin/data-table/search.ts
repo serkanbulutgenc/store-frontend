@@ -11,8 +11,8 @@ export const listSearchSchema = z.object({
   size: z.coerce
     .number()
     .refine((n): n is (typeof PAGE_SIZES)[number] => (PAGE_SIZES as readonly number[]).includes(n))
-    .catch(25)
-    .default(25),
+    .catch(10)
+    .default(10),
   q: z
     .union([z.string().min(1), z.number().transform(String)])
     .optional()
