@@ -18,7 +18,7 @@ import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import { can, type Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
-import { rowMoves, StatusRowMenu } from "../components/status-row-menu";
+import { publishCheck, rowMoves, StatusRowMenu } from "../components/status-row-menu";
 import {
   type CollectionRow,
   collectionKeys,
@@ -157,32 +157,16 @@ function CollectionRowMenu({ me, row }: { me: Me; row: CollectionRow }) {
     { status: row.status as never, hasPendingChange: row.has_pending_change },
     { owner: can(me, "manage_collections"), submitter: row.submitted_by?.id === me.id },
   );
-  const waiting = publishing && detail.isFetching;
-  const note = () => {
-    if (!publishing) return null;
-    if (waiting) return "Ürünler kontrol ediliyor…";
-    if (detail.error)
-      return `Ürünler kontrol edilemedi: ${
-        detail.error instanceof ApiError ? detail.error.message : "Beklenmeyen bir hata oluştu."
-      }`;
-    const c = detail.data;
-    return c && emptyWarning([{ action: "publish" }], (c.pending_change ?? c).products);
-  };
-  const line = note();
+  const check = publishCheck(publishing, detail, "Ürünler", (c) => [
+    emptyWarning([{ action: "publish" }], (c.pending_change ?? c).products),
+  ]);
   return (
     <StatusRowMenu
       name={row.name}
       moves={rowMoves(moves)}
       run={(action) => move({ action })}
-      waiting={waiting}
+      {...check}
       onConfirming={(action) => setPublishing(action === "publish")}
-      note={
-        line && (
-          <span role="alert" className="mt-2 block rounded-md bg-amber-100 p-2 text-amber-900">
-            {line}
-          </span>
-        )
-      }
     />
   );
 }

@@ -108,19 +108,21 @@ const all = Object.keys(lists) as Name[];
 
 let products: { status: string }[] = [];
 let pendingProducts: { status: string }[] | null = null;
-const detailGets = () =>
-  api.GET.mock.calls.filter(([path]) => path === "/api/admin/collections/{collection_id}").length;
+let banner: { slot: string; message: string; image: { alt_text: string } | null };
+const detailGets = (base = "/api/admin/collections/{collection_id}") =>
+  api.GET.mock.calls.filter(([path]) => path === base).length;
 
 async function show(name: Name, state: State, me: Me) {
+  const details: Record<string, () => object> = {
+    "/api/admin/collections/{collection_id}": () => ({
+      products,
+      pending_change: pendingProducts && { products: pendingProducts },
+      image: null,
+    }),
+    "/api/admin/banners/{banner_id}": () => banner,
+  };
   api.GET.mockImplementation(async (path: string) => ({
-    data:
-      path === "/api/admin/collections/{collection_id}"
-        ? {
-            products,
-            pending_change: pendingProducts && { products: pendingProducts },
-            image: null,
-          }
-        : [lists[name].row(state)],
+    data: details[path]?.() ?? [lists[name].row(state)],
   }));
   const root = createRootRoute({ component: (): ReactNode => lists[name].screen(me) });
   const router = createRouter({
@@ -162,6 +164,7 @@ const posted = (name: Name, action: string) =>
 beforeEach(() => {
   products = [{ status: "published" }];
   pendingProducts = null;
+  banner = { slot: "announcement", message: "Yaz", image: null };
   api.POST.mockResolvedValue({ data: {} });
   api.DELETE.mockResolvedValue({});
   // jsdom has no modal dialogs.
@@ -296,6 +299,57 @@ describe("publishing a Collection", () => {
     await choose(user, "Yayınla");
     expect(await dialog().findByText(/kontrol edilemedi.*Sunucu hatası\./)).toBeTruthy();
     expect(confirmButton().disabled).toBe(false);
+  });
+});
+
+describe("publishing a Banner", () => {
+  const detail = "/api/admin/banners/{banner_id}";
+  const MISSING = /Mağazada görünmesi için eksik:/;
+  const NO_ALT = /alternatif metni yok/;
+
+  it("reads the Banner only once the confirmation opens, and says nothing when it is whole", async () => {
+    const user = await show("Banners", { status: "draft" }, owner);
+    expect(detailGets(detail)).toBe(0);
+    await choose(user, "Yayınla");
+    await vi.waitFor(() => expect(confirmButton().disabled).toBe(false));
+    expect(detailGets(detail)).toBe(1);
+    expect(dialog().queryByRole("alert")).toBeNull();
+  });
+
+  it.each([
+    ["announcement", "Duyuru mesajı yok."],
+    ["category_top", "Görsel yüklenmemiş."],
+  ])("warns about an incomplete %s Banner without blocking", async (slot, what) => {
+    banner = { slot, message: "", image: null };
+    const user = await show("Banners", { status: "draft" }, owner);
+    await choose(user, "Yayınla");
+    expect(await dialog().findByText(`Mağazada görünmesi için eksik: ${what}`)).toBeTruthy();
+    await confirm(user);
+    posted("Banners", "publish");
+  });
+
+  it("warns about a missing alt text", async () => {
+    banner = { slot: "category_top", message: "", image: { alt_text: " " } };
+    const user = await show("Banners", { status: "unpublished" }, owner);
+    await choose(user, "Yayınla");
+    expect(await dialog().findByText(NO_ALT)).toBeTruthy();
+    expect(dialog().queryByText(MISSING)).toBeNull();
+  });
+
+  it("says so when the Banner cannot be read", async () => {
+    const user = await show("Banners", { status: "draft" }, owner);
+    api.GET.mockRejectedValue(new ApiError(500, "x", "Sunucu hatası."));
+    await choose(user, "Yayınla");
+    expect(await dialog().findByText(/kontrol edilemedi.*Sunucu hatası\./)).toBeTruthy();
+    expect(confirmButton().disabled).toBe(false);
+  });
+
+  it("reads nothing to take a Banner down", async () => {
+    banner = { slot: "category_top", message: "", image: null };
+    const user = await show("Banners", { status: "published" }, owner);
+    await choose(user, "Yayından kaldır");
+    expect(detailGets(detail)).toBe(0);
+    expect(dialog().queryByRole("alert")).toBeNull();
   });
 });
 

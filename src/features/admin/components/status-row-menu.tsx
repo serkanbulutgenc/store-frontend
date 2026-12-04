@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api/errors";
 import { RowMenu } from "../data-table/data-table";
@@ -20,21 +20,40 @@ export const rowMoves = <A extends string>(
 
 const VERB = { publish: "yayınlansın", unpublish: "yayından kaldırılsın" };
 
+/** What the publish confirmation adds after reading the item, which the list row does not
+ * carry: the editor's warnings, or why they could not be checked. Neither blocks. */
+export function publishCheck<T>(
+  asked: boolean,
+  detail: { data: T | undefined; error: unknown; isFetching: boolean },
+  subject: string,
+  warningsFor: (data: T) => (string | null)[],
+): { waiting: boolean; notes: string[] } {
+  if (!asked) return { waiting: false, notes: [] };
+  if (detail.isFetching) return { waiting: true, notes: [`${subject} kontrol ediliyor…`] };
+  if (detail.error) {
+    const reason =
+      detail.error instanceof ApiError ? detail.error.message : "Beklenmeyen bir hata oluştu.";
+    return { waiting: false, notes: [`${subject} kontrol edilemedi: ${reason}`] };
+  }
+  const lines = detail.data ? warningsFor(detail.data) : [];
+  return { waiting: false, notes: lines.filter((l): l is string => !!l) };
+}
+
 /** A row's "⋯" menu of status moves. Publish and unpublish change what Shoppers see, so they
  * are confirmed; submit and withdraw run at once. A row with no moves gets no menu. */
 export function StatusRowMenu({
   name,
   moves,
   run,
-  note,
+  notes,
   waiting,
   onConfirming,
 }: {
   name: string;
   moves: MoveSpec[];
   run: (action: RowMove) => Promise<unknown>;
-  /** Extra lines under the question, e.g. a warning. */
-  note?: ReactNode;
+  /** Warnings under the question. */
+  notes?: string[];
   waiting?: boolean;
   /** Which move is being confirmed, for a caller that loads something for `note`. */
   onConfirming?: (action: RowMove | null) => void;
@@ -70,7 +89,15 @@ export function StatusRowMenu({
             message: (
               <>
                 “{name}” {VERB[asking.action as keyof typeof VERB]} mı?
-                {note}
+                {notes?.map((line) => (
+                  <span
+                    key={line}
+                    role="alert"
+                    className="mt-2 block rounded-md bg-amber-100 p-2 text-amber-900"
+                  >
+                    {line}
+                  </span>
+                ))}
               </>
             ),
             waiting,
