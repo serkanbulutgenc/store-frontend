@@ -1,24 +1,17 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import { can, type Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
 import { publishCheck, rowMoves, StatusRowMenu } from "../components/status-row-menu";
+import { type Column, columnHelper, DataTable } from "../data-table/data-table";
 import {
   type CollectionRow,
   collectionKeys,
@@ -35,7 +28,57 @@ import {
 } from "./rules";
 import type { CollectionSearch } from "./search";
 
-const HEADERS = ["Ad", "Durum", "Ürün", "Yayın tarihi", ""];
+const helper = columnHelper<CollectionRow>();
+
+/** A cell function is a component to the table: build these once, or an open menu or dialog
+ * is thrown away on the next render. */
+const columnsFor = (owner: boolean, userId: number): Column<CollectionRow>[] => [
+  helper.display({
+    id: "name",
+    header: "Ad",
+    cell: ({ row: { original: c } }) => (
+      <>
+        <Link
+          to="/admin/collections/$collectionId"
+          params={{ collectionId: String(c.id) }}
+          className="font-medium underline-offset-2 hover:underline"
+        >
+          {c.name}
+        </Link>
+        <span className="block font-mono text-xs text-muted-foreground">/collections/{c.slug}</span>
+      </>
+    ),
+  }),
+  helper.display({
+    id: "status",
+    header: "Durum",
+    cell: ({ row: { original: c } }) => (
+      <div className="flex flex-wrap gap-1">
+        <Badge tone={collectionStatusTone(c.status)}>{collectionStatusLabel(c.status)}</Badge>
+        {c.has_pending_change && <Badge tone="warn">Bekleyen değişiklik</Badge>}
+      </div>
+    ),
+  }),
+  helper.display({
+    id: "products",
+    header: "Ürün",
+    cell: ({ row: { original: c } }) => c.product_count,
+  }),
+  helper.display({
+    id: "published",
+    header: "Yayın tarihi",
+    cell: ({ row: { original: c } }) => (c.published_at ? formatDate(c.published_at) : "—"),
+  }),
+  helper.display({
+    id: "actions",
+    header: "",
+    cell: ({ row: { original: c } }) => (
+      <div className="flex justify-end">
+        <CollectionRowMenu owner={owner} userId={userId} row={c} />
+      </div>
+    ),
+  }),
+];
 
 export function CollectionsScreen({
   me,
@@ -48,6 +91,8 @@ export function CollectionsScreen({
 }) {
   const { data } = useSuspenseQuery(collectionsQuery(search.status));
   const [creating, setCreating] = useState(false);
+  const owner = can(me, "manage_collections");
+  const columns = useMemo(() => columnsFor(owner, me.id), [owner, me.id]);
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -75,65 +120,16 @@ export function CollectionsScreen({
           </Button>
         </div>
       </div>
-      <div className="overflow-x-auto rounded-md border border-border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              {HEADERS.map((h) => (
-                <TableHead key={h}>{h}</TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={HEADERS.length} className="text-center text-muted-foreground">
-                  Koleksiyon yok.
-                </TableCell>
-              </TableRow>
-            ) : (
-              data.map((c) => (
-                <TableRow key={c.id}>
-                  <TableCell>
-                    <Link
-                      to="/admin/collections/$collectionId"
-                      params={{ collectionId: String(c.id) }}
-                      className="font-medium underline-offset-2 hover:underline"
-                    >
-                      {c.name}
-                    </Link>
-                    <span className="block font-mono text-xs text-muted-foreground">
-                      /collections/{c.slug}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      <Badge tone={collectionStatusTone(c.status)}>
-                        {collectionStatusLabel(c.status)}
-                      </Badge>
-                      {c.has_pending_change && <Badge tone="warn">Bekleyen değişiklik</Badge>}
-                    </div>
-                  </TableCell>
-                  <TableCell>{c.product_count}</TableCell>
-                  <TableCell>{c.published_at ? formatDate(c.published_at) : "—"}</TableCell>
-                  <TableCell className="space-x-2 text-right">
-                    <Button size="sm" variant="outline" asChild>
-                      <Link
-                        to="/admin/collections/$collectionId"
-                        params={{ collectionId: String(c.id) }}
-                        aria-label={`${c.name} düzenle`}
-                      >
-                        Düzenle
-                      </Link>
-                    </Button>
-                    <CollectionRowMenu me={me} row={c} />
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <DataTable
+        paging="client"
+        data={data}
+        columns={columns}
+        search={search}
+        onSearchChange={onSearchChange}
+        getRowId={(c) => String(c.id)}
+        getRowLabel={(c) => c.name}
+        emptyMessage="Koleksiyon yok."
+      />
       <Dialog open={creating} onClose={() => setCreating(false)} title="Yeni koleksiyon">
         {creating && <CreateForm onClose={() => setCreating(false)} />}
       </Dialog>
@@ -142,8 +138,22 @@ export function CollectionsScreen({
 }
 
 /** The editor's status moves, on the list row. */
-function CollectionRowMenu({ me, row }: { me: Me; row: CollectionRow }) {
+function CollectionRowMenu({
+  owner,
+  userId,
+  row,
+}: {
+  owner: boolean;
+  userId: number;
+  row: CollectionRow;
+}) {
   const { move } = useCollectionActions(row.id);
+  const navigate = useNavigate();
+  const edit = () =>
+    navigate({
+      to: "/admin/collections/$collectionId",
+      params: { collectionId: String(row.id) },
+    });
   const [publishing, setPublishing] = useState(false);
   // The empty-Collection warning needs the Products, which the list does not carry.
   const detail = useQuery({
@@ -155,7 +165,7 @@ function CollectionRowMenu({ me, row }: { me: Me; row: CollectionRow }) {
   });
   const moves = availableActions(
     { status: row.status as never, hasPendingChange: row.has_pending_change },
-    { owner: can(me, "manage_collections"), submitter: row.submitted_by?.id === me.id },
+    { owner, submitter: row.submitted_by?.id === userId },
   );
   const check = publishCheck(publishing, detail, "Ürünler", (c) => [
     emptyWarning([{ action: "publish" }], (c.pending_change ?? c).products),
@@ -163,6 +173,7 @@ function CollectionRowMenu({ me, row }: { me: Me; row: CollectionRow }) {
   return (
     <StatusRowMenu
       name={row.name}
+      before={[{ label: "Düzenle", onSelect: () => void edit() }]}
       moves={rowMoves(moves)}
       run={(action) => move({ action })}
       {...check}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api/errors";
-import { RowMenu } from "../data-table/data-table";
+import { type RowAction, RowMenu } from "../data-table/data-table";
 import { ConfirmDialog } from "./confirm-dialog";
 
 /** The status moves a content list offers on a row. Approve and reject need the whole item,
@@ -39,8 +39,9 @@ export function publishCheck<T>(
   return { waiting: false, notes: lines.filter((l): l is string => !!l) };
 }
 
-/** A row's "⋯" menu of status moves. Publish and unpublish change what Shoppers see, so they
- * are confirmed; submit and withdraw run at once. A row with no moves gets no menu. */
+/** A row's "⋯" menu: its status moves, between the row's other actions. Publish and unpublish
+ * change what Shoppers see, so they are confirmed; submit and withdraw run at once. A row with
+ * nothing to offer gets no menu. */
 export function StatusRowMenu({
   name,
   moves,
@@ -48,8 +49,13 @@ export function StatusRowMenu({
   notes,
   waiting,
   onConfirming,
+  before = [],
+  after = [],
 }: {
   name: string;
+  /** Items above and below the moves, e.g. edit and delete. */
+  before?: RowAction[];
+  after?: RowAction[];
   moves: MoveSpec[];
   run: (action: RowMove) => Promise<unknown>;
   /** Warnings under the question. */
@@ -75,13 +81,15 @@ export function StatusRowMenu({
     );
   }
 
-  if (moves.length === 0) return null;
+  const actions = [
+    ...before,
+    ...moves.map((m) => ({ label: m.label, onSelect: () => select(m) })),
+    ...after,
+  ];
+  if (actions.length === 0) return null;
   return (
     <>
-      <RowMenu
-        name={name}
-        actions={moves.map((m) => ({ label: m.label, onSelect: () => select(m) }))}
-      />
+      <RowMenu name={name} actions={actions} />
       <ConfirmDialog
         confirmation={
           asking && {

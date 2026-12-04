@@ -72,7 +72,12 @@ export function CampaignsScreen({
         <CampaignPagesTab
           me={me}
           status={search.pstatus}
-          onStatusChange={(pstatus) => onSearchChange({ pstatus })}
+          onStatusChange={(pstatus) => onSearchChange({ pstatus, ppage: 1 })}
+          // The tab pages in the browser, apart from the server-paged tabs' `page` and `size`.
+          search={{ page: search.ppage, size: search.psize }}
+          onSearchChange={({ page, size }) =>
+            onSearchChange({ ...(page && { ppage: page }), ...(size && { psize: size }) })
+          }
         />
       ) : active === "basket" ? (
         <BasketCampaignsTab search={search} onSearchChange={onSearchChange} />
