@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   listSearchSchema,
+  mergeListSearch,
   orderingToSorting,
   paginationToSearch,
   sortingToOrdering,
@@ -60,5 +61,21 @@ describe("paginationToSearch", () => {
   it("converts zero-based table state to one-based page", () => {
     expect(paginationToSearch({ pageIndex: 0, pageSize: 25 })).toEqual({ page: 1, size: 25 });
     expect(paginationToSearch({ pageIndex: 2, pageSize: 10 })).toEqual({ page: 3, size: 10 });
+  });
+});
+
+describe("mergeListSearch", () => {
+  const search = { page: 3, size: 25 as const, status: "draft" as string | undefined };
+
+  it("goes back to page 1 when a filter changes", () => {
+    expect(mergeListSearch(search, { status: undefined })).toEqual({
+      page: 1,
+      size: 25,
+      status: undefined,
+    });
+  });
+
+  it("keeps the page a paging change asks for", () => {
+    expect(mergeListSearch(search, { page: 2 })).toMatchObject({ page: 2, status: "draft" });
   });
 });
