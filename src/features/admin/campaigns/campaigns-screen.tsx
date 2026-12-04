@@ -70,6 +70,7 @@ export function CampaignsScreen({
       )}
       {active === "pages" ? (
         <CampaignPagesTab
+          me={me}
           status={search.pstatus}
           onStatusChange={(pstatus) => onSearchChange({ pstatus })}
         />

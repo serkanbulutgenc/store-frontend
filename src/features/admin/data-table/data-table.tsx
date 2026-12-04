@@ -287,7 +287,7 @@ export function DataTable<T extends RowData>({
   );
 }
 
-function RowMenu({ name, actions }: { name: string; actions: RowAction[] }) {
+export function RowMenu({ name, actions }: { name: string; actions: RowAction[] }) {
   return (
     // Not modal: an item often opens a dialog, which takes the focus itself.
     <DropdownMenu modal={false}>

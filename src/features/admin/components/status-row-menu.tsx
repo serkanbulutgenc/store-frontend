@@ -1,0 +1,84 @@
+import { type ReactNode, useState } from "react";
+import { toast } from "sonner";
+import { ApiError } from "@/lib/api/errors";
+import { RowMenu } from "../data-table/data-table";
+import { ConfirmDialog } from "./confirm-dialog";
+
+/** The status moves a content list offers on a row. Approve and reject need the whole item,
+ * so they stay in the editor and the approvals queue. */
+const ROW_MOVES = ["submit", "withdraw", "publish", "unpublish"] as const;
+export type RowMove = (typeof ROW_MOVES)[number];
+
+export type MoveSpec = { action: RowMove; label: string; success: string };
+
+export const rowMoves = <A extends string>(
+  moves: readonly { action: A; label: string; success: string }[],
+) =>
+  moves.filter((m): m is { action: A & RowMove; label: string; success: string } =>
+    (ROW_MOVES as readonly string[]).includes(m.action),
+  );
+
+const VERB = { publish: "yayınlansın", unpublish: "yayından kaldırılsın" };
+
+/** A row's "⋯" menu of status moves. Publish and unpublish change what Shoppers see, so they
+ * are confirmed; submit and withdraw run at once. A row with no moves gets no menu. */
+export function StatusRowMenu({
+  name,
+  moves,
+  run,
+  note,
+  waiting,
+  onConfirming,
+}: {
+  name: string;
+  moves: MoveSpec[];
+  run: (action: RowMove) => Promise<unknown>;
+  /** Extra lines under the question, e.g. a warning. */
+  note?: ReactNode;
+  waiting?: boolean;
+  /** Which move is being confirmed, for a caller that loads something for `note`. */
+  onConfirming?: (action: RowMove | null) => void;
+}) {
+  const [asking, setAsking] = useState<MoveSpec | null>(null);
+  const ask = (move: MoveSpec | null) => {
+    setAsking(move);
+    onConfirming?.(move?.action ?? null);
+  };
+
+  async function perform(move: MoveSpec) {
+    await run(move.action);
+    toast.success(move.success);
+  }
+  function select(move: MoveSpec) {
+    if (move.action === "publish" || move.action === "unpublish") return ask(move);
+    perform(move).catch((e) =>
+      toast.error(e instanceof ApiError ? e.message : "Beklenmeyen bir hata oluştu."),
+    );
+  }
+
+  if (moves.length === 0) return null;
+  return (
+    <>
+      <RowMenu
+        name={name}
+        actions={moves.map((m) => ({ label: m.label, onSelect: () => select(m) }))}
+      />
+      <ConfirmDialog
+        confirmation={
+          asking && {
+            title: asking.label,
+            message: (
+              <>
+                “{name}” {VERB[asking.action as keyof typeof VERB]} mı?
+                {note}
+              </>
+            ),
+            waiting,
+            run: () => perform(asking),
+          }
+        }
+        onClose={() => ask(null)}
+      />
+    </>
+  );
+}

@@ -11,9 +11,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { can, type Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
-import { pagesQuery } from "./queries";
-import { PAGE_STATUSES, pageStatusLabel, pageStatusTone } from "./rules";
+import { rowMoves, StatusRowMenu } from "../components/status-row-menu";
+import { type PageRow, pagesQuery, usePageActions } from "./queries";
+import { availableActions, PAGE_STATUSES, pageStatusLabel, pageStatusTone } from "./rules";
 import type { PageSearch } from "./search";
 
 const HEADERS = ["Başlık", "Durum", "Tarihler", "Kampanya", ""];
@@ -23,9 +25,11 @@ const range = (start: string | null, end: string | null) =>
 
 /** The Campaign pages tab of the Kampanyalar screen. */
 export function CampaignPagesTab({
+  me,
   status,
   onStatusChange,
 }: {
+  me: Me;
   status: PageSearch["status"];
   onStatusChange: (status: PageSearch["status"]) => void;
 }) {
@@ -91,7 +95,7 @@ export function CampaignPagesTab({
                   </TableCell>
                   <TableCell>{range(p.starts_at, p.ends_at)}</TableCell>
                   <TableCell>{p.campaign?.name ?? "—"}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="space-x-2 text-right">
                     <Button size="sm" variant="outline" asChild>
                       <Link
                         to="/admin/campaign-pages/$pageId"
@@ -101,6 +105,7 @@ export function CampaignPagesTab({
                         Düzenle
                       </Link>
                     </Button>
+                    <PageRowMenu me={me} row={p} />
                   </TableCell>
                 </TableRow>
               ))
@@ -109,5 +114,17 @@ export function CampaignPagesTab({
         </Table>
       </div>
     </div>
+  );
+}
+
+/** The editor's status moves, on the list row. */
+function PageRowMenu({ me, row }: { me: Me; row: PageRow }) {
+  const { move } = usePageActions(row.id);
+  const moves = availableActions(
+    { status: row.status as never, hasPendingChange: row.has_pending_change },
+    { owner: can(me, "manage_campaign_pages"), submitter: row.submitted_by?.id === me.id },
+  );
+  return (
+    <StatusRowMenu name={row.title} moves={rowMoves(moves)} run={(action) => move({ action })} />
   );
 }

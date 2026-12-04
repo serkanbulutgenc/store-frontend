@@ -18,10 +18,12 @@ import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import type { Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
+import { rowMoves, StatusRowMenu } from "../components/status-row-menu";
 import { VitrinTabs } from "../homepage/vitrin-tabs";
 import { DeleteBannerButton } from "./delete-banner-button";
-import { bannerKeys, bannersQuery } from "./queries";
+import { type BannerRow, bannerKeys, bannersQuery, useBannerActions } from "./queries";
 import {
+  availableActions,
   canDelete,
   isImageSlot,
   MESSAGE_MAX,
@@ -138,6 +140,7 @@ export function BannersScreen({
                         { status: b.status as never, hasPendingChange: b.has_pending_change },
                         { owner, submitter: false },
                       ) && <DeleteBannerButton id={b.id} name={name} />}
+                      <BannerRowMenu me={me} owner={owner} row={b} name={name} />
                     </TableCell>
                   </TableRow>
                 );
@@ -156,6 +159,26 @@ export function BannersScreen({
       </Dialog>
     </div>
   );
+}
+
+/** The editor's status moves, on the list row. */
+function BannerRowMenu({
+  me,
+  owner,
+  row,
+  name,
+}: {
+  me: Me;
+  owner: boolean;
+  row: BannerRow;
+  name: string;
+}) {
+  const { move } = useBannerActions(row.id);
+  const moves = availableActions(
+    { status: row.status as never, hasPendingChange: row.has_pending_change },
+    { owner, submitter: row.submitted_by?.id === me.id },
+  );
+  return <StatusRowMenu name={name} moves={rowMoves(moves)} run={(action) => move({ action })} />;
 }
 
 /** A slot (and, for the announcement bar, its message) is all a draft needs; the rest is

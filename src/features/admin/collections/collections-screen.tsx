@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -16,17 +16,33 @@ import {
 } from "@/components/ui/table";
 import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
+import { can, type Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
-import { collectionKeys, collectionsQuery } from "./queries";
-import { COLLECTION_STATUSES, collectionStatusLabel, collectionStatusTone } from "./rules";
+import { rowMoves, StatusRowMenu } from "../components/status-row-menu";
+import {
+  type CollectionRow,
+  collectionKeys,
+  collectionQuery,
+  collectionsQuery,
+  useCollectionActions,
+} from "./queries";
+import {
+  availableActions,
+  COLLECTION_STATUSES,
+  collectionStatusLabel,
+  collectionStatusTone,
+  emptyWarning,
+} from "./rules";
 import type { CollectionSearch } from "./search";
 
 const HEADERS = ["Ad", "Durum", "Ürün", "Yayın tarihi", ""];
 
 export function CollectionsScreen({
+  me,
   search,
   onSearchChange,
 }: {
+  me: Me;
   search: CollectionSearch;
   onSearchChange: (patch: Partial<CollectionSearch>) => void;
 }) {
@@ -100,7 +116,7 @@ export function CollectionsScreen({
                   </TableCell>
                   <TableCell>{c.product_count}</TableCell>
                   <TableCell>{c.published_at ? formatDate(c.published_at) : "—"}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="space-x-2 text-right">
                     <Button size="sm" variant="outline" asChild>
                       <Link
                         to="/admin/collections/$collectionId"
@@ -110,6 +126,7 @@ export function CollectionsScreen({
                         Düzenle
                       </Link>
                     </Button>
+                    <CollectionRowMenu me={me} row={c} />
                   </TableCell>
                 </TableRow>
               ))
@@ -121,6 +138,52 @@ export function CollectionsScreen({
         {creating && <CreateForm onClose={() => setCreating(false)} />}
       </Dialog>
     </div>
+  );
+}
+
+/** The editor's status moves, on the list row. */
+function CollectionRowMenu({ me, row }: { me: Me; row: CollectionRow }) {
+  const { move } = useCollectionActions(row.id);
+  const [publishing, setPublishing] = useState(false);
+  // The empty-Collection warning needs the Products, which the list does not carry.
+  const detail = useQuery({
+    ...collectionQuery(row.id),
+    enabled: publishing,
+    staleTime: 0,
+    refetchInterval: false,
+    retry: false,
+  });
+  const moves = availableActions(
+    { status: row.status as never, hasPendingChange: row.has_pending_change },
+    { owner: can(me, "manage_collections"), submitter: row.submitted_by?.id === me.id },
+  );
+  const waiting = publishing && detail.isFetching;
+  const note = () => {
+    if (!publishing) return null;
+    if (waiting) return "Ürünler kontrol ediliyor…";
+    if (detail.error)
+      return `Ürünler kontrol edilemedi: ${
+        detail.error instanceof ApiError ? detail.error.message : "Beklenmeyen bir hata oluştu."
+      }`;
+    const c = detail.data;
+    return c && emptyWarning([{ action: "publish" }], (c.pending_change ?? c).products);
+  };
+  const line = note();
+  return (
+    <StatusRowMenu
+      name={row.name}
+      moves={rowMoves(moves)}
+      run={(action) => move({ action })}
+      waiting={waiting}
+      onConfirming={(action) => setPublishing(action === "publish")}
+      note={
+        line && (
+          <span role="alert" className="mt-2 block rounded-md bg-amber-100 p-2 text-amber-900">
+            {line}
+          </span>
+        )
+      }
+    />
   );
 }
 
