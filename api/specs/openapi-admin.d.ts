@@ -2662,6 +2662,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/returns/bulk/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Approve Returns
+         * @description Accept the return requests, emailing each Shopper. One result per request.
+         */
+        post: operations["returns_bulk_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reviews": {
         parameters: {
             query?: never;
@@ -6514,6 +6534,25 @@ export interface components {
             shop_pays_shipping: boolean;
             status: components["schemas"]["ReturnStatus"];
         };
+        /** ReturnBulkIn */
+        ReturnBulkIn: {
+            /** Ids */
+            ids: number[];
+        };
+        /** ReturnBulkResult */
+        ReturnBulkResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
         /** ReturnLineAdminOut */
         ReturnLineAdminOut: {
             /** Line Id */
@@ -6572,6 +6611,11 @@ export interface components {
         };
         /** ReturnRow */
         ReturnRow: {
+            /**
+             * Actions
+             * @description The review steps legal right now.
+             */
+            actions: string[];
             /** Customer */
             customer: string;
             /** Id */
@@ -11704,6 +11748,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagedReturnRow"];
+                };
+            };
+        };
+    };
+    returns_bulk_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnBulkIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnBulkResult"][];
                 };
             };
         };
