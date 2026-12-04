@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import { can, type Me } from "@/lib/api/me";
@@ -196,16 +195,9 @@ export function ColoursScreen({ me }: { me: Me }) {
           success: "Renk pasifleştirildi.",
         }),
       }}
-      rowActions={(r) => (
-        <Button
-          size="sm"
-          variant="outline"
-          aria-label={`${r.name} ${r.is_active ? "pasifleştir" : "aktifleştir"}`}
-          onClick={() => void flip(r)}
-        >
-          {r.is_active ? "Pasifleştir" : "Aktifleştir"}
-        </Button>
-      )}
+      rowActions={(r) => [
+        { label: r.is_active ? "Pasifleştir" : "Aktifleştir", onSelect: () => void flip(r) },
+      ]}
       columns={[
         {
           header: "Renk",

@@ -159,18 +159,21 @@ export function ReturnsScreen({
             ))}
           </Select>
         }
+        batchBar={
+          mayManage &&
+          chosen.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
+              <span>{chosen.length} iade talebi seçili</span>
+              <Button size="sm" disabled={approvable.length === 0} onClick={confirmBatch}>
+                Onayla ({approvable.length}/{chosen.length})
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
+                Seçimi temizle
+              </Button>
+            </div>
+          )
+        }
       />
-      {mayManage && chosen.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
-          <span>{chosen.length} iade talebi seçili</span>
-          <Button size="sm" disabled={approvable.length === 0} onClick={confirmBatch}>
-            Onayla ({approvable.length}/{chosen.length})
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
-            Seçimi temizle
-          </Button>
-        </div>
-      )}
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
       <ActionDialog
         open={rejecting !== null}

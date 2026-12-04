@@ -3,7 +3,7 @@ import { contactSearchSchema } from "./search";
 
 describe("contactSearchSchema", () => {
   it("defaults to page 1 and no filters", () => {
-    expect(contactSearchSchema.parse({})).toMatchObject({ page: 1, size: 25 });
+    expect(contactSearchSchema.parse({})).toMatchObject({ page: 1, size: 10 });
   });
 
   it("keeps good filters", () => {
