@@ -186,3 +186,18 @@ describe("DataTable client paging, select-all", () => {
     expect(select).toHaveBeenCalledExactlyOnceWith(["11", "12"]);
   });
 });
+
+describe("DataTable server paging", () => {
+  it("counts the server's total, not the rows it was handed", () => {
+    render(
+      <DataTable
+        data={rows(1)}
+        columns={columns}
+        total={95}
+        search={{ page: 1, size: 10 }}
+        onSearchChange={() => {}}
+      />,
+    );
+    expect(screen.getByText("95 kayıt")).toBeTruthy();
+  });
+});
