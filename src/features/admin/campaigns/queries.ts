@@ -10,9 +10,10 @@ export type CampaignListRow = components["schemas"]["CampaignRowOut"];
 export const campaignKeys = { all: ["admin", "campaigns"] as const };
 
 /** One page of the Campaigns, newest first. No status means all of them. */
-export const campaignsQuery = (s: CampaignSearch) =>
+export const campaignsQuery = (s: Pick<CampaignSearch, "status" | "page" | "size">) =>
   queryOptions({
-    queryKey: [...campaignKeys.all, "list", s],
+    // Only what is sent: the screen's search also holds the other tabs' keys.
+    queryKey: [...campaignKeys.all, "list", { status: s.status, page: s.page, size: s.size }],
     placeholderData: keepPreviousData,
     queryFn: async () =>
       (
