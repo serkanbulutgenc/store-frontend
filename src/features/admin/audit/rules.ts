@@ -14,6 +14,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   message_resend: "Mesaj yeniden gönderildi",
   stock_adjustment: "Stok düzeltme",
   price_change: "Fiyat değişikliği",
+  product_status_change: "Ürün durumu değişikliği",
   settings_change: "Ayar değişikliği",
   staff_invited: "Personel davet edildi",
   staff_deactivated: "Personel devre dışı",

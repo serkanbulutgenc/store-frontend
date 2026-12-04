@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { can, type Me } from "@/lib/api/me";
 import { formatDate, formatTry } from "@/lib/format";
 import { type Confirmation, ConfirmDialog } from "../../components/confirm-dialog";
+import { reportBatch } from "../../components/report-batch";
 import { type Column, columnHelper, DataTable, type RowAction } from "../../data-table/data-table";
 import { useRowSelection } from "../../data-table/selection";
 import { ActionDialog } from "../../forms/action-dialog";
@@ -75,17 +76,9 @@ export function OrdersScreen({
   const mayManage = can(me, "manage_orders");
   const bulk = mayPay || mayManage;
 
-  /** Run a batch; what failed stays ticked, each with its reason. */
   async function runBatch(request: Parameters<typeof batch.mutateAsync>[0], done: string) {
     const results = await batch.mutateAsync(request);
-    const failed = results.filter((r) => r.outcome === "failed");
-    selection.select(
-      failed.map((r) => r.number),
-      Object.fromEntries(failed.map((r) => [r.number, r.message ?? "İşlem yapılamadı."])),
-    );
-    const message = `${results.length - failed.length} sipariş ${done}.`;
-    if (failed.length) toast.error(`${message} ${failed.length} sipariş başarısız.`);
-    else toast.success(message);
+    reportBatch(results, { selection, rowId: (r) => r.number, noun: "sipariş", done });
   }
 
   const confirmPayBatch = () =>

@@ -112,6 +112,8 @@ export type DataTableProps<T extends RowData> = {
   /** Adds the tick boxes; needs `getRowId`, which also names them. */
   selection?: RowSelection;
   getRowId?: (row: T) => string;
+  /** What the row's tick box and menu are named after; the id when not given. */
+  getRowLabel?: (row: T) => string;
   /** The row's "⋯" menu; a row with no actions gets none. */
   rowActions?: (row: T) => RowAction[];
 };
@@ -125,7 +127,7 @@ export function DataTable<T extends RowData>({
   toolbar,
   ...args
 }: DataTableProps<T>) {
-  const { selection, getRowId, rowActions } = args;
+  const { selection, getRowId, getRowLabel, rowActions } = args;
   const table = useTable(serverTableOptions(args));
   const columnCount = args.columns.length + (selection ? 1 : 0) + (rowActions ? 1 : 0);
   const { pageIndex, pageSize } = table.state.pagination;
@@ -205,6 +207,7 @@ export function DataTable<T extends RowData>({
               table.getRowModel().rows.map((row) => {
                 const id = getRowId?.(row.original) ?? row.id;
                 const failure = selection?.failures[id];
+                const name = getRowLabel?.(row.original) ?? id;
                 const actions = rowActions?.(row.original) ?? [];
                 return (
                   <Fragment key={row.id}>
@@ -213,7 +216,7 @@ export function DataTable<T extends RowData>({
                         <TableCell>
                           <input
                             type="checkbox"
-                            aria-label={`${id} seç`}
+                            aria-label={`${name} seç`}
                             checked={row.getIsSelected()}
                             onChange={(e) => row.toggleSelected(e.target.checked)}
                           />
@@ -226,7 +229,7 @@ export function DataTable<T extends RowData>({
                       ))}
                       {rowActions && (
                         <TableCell className="text-right">
-                          {actions.length > 0 && <RowMenu id={id} actions={actions} />}
+                          {actions.length > 0 && <RowMenu name={name} actions={actions} />}
                         </TableCell>
                       )}
                     </TableRow>
@@ -284,12 +287,12 @@ export function DataTable<T extends RowData>({
   );
 }
 
-function RowMenu({ id, actions }: { id: string; actions: RowAction[] }) {
+function RowMenu({ name, actions }: { name: string; actions: RowAction[] }) {
   return (
     // Not modal: an item often opens a dialog, which takes the focus itself.
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`${id} işlemleri`}>
+        <Button variant="ghost" size="sm" aria-label={`${name} işlemleri`}>
           <Ellipsis className="size-4" />
         </Button>
       </DropdownMenuTrigger>
