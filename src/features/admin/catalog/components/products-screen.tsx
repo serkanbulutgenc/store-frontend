@@ -1,13 +1,18 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { can, type Me } from "@/lib/api/me";
 import { formatTry } from "@/lib/format";
-import { DeleteAction } from "../../components/delete-confirm";
-import { type Column, columnHelper, DataTable } from "../../data-table/data-table";
+import { type Confirmation, ConfirmDialog } from "../../components/confirm-dialog";
+import { ConfirmDeleteDialog } from "../../components/delete-confirm";
+import { reportBatch } from "../../components/report-batch";
+import { type Column, columnHelper, DataTable, type RowAction } from "../../data-table/data-table";
+import { useRowSelection } from "../../data-table/selection";
 import { categoryLabels, statusLabel, statusTone } from "../labels";
 import {
   categoriesQuery,
@@ -15,10 +20,27 @@ import {
   type ProductStatus,
   type ProductsSearch,
   productsQuery,
+  useBulkSetStatus,
   useDeleteProduct,
+  useSetRowStatus,
 } from "../queries";
 
 const helper = columnHelper<ProductListOut>();
+
+/** The two moves this list offers. Archiving and unarchiving stay in the editor. */
+const MOVES = [
+  { from: "draft", to: "published", label: "Yayınla", done: "yayınlandı", verb: "yayınlansın" },
+  {
+    from: "published",
+    to: "draft",
+    label: "Taslağa al",
+    done: "taslağa alındı",
+    verb: "taslağa alınsın",
+  },
+] as const;
+type Move = (typeof MOVES)[number];
+
+const rowId = (p: ProductListOut) => String(p.id);
 
 const baseColumns: Column<ProductListOut>[] = [
   helper.accessor("title", {
@@ -62,31 +84,53 @@ export function ProductsScreen({
   const { data, isFetching } = useSuspenseQuery(productsQuery(search));
   const { data: categories } = useSuspenseQuery(categoriesQuery);
   const deleteProduct = useDeleteProduct();
-  const columns = can(me, "delete_catalogue")
-    ? [
-        ...baseColumns,
-        helper.display({
-          id: "actions",
-          header: "",
-          cell: (c) => (
-            <DeleteAction
-              me={me}
-              name={c.row.original.title}
-              title="Ürünü sil"
-              touches={[`${c.row.original.variant_count} varyant`]}
-              menuItemCount={c.row.original.menu_item_count}
-              run={() => deleteProduct.mutateAsync(c.row.original.id)}
-              success="Ürün silindi."
-            />
-          ),
-        }),
-      ]
-    : baseColumns;
+  const setStatus = useSetRowStatus();
+  const bulkSetStatus = useBulkSetStatus();
+  const selection = useRowSelection(search);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const manage = can(me, "manage_products");
+  const mayDelete = can(me, "delete_catalogue");
+  const [deleting, setDeleting] = useState<ProductListOut | null>(null);
+  const chosen = data.items.filter((p) => selection.selected.has(rowId(p)));
+  const fitting = (move: Move) => chosen.filter((p) => p.status === move.from);
+
+  const confirmRow = (p: ProductListOut, move: Move) =>
+    setConfirmation({
+      title: move.label,
+      message: `“${p.title}” ${move.verb} mı?`,
+      run: async () => {
+        await setStatus.mutateAsync({ id: p.id, status: move.to });
+        toast.success(`Ürün ${move.done}.`);
+      },
+    });
+  const confirmBatch = (move: Move) => {
+    const ids = fitting(move).map((p) => p.id);
+    setConfirmation({
+      title: move.label,
+      message: `${ids.length} ürün ${move.verb} mı?`,
+      run: async () => {
+        const results = await bulkSetStatus.mutateAsync({ ids, status: move.to });
+        reportBatch(results, {
+          selection,
+          rowId: (r) => String(r.id),
+          noun: "ürün",
+          done: move.done,
+        });
+      },
+    });
+  };
+  const rowActions = (p: ProductListOut): RowAction[] => [
+    ...MOVES.filter((m) => manage && m.from === p.status).map((m) => ({
+      label: m.label,
+      onSelect: () => confirmRow(p, m),
+    })),
+    ...(mayDelete ? [{ label: "Sil", onSelect: () => setDeleting(p) }] : []),
+  ];
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">Ürünler</h1>
-        {can(me, "manage_products") && (
+        {manage && (
           <Button size="sm" asChild>
             <Link to="/admin/products/new">
               <Plus aria-hidden className="size-4" />
@@ -97,12 +141,16 @@ export function ProductsScreen({
       </div>
       <DataTable
         data={data.items}
-        columns={columns}
+        columns={baseColumns}
         total={data.total}
         search={search}
         onSearchChange={onSearchChange}
         isFetching={isFetching}
         emptyMessage="Ürün bulunamadı."
+        getRowId={rowId}
+        getRowLabel={(row) => row.title}
+        selection={manage ? selection : undefined}
+        rowActions={manage || mayDelete ? rowActions : undefined}
         toolbar={
           <>
             <Select
@@ -141,6 +189,40 @@ export function ProductsScreen({
             </Select>
           </>
         }
+        batchBar={
+          manage &&
+          chosen.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2">
+              <span>{chosen.length} ürün seçili</span>
+              {MOVES.map((move) => (
+                <Button
+                  key={move.to}
+                  size="sm"
+                  variant={move.to === "published" ? "default" : "outline"}
+                  disabled={fitting(move).length === 0}
+                  onClick={() => confirmBatch(move)}
+                >
+                  {move.label} ({fitting(move).length}/{chosen.length})
+                </Button>
+              ))}
+              <Button size="sm" variant="outline" onClick={() => selection.select([], {})}>
+                Seçimi temizle
+              </Button>
+            </div>
+          )
+        }
+      />
+      <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
+      <ConfirmDeleteDialog
+        target={deleting && { key: deleting.id, name: deleting.title }}
+        title="Ürünü sil"
+        touches={deleting ? [`${deleting.variant_count} varyant`] : []}
+        menuItemCount={deleting?.menu_item_count}
+        run={async () => {
+          if (deleting) await deleteProduct.mutateAsync(deleting.id);
+        }}
+        success="Ürün silindi."
+        onClose={() => setDeleting(null)}
       />
     </div>
   );

@@ -66,16 +66,6 @@ export function StaffScreen({
       header: "Son giriş",
       enableSorting: false,
     }),
-    helper.display({
-      id: "actions",
-      header: "",
-      cell: (c) =>
-        c.row.original.is_active && c.row.original.role !== "owner" ? (
-          <Button size="sm" variant="outline" onClick={() => onDeactivate(c.row.original)}>
-            Devre dışı bırak
-          </Button>
-        ) : null,
-    }),
   ];
 
   return (
@@ -95,6 +85,13 @@ export function StaffScreen({
         isFetching={isFetching}
         searchable={false}
         emptyMessage="Personel yok."
+        getRowId={(u) => String(u.id)}
+        getRowLabel={(u) => u.email}
+        rowActions={(u) =>
+          u.is_active && u.role !== "owner"
+            ? [{ label: "Devre dışı bırak", onSelect: () => void onDeactivate(u) }]
+            : []
+        }
       />
       <ActionDialog
         open={inviting}

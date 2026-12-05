@@ -89,15 +89,6 @@ export function AuditScreen({
       enableSorting: false,
       cell: (c) => c.getValue() || "—",
     }),
-    helper.display({
-      id: "detail",
-      header: "",
-      cell: (c) => (
-        <Button size="sm" variant="outline" onClick={() => setOpen(c.row.original.id)}>
-          Ayrıntı
-        </Button>
-      ),
-    }),
   ];
 
   return (
@@ -112,6 +103,9 @@ export function AuditScreen({
         isFetching={isFetching}
         searchable={false}
         emptyMessage="Kayıt bulunamadı."
+        getRowId={(e) => String(e.id)}
+        getRowLabel={(e) => `Kayıt ${e.id}`}
+        rowActions={(e) => [{ label: "Ayrıntı", onSelect: () => setOpen(e.id) }]}
         toolbar={
           <>
             <Select

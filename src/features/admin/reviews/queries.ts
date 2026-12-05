@@ -21,7 +21,7 @@ export const adminReviewsQuery = (s: ReviewsSearch) =>
       ).data as PagedAdminReviews,
   });
 
-function useReviewAction(run: (id: number) => Promise<unknown>) {
+function useReviewAction<T, R>(run: (input: T) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: run,
@@ -35,20 +35,27 @@ function useReviewAction(run: (id: number) => Promise<unknown>) {
 }
 
 export const useApproveReview = () =>
-  useReviewAction((id) =>
+  useReviewAction((id: number) =>
     adminApi.POST("/api/admin/reviews/{review_id}/approve", {
       params: { path: { review_id: id } },
     }),
   );
 
 export const useRejectReview = () =>
-  useReviewAction((id) =>
+  useReviewAction((id: number) =>
     adminApi.POST("/api/admin/reviews/{review_id}/reject", {
       params: { path: { review_id: id } },
     }),
   );
 
 export const useDeleteAdminReview = () =>
-  useReviewAction((id) =>
+  useReviewAction((id: number) =>
     adminApi.DELETE("/api/admin/reviews/{review_id}", { params: { path: { review_id: id } } }),
+  );
+
+export const useBulkSetReviewStatus = () =>
+  useReviewAction(
+    async (body: components["schemas"]["BulkReviewStatusIn"]) =>
+      (await adminApi.POST("/api/admin/reviews/bulk/status", { body }))
+        .data as components["schemas"]["BulkReviewResult"][],
   );

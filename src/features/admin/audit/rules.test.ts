@@ -34,3 +34,10 @@ describe("formatSnapshot", () => {
     expect(formatSnapshot(null)).toBeNull();
   });
 });
+
+describe("auditActionLabel for Colour switches", () => {
+  it("labels both", () => {
+    expect(auditActionLabel("colour_activated")).toBe("Renk aktifleştirildi");
+    expect(auditActionLabel("colour_deactivated")).toBe("Renk pasifleştirildi");
+  });
+});

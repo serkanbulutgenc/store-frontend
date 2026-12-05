@@ -342,3 +342,22 @@ export const useSetClassGuide = (classId: number) => {
       ),
   });
 };
+
+/** A list row's own publish or draft; the editor's `useSetStatus` is bound to one Product. */
+export const useSetRowStatus = () =>
+  useInvalidating(
+    async (v: { id: number; status: ProductStatus }) =>
+      (
+        await adminApi.POST("/api/admin/products/{product_id}/status", {
+          params: { path: { product_id: v.id } },
+          body: { status: v.status },
+        })
+      ).data as ProductOut,
+  );
+
+export const useBulkSetStatus = () =>
+  useInvalidating(
+    async (body: components["schemas"]["BulkStatusIn"]) =>
+      (await adminApi.POST("/api/admin/products/bulk/status", { body }))
+        .data as components["schemas"]["BulkProductResult"][],
+  );

@@ -1,9 +1,13 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { z } from "zod";
 import { adminApi } from "@/lib/api/clients";
+import { ApiError } from "@/lib/api/errors";
 import { can, type Me } from "@/lib/api/me";
+import type { components } from "../../../../api/specs/openapi-admin";
 import { LOGO_ACCEPT, uploadBrandLogo, validateLogo } from "./brand-logo";
-import { ReferenceScreen } from "./components/reference-screen";
+import { useReferenceBatch } from "./components/reference-batch";
+import { type ListPaging, ReferenceScreen } from "./components/reference-screen";
 import {
   brandsQuery,
   type ColourOut,
@@ -17,7 +21,17 @@ import {
 const name = z.string().trim().min(1, "Ad gerekli.");
 const nameOnly = z.object({ name });
 
-function useSave<V>(fn: (v: V) => Promise<unknown>) {
+const BATCH_DELETE = {
+  label: "Sil",
+  done: "silindi",
+} as const;
+
+type DeleteResult = components["schemas"]["BulkReferenceDeleteResult"];
+
+const deleteQuestion = (noun: string) => (count: number) =>
+  `${count} ${noun} kalıcı olarak silinsin mi?`;
+
+function useSave<V, R = unknown>(fn: (v: V) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
@@ -31,7 +45,7 @@ function useSave<V>(fn: (v: V) => Promise<unknown>) {
   }).mutateAsync;
 }
 
-export function BrandsScreen({ me }: { me: Me }) {
+export function BrandsScreen({ me, ...paging }: { me: Me } & ListPaging) {
   const { data } = useSuspenseQuery(brandsQuery);
   const save = useSave(async ({ values, row }: { values: { name: string }; row?: NamedOut }) =>
     row
@@ -44,11 +58,27 @@ export function BrandsScreen({ me }: { me: Me }) {
   const remove = useSave(async (id: number) =>
     adminApi.DELETE("/api/admin/brands/{brand_id}", { params: { path: { brand_id: id } } }),
   );
+  const removeMany = useSave(
+    async (ids: number[]) =>
+      (await adminApi.POST("/api/admin/brands/bulk/delete", { body: { ids } }))
+        .data as DeleteResult[],
+  );
+  const batch = useReferenceBatch({
+    search: paging.search,
+    rows: data,
+    noun: "marka",
+    moves:
+      can(me, "manage_brands") && can(me, "delete_catalogue")
+        ? [{ ...BATCH_DELETE, question: deleteQuestion("marka"), run: removeMany }]
+        : [],
+  });
   // The logo is sent after the Brand is saved, so the list is refreshed again once it is.
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: keys.refs });
   return (
     <ReferenceScreen
+      {...paging}
+      {...batch}
       title="Markalar"
       singular="marka"
       rows={data}
@@ -95,7 +125,7 @@ export function BrandsScreen({ me }: { me: Me }) {
   );
 }
 
-export function SuppliersScreen({ me }: { me: Me }) {
+export function SuppliersScreen({ me, ...paging }: { me: Me } & ListPaging) {
   const { data } = useSuspenseQuery(suppliersQuery);
   const save = useSave(
     async ({ values, row }: { values: { name: string; code: string }; row?: SupplierOut }) =>
@@ -111,8 +141,24 @@ export function SuppliersScreen({ me }: { me: Me }) {
       params: { path: { supplier_id: id } },
     }),
   );
+  const removeMany = useSave(
+    async (ids: number[]) =>
+      (await adminApi.POST("/api/admin/suppliers/bulk/delete", { body: { ids } }))
+        .data as DeleteResult[],
+  );
+  const batch = useReferenceBatch({
+    search: paging.search,
+    rows: data,
+    noun: "tedarikçi",
+    moves:
+      can(me, "manage_suppliers") && can(me, "delete_catalogue")
+        ? [{ ...BATCH_DELETE, question: deleteQuestion("tedarikçi"), run: removeMany }]
+        : [],
+  });
   return (
     <ReferenceScreen
+      {...paging}
+      {...batch}
       title="Tedarikçiler"
       singular="tedarikçi"
       rows={data}
@@ -138,7 +184,12 @@ export const hexSchema = z
   .string()
   .regex(/^#[0-9a-fA-F]{6}$/, "Renk kodu #RRGGBB biçiminde olmalı.");
 
-export function ColoursScreen({ me }: { me: Me }) {
+const COLOUR_SWITCHES = [
+  { is_active: true, label: "Aktifleştir", verb: "aktifleştirilsin", done: "aktifleştirildi" },
+  { is_active: false, label: "Pasifleştir", verb: "pasifleştirilsin", done: "pasifleştirildi" },
+];
+
+export function ColoursScreen({ me, ...paging }: { me: Me } & ListPaging) {
   const { data } = useSuspenseQuery(coloursQuery);
   const save = useSave(
     async ({
@@ -164,14 +215,53 @@ export function ColoursScreen({ me }: { me: Me }) {
   const remove = useSave(async (id: number) =>
     adminApi.DELETE("/api/admin/colours/{colour_id}", { params: { path: { colour_id: id } } }),
   );
-  const deactivate = useSave(async (r: ColourOut) =>
+  const setActive = useSave(async ({ id, is_active }: { id: number; is_active: boolean }) =>
     adminApi.PATCH("/api/admin/colours/{colour_id}", {
-      params: { path: { colour_id: r.id } },
-      body: { is_active: false },
+      params: { path: { colour_id: id } },
+      body: { is_active },
     }),
   );
+  const setActiveMany = useSave(
+    async (body: components["schemas"]["BulkColourActiveIn"]) =>
+      (await adminApi.POST("/api/admin/colours/bulk/active", { body }))
+        .data as components["schemas"]["BulkColourResult"][],
+  );
+  const removeMany = useSave(
+    async (ids: number[]) =>
+      (await adminApi.POST("/api/admin/colours/bulk/delete", { body: { ids } }))
+        .data as DeleteResult[],
+  );
+  const batch = useReferenceBatch({
+    search: paging.search,
+    rows: data,
+    noun: "renk",
+    moves: can(me, "manage_colours")
+      ? [
+          ...COLOUR_SWITCHES.map((s) => ({
+            label: s.label,
+            done: s.done,
+            fits: (r: ColourOut) => r.is_active !== s.is_active,
+            question: (count: number) => `${count} renk ${s.verb} mi?`,
+            run: (ids: number[]) => setActiveMany({ ids, is_active: s.is_active }),
+          })),
+          ...(can(me, "delete_catalogue")
+            ? [{ ...BATCH_DELETE, question: deleteQuestion("renk"), run: removeMany }]
+            : []),
+        ]
+      : [],
+  });
+  async function flip(r: ColourOut) {
+    try {
+      await setActive({ id: r.id, is_active: !r.is_active });
+      toast.success(r.is_active ? "Renk pasifleştirildi." : "Renk aktifleştirildi.");
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : "Beklenmeyen bir hata oluştu.");
+    }
+  }
   return (
     <ReferenceScreen
+      {...paging}
+      {...batch}
       title="Renkler"
       singular="renk"
       rows={data}
@@ -181,10 +271,13 @@ export function ColoursScreen({ me }: { me: Me }) {
         run: (r) => remove(r.id),
         alternative: (r) => ({
           label: "Pasifleştir",
-          run: () => deactivate(r),
+          run: () => setActive({ id: r.id, is_active: false }),
           success: "Renk pasifleştirildi.",
         }),
       }}
+      rowActions={(r) => [
+        { label: r.is_active ? "Pasifleştir" : "Aktifleştir", onSelect: () => void flip(r) },
+      ]}
       columns={[
         {
           header: "Renk",

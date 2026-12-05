@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import type { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { adminApi } from "@/lib/api/clients";
 import { can, type Me } from "@/lib/api/me";
-import { ReferenceScreen } from "./components/reference-screen";
+import type { components } from "../../../../api/specs/openapi-admin";
+import { useReferenceBatch } from "./components/reference-batch";
+import { type ListPaging, ReferenceScreen } from "./components/reference-screen";
 import {
   CLASS_SCHEME_OPTIONS,
   classFormSchema,
@@ -14,9 +15,10 @@ import {
 } from "./product-class-form";
 import { keys, productClassesQuery } from "./queries";
 
-export function ProductClassesScreen({ me }: { me: Me }) {
+export function ProductClassesScreen({ me, ...paging }: { me: Me } & ListPaging) {
   const { data } = useSuspenseQuery(productClassesQuery);
   const qc = useQueryClient();
+  const navigate = useNavigate();
   // Product editors, imports and the shipping screen read classes too.
   const refresh = () =>
     Promise.all(
@@ -50,8 +52,32 @@ export function ProductClassesScreen({ me }: { me: Me }) {
     onSuccess: refresh,
   }).mutateAsync;
 
+  const removeMany = useMutation({
+    mutationFn: async (ids: number[]) =>
+      (await adminApi.POST("/api/admin/product-classes/bulk/delete", { body: { ids } }))
+        .data as components["schemas"]["BulkReferenceDeleteResult"][],
+    onSuccess: refresh,
+  }).mutateAsync;
+  const batch = useReferenceBatch({
+    search: paging.search,
+    rows: data,
+    noun: "sınıf",
+    moves: can(me, "manage_product_classes")
+      ? [
+          {
+            label: "Sil",
+            done: "silindi",
+            question: (count) => `${count} sınıf kalıcı olarak silinsin mi?`,
+            run: removeMany,
+          },
+        ]
+      : [],
+  });
+
   return (
     <ReferenceScreen
+      {...paging}
+      {...batch}
       title="Ürün sınıfları"
       singular="sınıf"
       rows={data}
@@ -98,23 +124,19 @@ export function ProductClassesScreen({ me }: { me: Me }) {
         default_desi: String(r?.default_desi ?? 1),
       })}
       save={(values, row) => save({ values: values as ProductClassForm, id: row?.id })}
-      rowActions={(r) => (
-        <>
-          <Button size="sm" variant="outline" asChild>
-            <Link to="/admin/product-classes/$classId" params={{ classId: String(r.id) }}>
-              Özellikler
-            </Link>
-          </Button>
-          <Button size="sm" variant="outline" asChild>
-            <Link
-              to="/admin/product-classes/$classId/size-guide"
-              params={{ classId: String(r.id) }}
-            >
-              Beden tablosu
-            </Link>
-          </Button>
-        </>
-      )}
+      rowActions={(r) => {
+        const params = { classId: String(r.id) };
+        return [
+          {
+            label: "Özellikler",
+            onSelect: () => navigate({ to: "/admin/product-classes/$classId", params }),
+          },
+          {
+            label: "Beden tablosu",
+            onSelect: () => navigate({ to: "/admin/product-classes/$classId/size-guide", params }),
+          },
+        ];
+      }}
       lockedFields={classLocks}
       canDelete={can(me, "manage_product_classes")}
       remove={{

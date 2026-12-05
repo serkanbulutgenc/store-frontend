@@ -86,14 +86,6 @@ export function allowedActions(
   );
 }
 
-type Row = { status: string; payment_status: PaymentStatus };
-
-/** Mirrors the API's legality for the two bulk actions; the API stays the judge. */
-export const canBulkMarkPaid = (r: Row) =>
-  r.payment_status === "unpaid" &&
-  !["cancelled", "return_requested", "returned"].includes(r.status);
-export const canBulkShip = (r: Row) => r.status === "preparing";
-
 export const VOUCHER_NOTE = "Satır tutarları kupon düşüldükten sonraki, ödenen tutarlardır.";
 
 /** The voucher line of the totals, from the Order's own record (`null` when it used none). */

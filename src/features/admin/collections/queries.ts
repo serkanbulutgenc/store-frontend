@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "../../../../api/specs/openapi-admin";
+import type { RowMove } from "../components/status-row-menu";
 import { type CollectionAction, pendingKind } from "./rules";
 
 export type CollectionRow = components["schemas"]["CollectionRowOut"];
@@ -128,4 +129,15 @@ export const pendingCollectionsQuery = () =>
 /** How many Collections wait for the Owner; undefined until known. For the nav badge. */
 export function usePendingCollectionCount(enabled: boolean): number | undefined {
   return useQuery({ ...pendingCollectionsQuery(), enabled }).data?.length;
+}
+
+/** One status move over many collections; each is answered for on its own (ADR 0015). */
+export function useCollectionBatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ action, ids }: { action: RowMove; ids: number[] }) =>
+      (await adminApi.POST(`/api/admin/collections/bulk/${action}`, { body: { ids } }))
+        .data as components["schemas"]["BulkContentResult"][],
+    onSettled: () => qc.invalidateQueries({ queryKey: collectionKeys.all }),
+  }).mutateAsync;
 }
