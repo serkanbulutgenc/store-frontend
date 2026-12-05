@@ -220,6 +220,49 @@ export function DataTable<T extends RowData>({
     if (hidden) selection?.select(ticked.filter((id) => onPage.has(id)));
   });
 
+  /** The count, page size and page buttons, drawn above the table and again below it. */
+  const pager = (place: "üstte" | "altta") => (
+    <nav
+      aria-label={`Sayfalama, ${place}`}
+      className="flex items-center justify-between text-muted-foreground"
+    >
+      <span>{table.getRowCount()} kayıt</span>
+      <div className="flex items-center gap-2">
+        <select
+          aria-label="Sayfa boyutu"
+          className="h-8 rounded-md border border-border bg-card px-1"
+          value={pageSize}
+          onChange={(e) => table.setPageSize(Number(e.target.value))}
+        >
+          {PAGE_SIZES.map((n) => (
+            <option key={n} value={n}>
+              {n} / sayfa
+            </option>
+          ))}
+        </select>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!table.getCanPreviousPage()}
+          onClick={() => table.previousPage()}
+        >
+          Önceki
+        </Button>
+        <span>
+          {pageIndex + 1} / {Math.max(pageCount, 1)}
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!table.getCanNextPage()}
+          onClick={() => table.nextPage()}
+        >
+          Sonraki
+        </Button>
+      </div>
+    </nav>
+  );
+
   return (
     <div className="space-y-2" aria-busy={isFetching}>
       <div className="flex items-center gap-2">
@@ -240,6 +283,7 @@ export function DataTable<T extends RowData>({
         {toolbar}
       </div>
       {batchBar}
+      {pager("üstte")}
       <div className="rounded-md border border-border bg-card">
         <Table>
           <TableHeader>
@@ -335,42 +379,7 @@ export function DataTable<T extends RowData>({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-between text-muted-foreground">
-        <span>{table.getRowCount()} kayıt</span>
-        <div className="flex items-center gap-2">
-          <select
-            aria-label="Sayfa boyutu"
-            className="h-8 rounded-md border border-border bg-card px-1"
-            value={pageSize}
-            onChange={(e) => table.setPageSize(Number(e.target.value))}
-          >
-            {PAGE_SIZES.map((n) => (
-              <option key={n} value={n}>
-                {n} / sayfa
-              </option>
-            ))}
-          </select>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => table.previousPage()}
-          >
-            Önceki
-          </Button>
-          <span>
-            {pageIndex + 1} / {Math.max(pageCount, 1)}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!table.getCanNextPage()}
-            onClick={() => table.nextPage()}
-          >
-            Sonraki
-          </Button>
-        </div>
-      </div>
+      {pager("altta")}
     </div>
   );
 }

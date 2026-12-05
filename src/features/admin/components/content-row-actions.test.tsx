@@ -301,7 +301,7 @@ describe.each(["Collections"] as const)("%s refetch", (name) => {
     // The list comes back changed, so the screen renders again.
     more = 1;
     await act(() => client.invalidateQueries());
-    await screen.findByText("2 kayıt");
+    await screen.findAllByText("2 kayıt");
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 });
@@ -310,9 +310,9 @@ describe.each(all)("%s paging", (name) => {
   it("shows ten rows of the whole list, in the API's order", async () => {
     more = 11;
     const user = await show(name, { status: "draft" }, owner);
-    expect(screen.getByText("12 kayıt")).toBeTruthy();
+    expect(screen.getAllByText("12 kayıt")[0]).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Diğer 10" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Sonraki" }));
+    await user.click(screen.getAllByRole("button", { name: "Sonraki" })[0] as HTMLElement);
     expect(onSearch).toHaveBeenCalledWith({ page: 2, size: 10 });
   });
 });
@@ -484,8 +484,8 @@ describe("the Campaign pages tab of Kampanyalar", () => {
 
   it("pages with its own URL keys", async () => {
     const { user, changed } = await showTab();
-    expect(screen.getByText("1 / 2")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Sonraki" }));
+    expect(screen.getAllByText("1 / 2")[0]).toBeTruthy();
+    await user.click(screen.getAllByRole("button", { name: "Sonraki" })[0] as HTMLElement);
     expect(changed).toHaveBeenCalledExactlyOnceWith({ ppage: 2, psize: 10 });
   });
 

@@ -69,8 +69,8 @@ describe("Brands list", () => {
       />,
     );
     expect(menus()).toEqual(secondPage);
-    expect(screen.getByText("12 kayıt")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Önceki" }));
+    expect(screen.getAllByText("12 kayıt")[0]).toBeTruthy();
+    await user.click(screen.getAllByRole("button", { name: "Önceki" })[0] as HTMLElement);
     expect(onSearchChange).toHaveBeenCalledWith({ page: 1, size: 10 });
   });
 });
