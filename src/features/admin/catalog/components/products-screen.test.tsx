@@ -13,7 +13,7 @@ import type { Me } from "@/lib/api/me";
 import type { ProductListOut, ProductStatus } from "../queries";
 import { ProductsScreen } from "./products-screen";
 
-const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }));
+const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), DELETE: vi.fn() }));
 vi.mock("@/lib/api/clients", () => ({ adminApi: api }));
 
 const product = (id: number, title: string, status: ProductStatus): ProductListOut => ({
@@ -74,6 +74,7 @@ const confirm = (user: ReturnType<typeof userEvent.setup>) =>
 
 beforeEach(() => {
   api.POST.mockResolvedValue({ data: [] });
+  api.DELETE.mockResolvedValue({ data: {} });
   // jsdom has no modal dialogs.
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
@@ -113,6 +114,30 @@ describe("Product row actions", () => {
     await show([draft], who(["view_products"]));
     expect(screen.queryByRole("button", { name: "Elbise işlemleri" })).toBeNull();
     expect(screen.queryByLabelText("Elbise seç")).toBeNull();
+  });
+});
+
+describe("Product delete", () => {
+  const owner = who(["view_products", "manage_products", "delete_catalogue"]);
+
+  it("sits in the row menu, after the move, and asks before deleting", async () => {
+    const user = await show([draft], owner);
+    expect(screen.queryByRole("button", { name: "Elbise sil" })).toBeNull();
+    await user.click(button("Elbise işlemleri"));
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Yayınla", "Sil"]);
+    // The menu is drawn on <body>: without the theme it has no background.
+    expect(screen.getByRole("menu").getAttribute("data-theme")).toBe("admin");
+    await user.click(screen.getByRole("menuitem", { name: "Sil" }));
+    expect(api.DELETE).not.toHaveBeenCalled();
+    expect(dialog().getByText("Elbise")).toBeTruthy();
+    await user.click(dialog().getByRole("button", { name: "Sil" }));
+    expect(api.DELETE).toHaveBeenCalledOnce();
+  });
+
+  it("is the only item for an archived Product", async () => {
+    const user = await show([archived], owner);
+    await user.click(button("Kaban işlemleri"));
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Sil"]);
   });
 });
 

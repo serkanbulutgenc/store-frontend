@@ -384,7 +384,8 @@ export function RowMenu({ name, actions }: { name: string; actions: RowAction[] 
           <Ellipsis className="size-4" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      {/* Drawn on <body>, so it needs the Dashboard's colours of its own. */}
+      <DropdownMenuContent align="end" data-theme="admin">
         {actions.map((a) => (
           <DropdownMenuItem key={a.label} onSelect={a.onSelect}>
             {a.label}

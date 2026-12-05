@@ -81,28 +81,6 @@ export function VouchersScreen({
       header: "Kullanım",
       cell: ({ row: { original: v } }) => redemptionsText(v.redemptions, v.cap),
     }),
-    helper.display({
-      id: "actions",
-      header: "",
-      cell: ({ row: { original: v } }) => (
-        <div className="flex justify-end gap-2">
-          <Button size="sm" variant="outline" onClick={() => setEditing(v)}>
-            Düzenle
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => void flip(v)}>
-            {voucherToggle(v.status).label}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            aria-label={`${v.code} sil`}
-            onClick={() => setDeleting(v)}
-          >
-            Sil
-          </Button>
-        </div>
-      ),
-    }),
   ];
   return (
     <div className="space-y-3">
@@ -121,6 +99,13 @@ export function VouchersScreen({
         isFetching={isFetching}
         searchable={false}
         emptyMessage="Kupon yok."
+        getRowId={(v) => String(v.id)}
+        getRowLabel={(v) => v.code}
+        rowActions={(v) => [
+          { label: "Düzenle", onSelect: () => setEditing(v) },
+          { label: voucherToggle(v.status).label, onSelect: () => void flip(v) },
+          { label: "Sil", onSelect: () => setDeleting(v) },
+        ]}
         toolbar={
           <StatusFilter
             statuses={VOUCHER_STATUSES}
