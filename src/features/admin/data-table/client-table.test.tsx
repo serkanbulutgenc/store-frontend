@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -28,8 +28,8 @@ describe("DataTable client paging", () => {
       />,
     );
     expect(shown()).toEqual(["r11", "r12"]);
-    expect(screen.getByText("12 kayıt")).toBeTruthy();
-    expect(screen.getByText("2 / 2")).toBeTruthy();
+    expect(screen.getAllByText("12 kayıt")[0]).toBeTruthy();
+    expect(screen.getAllByText("2 / 2")[0]).toBeTruthy();
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 });
@@ -108,7 +108,7 @@ function Screen({ data, ...extra }: { data: Row[] } & Partial<DataTableProps<Row
 }
 
 const click = (user: ReturnType<typeof userEvent.setup>, name: string) =>
-  user.click(screen.getByRole("button", { name }));
+  user.click(screen.getAllByRole("button", { name })[0] as HTMLElement);
 const box = (name: string) => screen.getByRole("checkbox", { name }) as HTMLInputElement;
 
 describe("DataTable client paging with a screen around it", () => {
@@ -129,9 +129,9 @@ describe("DataTable client paging with a screen around it", () => {
     const user = userEvent.setup();
     render(<Screen data={rows(25)} />);
     await click(user, "Sonraki");
-    expect(screen.getByText("2 / 3")).toBeTruthy();
+    expect(screen.getAllByText("2 / 3")[0]).toBeTruthy();
     await click(user, "Taslaklar");
-    expect(screen.getByText("1 / 3")).toBeTruthy();
+    expect(screen.getAllByText("1 / 3")[0]).toBeTruthy();
     expect(shown()[0]).toBe("r1");
   });
 
@@ -198,6 +198,31 @@ describe("DataTable server paging", () => {
         onSearchChange={() => {}}
       />,
     );
-    expect(screen.getByText("95 kayıt")).toBeTruthy();
+    expect(screen.getAllByText("95 kayıt")[0]).toBeTruthy();
+  });
+});
+
+describe("DataTable pagination", () => {
+  const top = () => within(screen.getByRole("navigation", { name: "Sayfalama, üstte" }));
+  const bottom = () => within(screen.getByRole("navigation", { name: "Sayfalama, altta" }));
+
+  it("sits above the table, under the batch panel, and below it; both work", async () => {
+    const user = userEvent.setup();
+    render(<Screen data={rows(25)} />);
+    const order = [
+      screen.getByText("0 seçili"),
+      screen.getByRole("navigation", { name: "Sayfalama, üstte" }),
+      screen.getByRole("table"),
+      screen.getByRole("navigation", { name: "Sayfalama, altta" }),
+    ];
+    for (const [i, el] of order.slice(1).entries())
+      expect(order[i]?.compareDocumentPosition(el)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    expect(top().getByText("25 kayıt")).toBeTruthy();
+    await user.click(top().getByRole("button", { name: "Sonraki" }));
+    expect(top().getByText("2 / 3")).toBeTruthy();
+    expect(bottom().getByText("2 / 3")).toBeTruthy();
+    await user.click(bottom().getByRole("button", { name: "Önceki" }));
+    expect(top().getByText("1 / 3")).toBeTruthy();
   });
 });
