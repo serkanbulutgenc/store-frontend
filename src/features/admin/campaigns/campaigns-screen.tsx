@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -99,6 +99,7 @@ function CampaignsTab({
   const [deleting, setDeleting] = useState<CampaignListRow | null>(null);
   const { toggle, remove } = useCampaignActions();
   useStepBackWhenEmpty(data, search.page, onSearchChange);
+  const navigate = useNavigate();
   const flip = useFlip<CampaignListRow>(toggle, campaignToggle);
   const columns: Column<CampaignListRow>[] = [
     helper.display({
@@ -106,7 +107,13 @@ function CampaignsTab({
       header: "Kampanya",
       cell: ({ row: { original: c } }) => (
         <span className="flex flex-wrap items-center gap-1">
-          {c.name}
+          <Link
+            to="/admin/campaigns/$campaignId"
+            params={{ campaignId: String(c.id) }}
+            className="font-medium underline-offset-2 hover:underline"
+          >
+            {c.name}
+          </Link>
           {c.whole_store && <Badge tone="good">Tüm mağaza</Badge>}
         </span>
       ),
@@ -128,34 +135,6 @@ function CampaignsTab({
         <Badge tone={campaignStatusTone(c.status)}>{campaignStatusLabel(c.status)}</Badge>
       ),
     }),
-    helper.display({
-      id: "actions",
-      header: "",
-      cell: ({ row: { original: c } }) => (
-        <div className="flex justify-end gap-2">
-          <Button size="sm" variant="outline" asChild>
-            <Link
-              to="/admin/campaigns/$campaignId"
-              params={{ campaignId: String(c.id) }}
-              aria-label={`${c.name} düzenle`}
-            >
-              Düzenle
-            </Link>
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => void flip(c)}>
-            {campaignToggle(c.status).label}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            aria-label={`${c.name} sil`}
-            onClick={() => setDeleting(c)}
-          >
-            Sil
-          </Button>
-        </div>
-      ),
-    }),
   ];
   return (
     <div className="space-y-3">
@@ -173,6 +152,20 @@ function CampaignsTab({
         isFetching={isFetching}
         searchable={false}
         emptyMessage="Kampanya yok."
+        getRowId={(c) => String(c.id)}
+        getRowLabel={(c) => c.name}
+        rowActions={(c) => [
+          {
+            label: "Düzenle",
+            onSelect: () =>
+              void navigate({
+                to: "/admin/campaigns/$campaignId",
+                params: { campaignId: String(c.id) },
+              }),
+          },
+          { label: campaignToggle(c.status).label, onSelect: () => void flip(c) },
+          { label: "Sil", onSelect: () => setDeleting(c) },
+        ]}
         toolbar={
           <StatusFilter
             statuses={CAMPAIGN_STATUSES}

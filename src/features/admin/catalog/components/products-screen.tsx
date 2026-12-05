@@ -9,7 +9,7 @@ import { Select } from "@/components/ui/select";
 import { can, type Me } from "@/lib/api/me";
 import { formatTry } from "@/lib/format";
 import { type Confirmation, ConfirmDialog } from "../../components/confirm-dialog";
-import { DeleteAction } from "../../components/delete-confirm";
+import { ConfirmDeleteDialog } from "../../components/delete-confirm";
 import { reportBatch } from "../../components/report-batch";
 import { type Column, columnHelper, DataTable, type RowAction } from "../../data-table/data-table";
 import { useRowSelection } from "../../data-table/selection";
@@ -89,6 +89,8 @@ export function ProductsScreen({
   const selection = useRowSelection(search);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const manage = can(me, "manage_products");
+  const mayDelete = can(me, "delete_catalogue");
+  const [deleting, setDeleting] = useState<ProductListOut | null>(null);
   const chosen = data.items.filter((p) => selection.selected.has(rowId(p)));
   const fitting = (move: Move) => chosen.filter((p) => p.status === move.from);
 
@@ -117,31 +119,13 @@ export function ProductsScreen({
       },
     });
   };
-  const rowActions = (p: ProductListOut): RowAction[] =>
-    MOVES.filter((m) => m.from === p.status).map((m) => ({
+  const rowActions = (p: ProductListOut): RowAction[] => [
+    ...MOVES.filter((m) => manage && m.from === p.status).map((m) => ({
       label: m.label,
       onSelect: () => confirmRow(p, m),
-    }));
-  const columns = can(me, "delete_catalogue")
-    ? [
-        ...baseColumns,
-        helper.display({
-          id: "actions",
-          header: "",
-          cell: (c) => (
-            <DeleteAction
-              me={me}
-              name={c.row.original.title}
-              title="Ürünü sil"
-              touches={[`${c.row.original.variant_count} varyant`]}
-              menuItemCount={c.row.original.menu_item_count}
-              run={() => deleteProduct.mutateAsync(c.row.original.id)}
-              success="Ürün silindi."
-            />
-          ),
-        }),
-      ]
-    : baseColumns;
+    })),
+    ...(mayDelete ? [{ label: "Sil", onSelect: () => setDeleting(p) }] : []),
+  ];
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -157,7 +141,7 @@ export function ProductsScreen({
       </div>
       <DataTable
         data={data.items}
-        columns={columns}
+        columns={baseColumns}
         total={data.total}
         search={search}
         onSearchChange={onSearchChange}
@@ -166,7 +150,7 @@ export function ProductsScreen({
         getRowId={rowId}
         getRowLabel={(row) => row.title}
         selection={manage ? selection : undefined}
-        rowActions={manage ? rowActions : undefined}
+        rowActions={manage || mayDelete ? rowActions : undefined}
         toolbar={
           <>
             <Select
@@ -229,6 +213,17 @@ export function ProductsScreen({
         }
       />
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
+      <ConfirmDeleteDialog
+        target={deleting && { key: deleting.id, name: deleting.title }}
+        title="Ürünü sil"
+        touches={deleting ? [`${deleting.variant_count} varyant`] : []}
+        menuItemCount={deleting?.menu_item_count}
+        run={async () => {
+          if (deleting) await deleteProduct.mutateAsync(deleting.id);
+        }}
+        success="Ürün silindi."
+        onClose={() => setDeleting(null)}
+      />
     </div>
   );
 }

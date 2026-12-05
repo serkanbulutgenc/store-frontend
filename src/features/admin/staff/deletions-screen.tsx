@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 import { type Column, columnHelper, DataTable } from "../data-table/data-table";
 import type { ListSearch } from "../data-table/search";
@@ -36,6 +35,15 @@ export function DeletionsScreen({
     }
   }
 
+  const anonymise = (r: DeletionRequestOut) =>
+    run(
+      `${r.email} hesabı anonimleştirilsin mi? Kişisel veriler silinir; siparişler sipariş anındaki ad ve fatura adresiyle kalır. Bu işlem geri alınamaz.`,
+      "Hesap anonimleştirildi.",
+      () => complete.mutateAsync(r.id),
+    );
+  const refuse = (r: DeletionRequestOut) =>
+    run(`${r.email} talebi reddedilsin mi?`, "Talep reddedildi.", () => decline.mutateAsync(r.id));
+
   const columns: Column<DeletionRequestOut>[] = [
     helper.accessor("email", { header: "E-posta", enableSorting: false }),
     helper.accessor("name", { header: "Ad", enableSorting: false }),
@@ -43,40 +51,6 @@ export function DeletionsScreen({
       id: "requested_at",
       header: "Talep tarihi",
       enableSorting: false,
-    }),
-    helper.display({
-      id: "actions",
-      header: "",
-      cell: (c) => {
-        const r = c.row.original;
-        return (
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              onClick={() =>
-                run(
-                  `${r.email} hesabı anonimleştirilsin mi? Kişisel veriler silinir; siparişler sipariş anındaki ad ve fatura adresiyle kalır. Bu işlem geri alınamaz.`,
-                  "Hesap anonimleştirildi.",
-                  () => complete.mutateAsync(r.id),
-                )
-              }
-            >
-              Anonimleştir
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                run(`${r.email} talebi reddedilsin mi?`, "Talep reddedildi.", () =>
-                  decline.mutateAsync(r.id),
-                )
-              }
-            >
-              Reddet
-            </Button>
-          </div>
-        );
-      },
     }),
   ];
 
@@ -97,6 +71,12 @@ export function DeletionsScreen({
         isFetching={isFetching}
         searchable={false}
         emptyMessage="Bekleyen talep yok."
+        getRowId={(r) => String(r.id)}
+        getRowLabel={(r) => r.email}
+        rowActions={(r) => [
+          { label: "Anonimleştir", onSelect: () => void anonymise(r) },
+          { label: "Reddet", onSelect: () => void refuse(r) },
+        ]}
       />
     </div>
   );

@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { can, type Me } from "@/lib/api/me";
 import { type Column, columnHelper, DataTable } from "../../data-table/data-table";
 import type { ListSearch } from "../../data-table/search";
@@ -8,6 +7,7 @@ import { type LowStockOut, lowStockQuery } from "../queries";
 import { AdjustStockDialog, type AdjustTarget } from "./adjust-stock-dialog";
 
 const helper = columnHelper<LowStockOut>();
+const rowName = (r: LowStockOut) => `${r.product_title} · ${r.colour} / ${r.size}`;
 
 export function StockScreen({
   search,
@@ -36,27 +36,6 @@ export function StockScreen({
     }),
     helper.accessor("on_hand", { header: "Stok", enableSorting: false }),
     helper.accessor("threshold", { header: "Eşik", enableSorting: false }),
-    helper.display({
-      id: "actions",
-      header: "",
-      cell: (c) =>
-        canAdjust ? (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              const r = c.row.original;
-              setTarget({
-                id: r.variant_id,
-                label: `${r.product_title} · ${r.colour} / ${r.size}`,
-                onHand: r.on_hand,
-              });
-            }}
-          >
-            Düzelt
-          </Button>
-        ) : null,
-    }),
   ];
 
   return (
@@ -77,6 +56,19 @@ export function StockScreen({
         isFetching={isFetching}
         searchable={false}
         emptyMessage="Düşük stoklu varyant yok."
+        getRowId={(r) => String(r.variant_id)}
+        getRowLabel={rowName}
+        rowActions={
+          canAdjust
+            ? (r) => [
+                {
+                  label: "Düzelt",
+                  onSelect: () =>
+                    setTarget({ id: r.variant_id, label: rowName(r), onHand: r.on_hand }),
+                },
+              ]
+            : undefined
+        }
       />
       <AdjustStockDialog target={target} onClose={() => setTarget(null)} />
     </div>
