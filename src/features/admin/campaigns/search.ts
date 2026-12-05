@@ -19,6 +19,9 @@ export const campaignSearchSchema = listSearchSchema.pick({ page: true, size: tr
     .catch(undefined),
   /** The Campaign pages tab's status filter. */
   pstatus: z.enum(PAGE_STATUSES).optional().catch(undefined),
+  /** The Campaign pages tab's page and size (it is paged in the browser). */
+  ppage: listSearchSchema.shape.page,
+  psize: listSearchSchema.shape.size,
   /** An old link's Campaign to open; it now redirects to the Campaign's own page. */
   edit: z.coerce.number().int().positive().optional().catch(undefined),
 });

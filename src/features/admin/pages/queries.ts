@@ -3,6 +3,7 @@ import { notFound } from "@tanstack/react-router";
 import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "../../../../api/specs/openapi-admin";
+import type { RowMove } from "../components/status-row-menu";
 
 export type PageRow = components["schemas"]["AdminStaticPageSummary"];
 export type Page = components["schemas"]["AdminStaticPage"];
@@ -177,4 +178,15 @@ export function useWithdrawPage(page: string) {
       ).data as Page,
     onSuccess: refresh,
   });
+}
+
+/** One status move over many pages, named by key; each is answered for on its own. */
+export function usePageBatch() {
+  const refresh = useRefreshPages();
+  return useMutation({
+    mutationFn: async ({ action, ids }: { action: RowMove; ids: string[] }) =>
+      (await adminApi.POST(`/api/admin/static-pages/bulk/${action}`, { body: { ids } }))
+        .data as components["schemas"]["BulkStaticPageResult"][],
+    onSettled: refresh,
+  }).mutateAsync;
 }

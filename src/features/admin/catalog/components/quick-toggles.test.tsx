@@ -24,6 +24,8 @@ const who = (permissions: string[]): Me => ({
   mfa_enrolled: true,
 });
 
+const paging = { search: { page: 1, size: 10 as const }, onSearchChange: () => {} };
+
 /** The API holds one row; a PATCH changes what the next read returns. */
 async function show(row: Record<string, unknown>, screenFor: ReactNode) {
   let stored = row;
@@ -67,7 +69,7 @@ describe("Colour on/off", () => {
     [true, "Pasifleştir", "Aktifleştir", "Pasif", "Renk pasifleştirildi."],
     [false, "Aktifleştir", "Pasifleştir", "Aktif", "Renk aktifleştirildi."],
   ])("flips an active=%s Colour at once and shows it", async (active, from, to, cell, done) => {
-    const user = await show(colour(active), <ColoursScreen me={manager} />);
+    const user = await show(colour(active), <ColoursScreen me={manager} {...paging} />);
     await openMenu(user);
     await user.click(item(from));
     expect(api.PATCH).toHaveBeenCalledExactlyOnceWith("/api/admin/colours/{colour_id}", {
@@ -81,7 +83,7 @@ describe("Colour on/off", () => {
   });
 
   it("shows why it failed and keeps the old state", async () => {
-    const user = await show(colour(true), <ColoursScreen me={manager} />);
+    const user = await show(colour(true), <ColoursScreen me={manager} {...paging} />);
     api.PATCH.mockRejectedValue(new ApiError(409, "x", "Renk kullanımda."));
     await openMenu(user);
     await user.click(item("Pasifleştir"));
@@ -91,7 +93,7 @@ describe("Colour on/off", () => {
   });
 
   it("offers nothing to someone who cannot manage Colours", async () => {
-    await show(colour(true), <ColoursScreen me={who([])} />);
+    await show(colour(true), <ColoursScreen me={who([])} {...paging} />);
     expect(menu()).toBeNull();
   });
 });

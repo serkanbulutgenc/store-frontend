@@ -3,6 +3,7 @@ import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "../../../../api/specs/openapi-admin";
 import { approvalKeys, decide } from "../approvals/queries";
+import type { RowMove } from "../components/status-row-menu";
 import type { BannerAction } from "./rules";
 
 export type BannerRow = components["schemas"]["BannerRowOut"];
@@ -125,5 +126,20 @@ export function useDeleteBanner() {
       await qc.invalidateQueries({ queryKey: bannerKeys.all });
       await qc.invalidateQueries({ queryKey: approvalKeys.all });
     },
+  }).mutateAsync;
+}
+
+/** One status move over many banners; each is answered for on its own (ADR 0015). */
+export function useBannerBatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ action, ids }: { action: RowMove; ids: number[] }) =>
+      (await adminApi.POST(`/api/admin/banners/bulk/${action}`, { body: { ids } }))
+        .data as components["schemas"]["BulkContentResult"][],
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: bannerKeys.all }),
+        qc.invalidateQueries({ queryKey: approvalKeys.all }),
+      ]),
   }).mutateAsync;
 }

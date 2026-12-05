@@ -19,7 +19,8 @@ export const Route = createFileRoute("/admin/_app/campaigns/")({
     if (!can(context.me, "manage_campaigns") && !can(context.me, "edit_campaign_pages"))
       throw redirect({ to: "/admin" });
   },
-  loaderDeps: ({ search }) => search,
+  // The pages tab pages in the browser, so its page and size reload nothing.
+  loaderDeps: ({ search: { ppage, psize, ...deps } }) => deps,
   loader: ({ context, deps }) => {
     const pages =
       deps.tab === "pages" ||

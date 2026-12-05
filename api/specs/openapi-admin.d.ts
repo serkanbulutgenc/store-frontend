@@ -264,6 +264,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/banners/bulk/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Publish Banners
+         * @description Owner only: drafts and unpublished ones go live. One result per item.
+         */
+        post: operations["banners_bulk_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/banners/bulk/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Submit Banners
+         * @description Drafts to pending approval. One result per item.
+         */
+        post: operations["banners_bulk_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/banners/bulk/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Unpublish Banners
+         * @description Owner only: published ones come off the Storefront. One result per item.
+         */
+        post: operations["banners_bulk_unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/banners/bulk/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Withdraw Banners
+         * @description Back to draft; only what the caller submitted. One result per item.
+         */
+        post: operations["banners_bulk_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/banners/{banner_id}": {
         parameters: {
             query?: never;
@@ -504,6 +584,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/brands/bulk/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Delete Brands
+         * @description Owner only. One result per Brand; one in use is refused with the reason.
+         */
+        post: operations["catalog_bulk_delete_brands"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/brands/{brand_id}": {
         parameters: {
             query?: never;
@@ -565,6 +665,86 @@ export interface paths {
          * @description A new draft. Without `slug` it is made from the title.
          */
         post: operations["campaign_pages_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/campaign-pages/bulk/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Publish Pages
+         * @description Owner only: drafts and unpublished ones go live. One result per item.
+         */
+        post: operations["campaign_pages_bulk_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/campaign-pages/bulk/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Submit Pages
+         * @description Drafts to pending approval. One result per item.
+         */
+        post: operations["campaign_pages_bulk_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/campaign-pages/bulk/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Unpublish Pages
+         * @description Owner only: published ones come off the Storefront. One result per item.
+         */
+        post: operations["campaign_pages_bulk_unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/campaign-pages/bulk/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Withdraw Pages
+         * @description Back to draft; only what the caller submitted. One result per item.
+         */
+        post: operations["campaign_pages_bulk_withdraw"];
         delete?: never;
         options?: never;
         head?: never;
@@ -973,6 +1153,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/collections/bulk/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Publish Collections
+         * @description Owner only: drafts and unpublished ones go live. One result per item.
+         */
+        post: operations["collections_bulk_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/collections/bulk/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Submit Collections
+         * @description Drafts to pending approval. One result per item.
+         */
+        post: operations["collections_bulk_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/collections/bulk/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Unpublish Collections
+         * @description Owner only: published ones come off the Storefront. One result per item.
+         */
+        post: operations["collections_bulk_unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/collections/bulk/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Withdraw Collections
+         * @description Back to draft; only what the caller submitted. One result per item.
+         */
+        post: operations["collections_bulk_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/collections/{collection_id}": {
         parameters: {
             query?: never;
@@ -1159,6 +1419,46 @@ export interface paths {
         put?: never;
         /** Create Colour */
         post: operations["catalog_create_colour"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/colours/bulk/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Set Colour Active
+         * @description Activate or deactivate. One result per Colour; one already there is skipped.
+         */
+        post: operations["catalog_bulk_set_colour_active"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/colours/bulk/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Delete Colours
+         * @description Owner only. One result per Colour; one in use is refused with the reason.
+         */
+        post: operations["catalog_bulk_delete_colours"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2255,6 +2555,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/product-classes/bulk/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Delete Product Classes
+         * @description One result per Product class; one with Products is refused with the reason.
+         */
+        post: operations["catalog_bulk_delete_product_classes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/product-classes/{class_id}": {
         parameters: {
             query?: never;
@@ -2961,6 +3281,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/static-pages/bulk/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Publish Static Pages
+         * @description Owner only: drafts and unpublished ones go live. One result per item.
+         */
+        post: operations["static_pages_bulk_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/static-pages/bulk/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Submit Static Pages
+         * @description Drafts to pending approval. One result per item.
+         */
+        post: operations["static_pages_bulk_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/static-pages/bulk/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Unpublish Static Pages
+         * @description Owner only: published ones come off the Storefront. One result per item.
+         */
+        post: operations["static_pages_bulk_unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/static-pages/bulk/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Withdraw Static Pages
+         * @description Back to draft; only what the caller submitted. One result per item.
+         */
+        post: operations["static_pages_bulk_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/static-pages/{page}": {
         parameters: {
             query?: never;
@@ -3155,6 +3555,26 @@ export interface paths {
         put?: never;
         /** Create Supplier */
         post: operations["catalog_create_supplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/suppliers/bulk/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Delete Suppliers
+         * @description Owner only. One result per Supplier; one in use is refused with the reason.
+         */
+        post: operations["catalog_bulk_delete_suppliers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3938,8 +4358,67 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** BulkColourActiveIn */
+        BulkColourActiveIn: {
+            /** Ids */
+            ids: number[];
+            /** Is Active */
+            is_active: boolean;
+        };
+        /** BulkColourResult */
+        BulkColourResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
+        /** BulkContentIn */
+        BulkContentIn: {
+            /** Ids */
+            ids: number[];
+        };
+        /** BulkContentResult */
+        BulkContentResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
         /** BulkProductResult */
         BulkProductResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
+        };
+        /** BulkReferenceDeleteIn */
+        BulkReferenceDeleteIn: {
+            /** Ids */
+            ids: number[];
+        };
+        /** BulkReferenceDeleteResult */
+        BulkReferenceDeleteResult: {
             /** Code */
             code?: string | null;
             /** Id */
@@ -3975,6 +4454,25 @@ export interface components {
              * @enum {string}
              */
             status: "published" | "rejected";
+        };
+        /** BulkStaticPageIn */
+        BulkStaticPageIn: {
+            /** Ids */
+            ids: string[];
+        };
+        /** BulkStaticPageResult */
+        BulkStaticPageResult: {
+            /** Code */
+            code?: string | null;
+            /** Id */
+            id: string;
+            /** Message */
+            message?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "skipped" | "failed";
         };
         /** BulkStatusIn */
         BulkStatusIn: {
@@ -7911,6 +8409,102 @@ export interface operations {
             };
         };
     };
+    banners_bulk_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
+    banners_bulk_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
+    banners_bulk_unpublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
+    banners_bulk_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
     banners_get: {
         parameters: {
             query?: never;
@@ -8407,6 +9001,30 @@ export interface operations {
             };
         };
     };
+    catalog_bulk_delete_brands: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
+                };
+            };
+        };
+    };
     catalog_delete_brand: {
         parameters: {
             query?: never;
@@ -8549,6 +9167,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignPageOut"];
+                };
+            };
+        };
+    };
+    campaign_pages_bulk_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
+    campaign_pages_bulk_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
+    campaign_pages_bulk_unpublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
+    campaign_pages_bulk_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
                 };
             };
         };
@@ -9280,6 +9994,102 @@ export interface operations {
             };
         };
     };
+    collections_bulk_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
+    collections_bulk_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
+    collections_bulk_unpublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
+    collections_bulk_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkContentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContentResult"][];
+                };
+            };
+        };
+    };
     collections_get: {
         parameters: {
             query?: never;
@@ -9635,6 +10445,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ColourOut"];
+                };
+            };
+        };
+    };
+    catalog_bulk_set_colour_active: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkColourActiveIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkColourResult"][];
+                };
+            };
+        };
+    };
+    catalog_bulk_delete_colours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
                 };
             };
         };
@@ -11192,6 +12050,30 @@ export interface operations {
             };
         };
     };
+    catalog_bulk_delete_product_classes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
+                };
+            };
+        };
+    };
     catalog_delete_product_class: {
         parameters: {
             query?: never;
@@ -12306,6 +13188,102 @@ export interface operations {
             };
         };
     };
+    static_pages_bulk_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkStaticPageIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkStaticPageResult"][];
+                };
+            };
+        };
+    };
+    static_pages_bulk_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkStaticPageIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkStaticPageResult"][];
+                };
+            };
+        };
+    };
+    static_pages_bulk_unpublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkStaticPageIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkStaticPageResult"][];
+                };
+            };
+        };
+    };
+    static_pages_bulk_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkStaticPageIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkStaticPageResult"][];
+                };
+            };
+        };
+    };
     static_pages_get: {
         parameters: {
             query?: never;
@@ -12596,6 +13574,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+        };
+    };
+    catalog_bulk_delete_suppliers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
                 };
             };
         };

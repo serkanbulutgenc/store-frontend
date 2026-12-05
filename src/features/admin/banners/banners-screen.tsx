@@ -1,27 +1,35 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { adminApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import type { Me } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
+import {
+  publishNotes,
+  RowNotes,
+  RowNotesContext,
+  useContentBatch,
+} from "../components/content-batch";
 import { publishCheck, rowMoves, StatusRowMenu } from "../components/status-row-menu";
+import { type Column, columnHelper, DataTable } from "../data-table/data-table";
+import { useRowSelection } from "../data-table/selection";
 import { VitrinTabs } from "../homepage/vitrin-tabs";
-import { DeleteBannerButton } from "./delete-banner-button";
-import { type BannerRow, bannerKeys, bannerQuery, bannersQuery, useBannerActions } from "./queries";
+import { DeleteBannerDialog } from "./delete-banner-button";
+import {
+  type BannerOut,
+  type BannerRow,
+  bannerKeys,
+  bannerQuery,
+  bannersQuery,
+  useBannerActions,
+  useBannerBatch,
+} from "./queries";
 import {
   availableActions,
   canDelete,
@@ -38,10 +46,86 @@ import {
 } from "./rules";
 import type { BannerSearch } from "./search";
 
-const HEADERS = ["Banner", "Alan", "Durum", "Sıra", "Tarihler", ""];
-
 const range = (start: string | null, end: string | null) =>
   start || end ? `${start ? formatDate(start) : "…"} – ${end ? formatDate(end) : "…"}` : "—";
+
+const bannerName = (b: BannerRow) => b.message || `${slotLabel(b.slot)} #${b.id}`;
+
+const helper = columnHelper<BannerRow>();
+const rowId = (b: BannerRow) => String(b.id);
+
+const movesOf = (b: BannerRow, owner: boolean, userId: number) =>
+  availableActions(
+    { status: b.status as never, hasPendingChange: b.has_pending_change },
+    { owner, submitter: b.submitted_by?.id === userId },
+  );
+
+/** What the editor would warn about before this Banner goes live. */
+const publishWarnings = (b: BannerOut) => {
+  const missing = completeness(b);
+  return [
+    missing.length > 0 ? `Mağazada görünmesi için eksik: ${missing.join(" ")}` : null,
+    warnings(b).join(" "),
+  ];
+};
+
+/** A cell function is a component to the table: build these once, or an open menu or dialog
+ * is thrown away on the next render. */
+const columnsFor = (owner: boolean, userId: number): Column<BannerRow>[] => [
+  helper.display({
+    id: "banner",
+    header: "Banner",
+    cell: ({ row: { original: b } }) => (
+      <>
+        <Link
+          to="/admin/banners/$bannerId"
+          params={{ bannerId: String(b.id) }}
+          className="font-medium underline-offset-2 hover:underline"
+        >
+          {bannerName(b)}
+        </Link>
+        {b.category && (
+          <span className="block text-xs text-muted-foreground">{b.category.name}</span>
+        )}
+        <RowNotes id={rowId(b)} />
+      </>
+    ),
+  }),
+  helper.display({
+    id: "slot",
+    header: "Alan",
+    cell: ({ row: { original: b } }) => slotLabel(b.slot),
+  }),
+  helper.display({
+    id: "status",
+    header: "Durum",
+    cell: ({ row: { original: b } }) => (
+      <div className="flex flex-wrap gap-1">
+        <Badge tone={statusTone(b.status)}>{statusLabel(b.status)}</Badge>
+        {b.has_pending_change && <Badge tone="warn">Bekleyen değişiklik</Badge>}
+      </div>
+    ),
+  }),
+  helper.display({
+    id: "position",
+    header: "Sıra",
+    cell: ({ row: { original: b } }) => b.position,
+  }),
+  helper.display({
+    id: "dates",
+    header: "Tarihler",
+    cell: ({ row: { original: b } }) => range(b.starts_at, b.ends_at),
+  }),
+  helper.display({
+    id: "actions",
+    header: "",
+    cell: ({ row: { original: b } }) => (
+      <div className="flex justify-end">
+        <BannerRowMenu owner={owner} userId={userId} row={b} />
+      </div>
+    ),
+  }),
+];
 
 export function BannersScreen({
   me,
@@ -56,6 +140,27 @@ export function BannersScreen({
 }) {
   const { data } = useSuspenseQuery(bannersQuery(search.status, search.slot));
   const [creating, setCreating] = useState(false);
+  const columns = useMemo(() => columnsFor(owner, me.id), [owner, me.id]);
+  const selection = useRowSelection(search);
+  const runBatch = useBannerBatch();
+  const qc = useQueryClient();
+  const batch = useContentBatch({
+    rows: data,
+    rowId,
+    movesOf: (b) => rowMoves(movesOf(b, owner, me.id)).map((m) => m.action),
+    owner,
+    noun: "banner",
+    selection,
+    run: (action, rows) => runBatch({ action, ids: rows.map((b) => b.id) }),
+    listKey: search,
+    notesAfterPublish: (ids) =>
+      publishNotes(
+        ids,
+        (id) => qc.fetchQuery({ ...bannerQuery(Number(id)), staleTime: 0, retry: false }),
+        "Banner",
+        publishWarnings,
+      ),
+  });
   return (
     <div className="space-y-3">
       <VitrinTabs me={me} active={search.slot ?? null} />
@@ -84,73 +189,21 @@ export function BannersScreen({
           </Button>
         </div>
       </div>
-      <div className="overflow-x-auto rounded-md border border-border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              {HEADERS.map((h) => (
-                <TableHead key={h}>{h}</TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={HEADERS.length} className="text-center text-muted-foreground">
-                  Banner yok.
-                </TableCell>
-              </TableRow>
-            ) : (
-              data.map((b) => {
-                const name = b.message || `${slotLabel(b.slot)} #${b.id}`;
-                return (
-                  <TableRow key={b.id}>
-                    <TableCell>
-                      <Link
-                        to="/admin/banners/$bannerId"
-                        params={{ bannerId: String(b.id) }}
-                        className="font-medium underline-offset-2 hover:underline"
-                      >
-                        {name}
-                      </Link>
-                      {b.category && (
-                        <span className="block text-xs text-muted-foreground">
-                          {b.category.name}
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell>{slotLabel(b.slot)}</TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-1">
-                        <Badge tone={statusTone(b.status)}>{statusLabel(b.status)}</Badge>
-                        {b.has_pending_change && <Badge tone="warn">Bekleyen değişiklik</Badge>}
-                      </div>
-                    </TableCell>
-                    <TableCell>{b.position}</TableCell>
-                    <TableCell>{range(b.starts_at, b.ends_at)}</TableCell>
-                    <TableCell className="space-x-2 text-right">
-                      <Button size="sm" variant="outline" asChild>
-                        <Link
-                          to="/admin/banners/$bannerId"
-                          params={{ bannerId: String(b.id) }}
-                          aria-label={`${name} düzenle`}
-                        >
-                          Düzenle
-                        </Link>
-                      </Button>
-                      {canDelete(
-                        { status: b.status as never, hasPendingChange: b.has_pending_change },
-                        { owner, submitter: false },
-                      ) && <DeleteBannerButton id={b.id} name={name} />}
-                      <BannerRowMenu me={me} owner={owner} row={b} name={name} />
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <RowNotesContext value={batch.notes}>
+        <DataTable
+          paging="client"
+          data={data}
+          columns={columns}
+          search={search}
+          onSearchChange={onSearchChange}
+          getRowId={rowId}
+          selection={selection}
+          batchBar={batch.batchBar}
+          getRowLabel={bannerName}
+          emptyMessage="Banner yok."
+        />
+      </RowNotesContext>
+      {batch.dialog}
       <Dialog open={creating} onClose={() => setCreating(false)} title="Yeni banner">
         {creating && (
           <CreateForm
@@ -164,19 +217,18 @@ export function BannersScreen({
 }
 
 /** The editor's status moves, on the list row. */
-function BannerRowMenu({
-  me,
-  owner,
-  row,
-  name,
-}: {
-  me: Me;
-  owner: boolean;
-  row: BannerRow;
-  name: string;
-}) {
+function BannerRowMenu({ owner, userId, row }: { owner: boolean; userId: number; row: BannerRow }) {
+  const name = bannerName(row);
   const { move } = useBannerActions(row.id);
+  const navigate = useNavigate();
+  const edit = () =>
+    navigate({ to: "/admin/banners/$bannerId", params: { bannerId: String(row.id) } });
   const [publishing, setPublishing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const deletable = canDelete(
+    { status: row.status as never, hasPendingChange: row.has_pending_change },
+    { owner, submitter: false },
+  );
   // The editor's warnings need the images, which the list does not carry.
   const detail = useQuery({
     ...bannerQuery(row.id),
@@ -185,25 +237,26 @@ function BannerRowMenu({
     refetchInterval: false,
     retry: false,
   });
-  const check = publishCheck(publishing, detail, "Banner", (b) => {
-    const missing = completeness(b);
-    return [
-      missing.length > 0 ? `Mağazada görünmesi için eksik: ${missing.join(" ")}` : null,
-      warnings(b).join(" "),
-    ];
-  });
-  const moves = availableActions(
-    { status: row.status as never, hasPendingChange: row.has_pending_change },
-    { owner, submitter: row.submitted_by?.id === me.id },
-  );
+  const check = publishCheck(publishing, detail, "Banner", publishWarnings);
+  const moves = movesOf(row, owner, userId);
   return (
-    <StatusRowMenu
-      name={name}
-      moves={rowMoves(moves)}
-      run={(action) => move({ action })}
-      {...check}
-      onConfirming={(action) => setPublishing(action === "publish")}
-    />
+    <>
+      <StatusRowMenu
+        name={name}
+        before={[{ label: "Düzenle", onSelect: () => void edit() }]}
+        moves={rowMoves(moves)}
+        run={(action) => move({ action })}
+        {...check}
+        after={deletable ? [{ label: "Sil", onSelect: () => setDeleting(true) }] : []}
+        onConfirming={(action) => setPublishing(action === "publish")}
+      />
+      <DeleteBannerDialog
+        id={row.id}
+        name={name}
+        open={deleting}
+        onClose={() => setDeleting(false)}
+      />
+    </>
   );
 }
 

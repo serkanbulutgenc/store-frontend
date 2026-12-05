@@ -22,6 +22,17 @@ export const listSearchSchema = z.object({
 
 export type ListSearch = z.infer<typeof listSearchSchema>;
 
+/** The part of the URL search that paging reads and writes. */
+export type PageSearch = Pick<ListSearch, "page" | "size">;
+
+/**
+ * The next URL search of a list. A patch that does not name a page changed what is listed
+ * (a filter), so it starts from page 1.
+ */
+export function mergeListSearch<T extends PageSearch>(search: T, patch: Partial<T>): T {
+  return { ...search, page: 1, ...patch };
+}
+
 /** URL search params to the API's query string (`size` is `page_size` there). */
 export function toApiQuery<T extends ListSearch>(search: T): Record<string, string | number> {
   const { size, ...rest } = search;

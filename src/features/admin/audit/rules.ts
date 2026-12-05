@@ -15,6 +15,8 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   stock_adjustment: "Stok düzeltme",
   price_change: "Fiyat değişikliği",
   product_status_change: "Ürün durumu değişikliği",
+  colour_activated: "Renk aktifleştirildi",
+  colour_deactivated: "Renk pasifleştirildi",
   settings_change: "Ayar değişikliği",
   staff_invited: "Personel davet edildi",
   staff_deactivated: "Personel devre dışı",
