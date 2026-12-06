@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { components } from "../../../../api/specs/openapi-admin";
 import { desiError } from "../shipping/desi";
+import { ageGroupSchema, genderSchema } from "./audience";
 
 // openapi-typescript marks defaulted fields required; the API treats `supplier_code` as optional
 // and rejects it from Staff when present, so it must be omittable.
@@ -39,6 +40,8 @@ export const productFormSchema = z.object({
   cost_price: optionalMoney,
   supplier_id: optionalId,
   supplier_code: z.string().trim(),
+  gender: genderSchema,
+  age_group: ageGroupSchema,
   low_stock_threshold: z.union([z.literal(""), z.string().regex(/^\d+$/, "Tam sayı girin.")]),
   description: z
     .string()
@@ -82,6 +85,9 @@ export function toProductBody(
     product_class_id: Number(v.product_class_id),
     shelf_price: v.shelf_price,
     old_price: nullIfEmpty(v.old_price),
+    // Null follows the Product class, on create and on edit.
+    gender: v.gender || null,
+    age_group: v.age_group || null,
     // Sent as written; an empty text clears it.
     description: v.description,
   };
