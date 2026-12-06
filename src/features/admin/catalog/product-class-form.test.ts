@@ -1,5 +1,5 @@
-import { expect, it } from "vitest";
-import { classFormSchema, classLocks, kdvError } from "./product-class-form";
+import { describe, expect, it } from "vitest";
+import { classFormSchema, classLocks, kdvError, toClassBody } from "./product-class-form";
 
 const valid = {
   name: "Çanta",
@@ -7,6 +7,8 @@ const valid = {
   default_kdv_rate: "20,5",
   is_hygiene: "false",
   default_desi: "3",
+  default_gender: "",
+  default_age_group: "",
 };
 
 it("accepts a valid class and normalises a decimal comma", () => {
@@ -40,4 +42,27 @@ it("locks the size scheme only when the class has products", () => {
   expect(Object.keys(classLocks(row))).toEqual(["size_scheme"]);
   expect(classLocks({ product_count: 0 } as typeof row)).toEqual({});
   expect(classLocks({ product_count: null } as typeof row)).toEqual({});
+});
+
+describe("default gender and age group", () => {
+  const body = (extra: object) => toClassBody(classFormSchema.parse({ ...valid, ...extra }));
+
+  it("sends an empty choice as null, so the default is removed", () => {
+    expect(body({ default_gender: "", default_age_group: "" })).toMatchObject({
+      default_gender: null,
+      default_age_group: null,
+    });
+  });
+
+  it("sends the chosen values", () => {
+    expect(body({ default_gender: "female", default_age_group: "adult" })).toMatchObject({
+      default_gender: "female",
+      default_age_group: "adult",
+    });
+  });
+
+  it("rejects a value outside the fixed lists", () => {
+    for (const bad of [{ default_gender: "other" }, { default_age_group: "other" }])
+      expect(classFormSchema.safeParse({ ...valid, ...bad }).success).toBe(false);
+  });
 });

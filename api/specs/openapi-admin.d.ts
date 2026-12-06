@@ -3873,6 +3873,11 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * AgeGroup
+         * @enum {string}
+         */
+        AgeGroup: "newborn" | "infant" | "toddler" | "kids" | "adult";
         /** ApprovalsWaiting */
         ApprovalsWaiting: {
             /** Count */
@@ -5294,6 +5299,12 @@ export interface components {
             pending?: unknown;
         };
         /**
+         * Gender
+         * @description Who a Product is for. Fixed values the Product feed reads (ADR 0017).
+         * @enum {string}
+         */
+        Gender: "male" | "female" | "unisex";
+        /**
          * Group
          * @description How Sales rows are bucketed. Weeks start on Monday.
          * @enum {string}
@@ -6558,11 +6569,13 @@ export interface components {
         };
         /** ProductClassIn */
         ProductClassIn: {
+            default_age_group?: components["schemas"]["AgeGroup"] | null;
             /**
              * Default Desi
              * @default 1
              */
             default_desi: number;
+            default_gender?: components["schemas"]["Gender"] | null;
             /** Default Kdv Rate */
             default_kdv_rate: number | string;
             /**
@@ -6577,8 +6590,10 @@ export interface components {
         };
         /** ProductClassOut */
         ProductClassOut: {
+            default_age_group: components["schemas"]["AgeGroup"] | null;
             /** Default Desi */
             default_desi: number;
+            default_gender: components["schemas"]["Gender"] | null;
             /**
              * Default Kdv Rate
              * @example 349.90
@@ -6599,8 +6614,10 @@ export interface components {
         };
         /** ProductClassPatch */
         ProductClassPatch: {
+            default_age_group?: components["schemas"]["AgeGroup"] | null;
             /** Default Desi */
             default_desi?: number | null;
+            default_gender?: components["schemas"]["Gender"] | null;
             /** Default Kdv Rate */
             default_kdv_rate?: number | string | null;
             /** Is Hygiene */
@@ -6649,6 +6666,7 @@ export interface components {
         };
         /** ProductIn */
         ProductIn: {
+            age_group?: components["schemas"]["AgeGroup"] | null;
             /** Brand Id */
             brand_id?: number | null;
             /** Category Id */
@@ -6662,6 +6680,7 @@ export interface components {
             description: string;
             /** Desi */
             desi?: number | null;
+            gender?: components["schemas"]["Gender"] | null;
             /** Kdv Rate */
             kdv_rate?: number | string | null;
             /** Low Stock Threshold */
@@ -6712,6 +6731,9 @@ export interface components {
         };
         /** ProductOut */
         ProductOut: {
+            age_group: components["schemas"]["AgeGroup"] | null;
+            /** Age Group Inherited */
+            age_group_inherited: boolean;
             /** Attribute Values */
             attribute_values: components["schemas"]["AttributeValueIO"][];
             brand: components["schemas"]["NamedOut"] | null;
@@ -6725,6 +6747,9 @@ export interface components {
             desi: number | null;
             /** Fit Note */
             fit_note: string;
+            gender: components["schemas"]["Gender"] | null;
+            /** Gender Inherited */
+            gender_inherited: boolean;
             /** Id */
             id: number;
             /**
@@ -6762,6 +6787,7 @@ export interface components {
         };
         /** ProductPatch */
         ProductPatch: {
+            age_group?: components["schemas"]["AgeGroup"] | null;
             /** Brand Id */
             brand_id?: number | null;
             /** Category Id */
@@ -6774,6 +6800,7 @@ export interface components {
             desi?: number | null;
             /** Fit Note */
             fit_note?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
             /** Kdv Rate */
             kdv_rate?: number | string | null;
             /** Low Stock Threshold */

@@ -10,6 +10,7 @@ import { can, type Me } from "@/lib/api/me";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
 import { bind, Field, FormMessage } from "../../forms/field";
 import { useDirtyGuard } from "../../forms/use-dirty-guard";
+import { AGE_GROUP_OPTIONS, GENDER_OPTIONS, inheritedAgeGroup, inheritedGender } from "../audience";
 import { categoryLabels } from "../labels";
 import {
   brandsQuery,
@@ -30,6 +31,8 @@ const EMPTY: ProductFormValues = {
   category_id: "",
   brand_id: "",
   product_class_id: "",
+  gender: "",
+  age_group: "",
   shelf_price: "",
   old_price: "",
   cost_price: "",
@@ -49,6 +52,8 @@ function toFormValues(p: ProductOut): ProductFormValues {
     category_id: p.category ? String(p.category.id) : "",
     brand_id: p.brand ? String(p.brand.id) : "",
     product_class_id: String(p.product_class.id),
+    gender: p.gender_inherited ? "" : (p.gender ?? ""),
+    age_group: p.age_group_inherited ? "" : (p.age_group ?? ""),
     shelf_price: p.shelf_price,
     old_price: p.old_price ?? "",
     cost_price: p.cost_price ?? "",
@@ -68,6 +73,8 @@ export const GENERAL_FIELDS: (keyof ProductFormValues)[] = [
   "category_id",
   "brand_id",
   "product_class_id",
+  "gender",
+  "age_group",
   "low_stock_threshold",
   "slug",
 ];
@@ -137,6 +144,8 @@ export function GeneralFields({ form, me, product }: FieldsProps) {
   const { data: categories } = useSuspenseQuery(categoriesQuery);
   const { data: brands } = useSuspenseQuery(brandsQuery);
   const { data: classes } = useSuspenseQuery(productClassesQuery);
+  const classId = useStore(form.store, (s) => s.values.product_class_id);
+  const productClass = classes.find((c) => String(c.id) === classId);
   return (
     <fieldset disabled={!canEdit} className="grid grid-cols-2 gap-3">
       <div className="col-span-2">
@@ -204,6 +213,34 @@ export function GeneralFields({ form, me, product }: FieldsProps) {
           {product ? `%${Number(product.kdv_rate)}` : "Sınıfa göre belirlenir"}
         </p>
       </div>
+      <form.Field name="gender">
+        {(f) => (
+          <Field field={f} label="Cinsiyet">
+            <Select {...bind(f)}>
+              <option value="">{inheritedGender(productClass?.default_gender)}</option>
+              {GENDER_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+      </form.Field>
+      <form.Field name="age_group">
+        {(f) => (
+          <Field field={f} label="Yaş grubu">
+            <Select {...bind(f)}>
+              <option value="">{inheritedAgeGroup(productClass?.default_age_group)}</option>
+              {AGE_GROUP_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+      </form.Field>
       <form.Field name="low_stock_threshold">
         {(f) => (
           <Field
