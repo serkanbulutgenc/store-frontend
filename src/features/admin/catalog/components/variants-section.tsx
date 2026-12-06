@@ -100,7 +100,17 @@ export function VariantsSection({ product, me }: { product: ProductOut; me: Me }
                   </TableCell>
                   <TableCell>{v.size}</TableCell>
                   <TableCell className="font-mono text-xs">{v.sku}</TableCell>
-                  <TableCell className="font-mono text-xs">{v.barcode ?? "—"}</TableCell>
+                  <TableCell>
+                    <span className="font-mono text-xs">{v.barcode ?? "—"}</span>
+                    {v.barcode_is_valid_gtin === false && (
+                      <span
+                        className="block text-xs text-amber-700"
+                        title="Barkod EAN/UPC (GTIN) biçiminde değil ya da kontrol hanesi yanlış. Kaydedilir ama Google ve pazaryerlerine gönderilmez."
+                      >
+                        Geçerli GTIN değil
+                      </span>
+                    )}
+                  </TableCell>
                   <TableCell>
                     {v.price_override ? (
                       formatTry(v.price_override)
