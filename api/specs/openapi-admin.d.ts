@@ -1805,6 +1805,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/google-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Google Categories
+         * @description Google's product categories matching the typed words, at most 20.
+         */
+        get: operations["catalog_search_google_categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/home": {
         parameters: {
             query?: never;
@@ -4914,6 +4934,7 @@ export interface components {
             depth: number;
             /** Description */
             description: string;
+            google_category: components["schemas"]["GoogleCategoryOut"] | null;
             /** Home Order */
             home_order: number;
             /** Id */
@@ -4944,6 +4965,8 @@ export interface components {
         CategoryPatch: {
             /** Description */
             description?: string | null;
+            /** Google Category Id */
+            google_category_id?: number | null;
             /** Home Order */
             home_order?: number | null;
             /** Image Alt */
@@ -5304,6 +5327,25 @@ export interface components {
          * @enum {string}
          */
         Gender: "male" | "female" | "unisex";
+        /** GoogleCategoryChoiceOut */
+        GoogleCategoryChoiceOut: {
+            /** Id */
+            id: number;
+            /** Path */
+            path: string;
+        };
+        /** GoogleCategoryOut */
+        GoogleCategoryOut: {
+            /** Id */
+            id: number;
+            /**
+             * Inherited
+             * @description True when it comes from an ancestor, not the Category itself.
+             */
+            inherited: boolean;
+            /** Path */
+            path: string;
+        };
         /**
          * Group
          * @description How Sales rows are bucketed. Weeks start on Monday.
@@ -11012,6 +11054,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    catalog_search_google_categories: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleCategoryChoiceOut"][];
                 };
             };
         };

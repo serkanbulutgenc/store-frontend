@@ -27,6 +27,7 @@ import {
 import { type CategoryOut, categoriesQuery, keys } from "../queries";
 import { DragHandle, RowDropZones, TreeDnd, useRowBlocked } from "./category-drag";
 import { CategoryRowActions } from "./category-row-actions";
+import { GoogleCategoryField } from "./google-category-field";
 
 const message = (e: unknown) =>
   e instanceof ApiError ? e.message : "Beklenmeyen bir hata oluştu.";
@@ -490,6 +491,9 @@ function EditForm({
   const [onHome, setOnHome] = useState(category.show_on_home);
   const [homeOrder, setHomeOrder] = useState(String(category.home_order));
   const [alt, setAlt] = useState(category.image?.alt_text ?? "");
+  const google = category.google_category;
+  const own = google && !google.inherited ? { id: google.id, path: google.path } : null;
+  const [googleChoice, setGoogleChoice] = useState(own);
   const [error, setError] = useState<string | null>(null);
   const image = category.image;
 
@@ -506,6 +510,8 @@ function EditForm({
           show_on_home: onHome,
           home_order: Math.max(0, Math.trunc(Number(homeOrder) || 0)),
           ...(image ? { image_alt: alt } : {}),
+          // Only when changed: sending nothing leaves the Category's choice alone.
+          ...(googleChoice?.id !== own?.id ? { google_category_id: googleChoice?.id ?? null } : {}),
         },
       });
     },
@@ -601,6 +607,12 @@ function EditForm({
             {seoDescription.length}/160 · Arama sonuçlarında görünen özet.
           </span>
         </div>
+        <GoogleCategoryField
+          value={googleChoice}
+          inheritedPath={google?.inherited ? google.path : null}
+          disabled={!canManage}
+          onChange={setGoogleChoice}
+        />
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
