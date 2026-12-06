@@ -47,6 +47,7 @@ import { Route as AdminAppBrandsRouteImport } from './routes/admin/_app/brands'
 import { Route as AdminAppCategoriesRouteImport } from './routes/admin/_app/categories'
 import { Route as AdminAppColoursRouteImport } from './routes/admin/_app/colours'
 import { Route as AdminAppExportRouteImport } from './routes/admin/_app/export'
+import { Route as AdminAppGoogleFeedRouteImport } from './routes/admin/_app/google-feed'
 import { Route as AdminAppHomepageRouteImport } from './routes/admin/_app/homepage'
 import { Route as AdminAppImportRouteImport } from './routes/admin/_app/import'
 import { Route as AdminAppMenusRouteImport } from './routes/admin/_app/menus'
@@ -290,6 +291,11 @@ const AdminAppColoursRoute = AdminAppColoursRouteImport.update({
 const AdminAppExportRoute = AdminAppExportRouteImport.update({
   id: '/export',
   path: '/export',
+  getParentRoute: () => AdminAppRouteRoute,
+} as any)
+const AdminAppGoogleFeedRoute = AdminAppGoogleFeedRouteImport.update({
+  id: '/google-feed',
+  path: '/google-feed',
   getParentRoute: () => AdminAppRouteRoute,
 } as any)
 const AdminAppHomepageRoute = AdminAppHomepageRouteImport.update({
@@ -598,6 +604,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AdminAppCategoriesRoute
   '/admin/colours': typeof AdminAppColoursRoute
   '/admin/export': typeof AdminAppExportRoute
+  '/admin/google-feed': typeof AdminAppGoogleFeedRoute
   '/admin/homepage': typeof AdminAppHomepageRoute
   '/admin/import': typeof AdminAppImportRoute
   '/admin/menus': typeof AdminAppMenusRoute
@@ -684,6 +691,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AdminAppCategoriesRoute
   '/admin/colours': typeof AdminAppColoursRoute
   '/admin/export': typeof AdminAppExportRoute
+  '/admin/google-feed': typeof AdminAppGoogleFeedRoute
   '/admin/homepage': typeof AdminAppHomepageRoute
   '/admin/import': typeof AdminAppImportRoute
   '/admin/menus': typeof AdminAppMenusRoute
@@ -774,6 +782,7 @@ export interface FileRoutesById {
   '/admin/_app/categories': typeof AdminAppCategoriesRoute
   '/admin/_app/colours': typeof AdminAppColoursRoute
   '/admin/_app/export': typeof AdminAppExportRoute
+  '/admin/_app/google-feed': typeof AdminAppGoogleFeedRoute
   '/admin/_app/homepage': typeof AdminAppHomepageRoute
   '/admin/_app/import': typeof AdminAppImportRoute
   '/admin/_app/menus': typeof AdminAppMenusRoute
@@ -863,6 +872,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/colours'
     | '/admin/export'
+    | '/admin/google-feed'
     | '/admin/homepage'
     | '/admin/import'
     | '/admin/menus'
@@ -949,6 +959,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/colours'
     | '/admin/export'
+    | '/admin/google-feed'
     | '/admin/homepage'
     | '/admin/import'
     | '/admin/menus'
@@ -1038,6 +1049,7 @@ export interface FileRouteTypes {
     | '/admin/_app/categories'
     | '/admin/_app/colours'
     | '/admin/_app/export'
+    | '/admin/_app/google-feed'
     | '/admin/_app/homepage'
     | '/admin/_app/import'
     | '/admin/_app/menus'
@@ -1368,6 +1380,13 @@ declare module '@tanstack/react-router' {
       path: '/export'
       fullPath: '/admin/export'
       preLoaderRoute: typeof AdminAppExportRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
+    '/admin/_app/google-feed': {
+      id: '/admin/_app/google-feed'
+      path: '/google-feed'
+      fullPath: '/admin/google-feed'
+      preLoaderRoute: typeof AdminAppGoogleFeedRouteImport
       parentRoute: typeof AdminAppRouteRoute
     }
     '/admin/_app/homepage': {
@@ -1830,6 +1849,7 @@ interface AdminAppRouteRouteChildren {
   AdminAppCategoriesRoute: typeof AdminAppCategoriesRoute
   AdminAppColoursRoute: typeof AdminAppColoursRoute
   AdminAppExportRoute: typeof AdminAppExportRoute
+  AdminAppGoogleFeedRoute: typeof AdminAppGoogleFeedRoute
   AdminAppHomepageRoute: typeof AdminAppHomepageRoute
   AdminAppImportRoute: typeof AdminAppImportRoute
   AdminAppMenusRoute: typeof AdminAppMenusRoute
@@ -1883,6 +1903,7 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppCategoriesRoute: AdminAppCategoriesRoute,
   AdminAppColoursRoute: AdminAppColoursRoute,
   AdminAppExportRoute: AdminAppExportRoute,
+  AdminAppGoogleFeedRoute: AdminAppGoogleFeedRoute,
   AdminAppHomepageRoute: AdminAppHomepageRoute,
   AdminAppImportRoute: AdminAppImportRoute,
   AdminAppMenusRoute: AdminAppMenusRoute,

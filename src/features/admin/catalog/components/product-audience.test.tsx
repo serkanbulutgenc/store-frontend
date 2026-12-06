@@ -44,6 +44,7 @@ const product = (extra: object) =>
     gender_inherited: true,
     age_group: null,
     age_group_inherited: true,
+    keep_out_of_google: false,
     ...extra,
   }) as unknown as ProductOut;
 

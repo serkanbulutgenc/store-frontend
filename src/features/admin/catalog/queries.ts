@@ -9,6 +9,7 @@ export type ProductOut = components["schemas"]["ProductOut"];
 export type ProductListOut = components["schemas"]["ProductListOut"];
 export type VariantOut = components["schemas"]["VariantOut"];
 export type LowStockOut = components["schemas"]["LowStockOut"];
+export type GoogleFeedOut = components["schemas"]["GoogleFeedOut"];
 export type CategoryOut = components["schemas"]["CategoryOut"];
 export type ColourOut = components["schemas"]["ColourOut"];
 export type SupplierOut = components["schemas"]["SupplierOut"];
@@ -22,6 +23,7 @@ export const keys = {
   products: [...ROOT, "products"] as const,
   product: (id: number) => [...ROOT, "products", "detail", id] as const,
   stock: [...ROOT, "stock"] as const,
+  googleFeed: [...ROOT, "google-feed"] as const,
   images: (id: number) => [...ROOT, "products", "detail", id, "images"] as const,
   refs: [...ROOT, "refs"] as const,
 };
@@ -69,6 +71,12 @@ export const lowStockQuery = (s: Pick<ListSearch, "page" | "size">) =>
         })
       ).data as components["schemas"]["PagedLowStockOut"],
   });
+
+export const googleFeedQuery = queryOptions({
+  queryKey: keys.googleFeed,
+  queryFn: async () =>
+    (await adminApi.GET("/api/admin/google-feed")).data as components["schemas"]["GoogleFeedOut"],
+});
 
 const ref = <const N extends string, T>(name: N, load: () => Promise<T>) =>
   queryOptions({ queryKey: [...keys.refs, name] as const, queryFn: load, staleTime: 5 * 60_000 });
