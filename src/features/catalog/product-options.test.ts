@@ -4,6 +4,7 @@ import {
   canAddToBasket,
   defaultColourId,
   findVariant,
+  initialSelection,
   type OptPhoto,
   type OptVariant,
   photosForColour,
@@ -164,5 +165,38 @@ describe("addLabel", () => {
   });
   it("offers to add an in-stock Variant", () => {
     expect(addLabel(v(1, 10, "S", 3), false)).toBe("Sepete ekle");
+  });
+});
+
+describe("initialSelection", () => {
+  const variants = [v(1, 10, "S", 0), v(2, 10, "M", 3), v(3, 20, "S", 5), v(4, 20, "M", 0)];
+
+  it("takes the colour and size a link names", () => {
+    expect(initialSelection(variants, { colour: 20, size: "M" })).toEqual({
+      colourId: 20,
+      size: "M",
+    });
+  });
+  it("keeps a sold-out Variant as chosen, so the page can say so", () => {
+    const pick = initialSelection(variants, { colour: 10, size: "S" });
+    expect(pick).toEqual({ colourId: 10, size: "S" });
+    expect(resolveSelection(variants, pick.colourId, pick.size).variant?.in_stock).toBe(false);
+  });
+  it("takes only the colour when no size is named", () => {
+    expect(initialSelection(variants, { colour: 20 })).toEqual({ colourId: 20, size: null });
+  });
+  it("falls back to the default colour for an unknown or missing colour", () => {
+    // 10 has the first in-stock Variant (id 2).
+    for (const wanted of [{ colour: 99 }, { colour: 99, size: "M" }, {}, { size: "M" }])
+      expect(initialSelection(variants, wanted).colourId).toBe(10);
+  });
+  it("drops a size the colour does not have", () => {
+    expect(initialSelection(variants, { colour: 20, size: "XL" })).toEqual({
+      colourId: 20,
+      size: null,
+    });
+  });
+  it("copes with a Product that has no Variants", () => {
+    expect(initialSelection([], { colour: 1, size: "M" })).toEqual({ colourId: null, size: null });
   });
 });
