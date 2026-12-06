@@ -25,6 +25,7 @@ import { Route as StorefrontSiparisTakipRouteImport } from './routes/_storefront
 import { Route as AdminAppRouteRouteImport } from './routes/admin/_app/route'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
+import { Route as FeedsGoogleDotxmlRouteImport } from './routes/feeds/google[.]xml'
 import { Route as StorefrontCustomerHesapRouteRouteImport } from './routes/_storefront/_customer/hesap/route'
 import { Route as StorefrontCollectionsSlugRouteImport } from './routes/_storefront/collections/$slug'
 import { Route as StorefrontHesapGirisRouteImport } from './routes/_storefront/hesap/giris'
@@ -172,6 +173,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
 const ApiSplatRoute = ApiSplatRouteImport.update({
   id: '/api/$',
   path: '/api/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedsGoogleDotxmlRoute = FeedsGoogleDotxmlRouteImport.update({
+  id: '/feeds/google.xml',
+  path: '/feeds/google.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StorefrontCustomerHesapRouteRoute =
@@ -573,6 +579,7 @@ export interface FileRoutesByFullPath {
   '/siparis-takip': typeof StorefrontSiparisTakipRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/$': typeof ApiSplatRoute
+  '/feeds/google.xml': typeof FeedsGoogleDotxmlRoute
   '/hesap': typeof StorefrontCustomerHesapRouteRouteWithChildren
   '/collections/$slug': typeof StorefrontCollectionsSlugRoute
   '/hesap/giris': typeof StorefrontHesapGirisRoute
@@ -659,6 +666,7 @@ export interface FileRoutesByTo {
   '/siparis-takip': typeof StorefrontSiparisTakipRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/$': typeof ApiSplatRoute
+  '/feeds/google.xml': typeof FeedsGoogleDotxmlRoute
   '/collections/$slug': typeof StorefrontCollectionsSlugRoute
   '/hesap/giris': typeof StorefrontHesapGirisRoute
   '/hesap/kayit': typeof StorefrontHesapKayitRoute
@@ -746,6 +754,7 @@ export interface FileRoutesById {
   '/_storefront/siparis-takip': typeof StorefrontSiparisTakipRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/$': typeof ApiSplatRoute
+  '/feeds/google.xml': typeof FeedsGoogleDotxmlRoute
   '/_storefront/': typeof StorefrontIndexRoute
   '/_storefront/_customer/hesap': typeof StorefrontCustomerHesapRouteRouteWithChildren
   '/_storefront/collections/$slug': typeof StorefrontCollectionsSlugRoute
@@ -835,6 +844,7 @@ export interface FileRouteTypes {
     | '/siparis-takip'
     | '/admin/login'
     | '/api/$'
+    | '/feeds/google.xml'
     | '/hesap'
     | '/collections/$slug'
     | '/hesap/giris'
@@ -921,6 +931,7 @@ export interface FileRouteTypes {
     | '/siparis-takip'
     | '/admin/login'
     | '/api/$'
+    | '/feeds/google.xml'
     | '/collections/$slug'
     | '/hesap/giris'
     | '/hesap/kayit'
@@ -1007,6 +1018,7 @@ export interface FileRouteTypes {
     | '/_storefront/siparis-takip'
     | '/admin/login'
     | '/api/$'
+    | '/feeds/google.xml'
     | '/_storefront/'
     | '/_storefront/_customer/hesap'
     | '/_storefront/collections/$slug'
@@ -1087,6 +1099,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiSplatRoute: typeof ApiSplatRoute
+  FeedsGoogleDotxmlRoute: typeof FeedsGoogleDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1201,6 +1214,13 @@ declare module '@tanstack/react-router' {
       path: '/api/$'
       fullPath: '/api/$'
       preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feeds/google.xml': {
+      id: '/feeds/google.xml'
+      path: '/feeds/google.xml'
+      fullPath: '/feeds/google.xml'
+      preLoaderRoute: typeof FeedsGoogleDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_storefront/_customer/hesap': {
@@ -1933,6 +1953,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiSplatRoute: ApiSplatRoute,
+  FeedsGoogleDotxmlRoute: FeedsGoogleDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
