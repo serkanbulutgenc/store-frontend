@@ -21,29 +21,57 @@ export function largestUrl(image: Sized, origin: string): string | undefined {
   return best.url.startsWith("http") ? best.url : absoluteUrl(origin, best.url);
 }
 
-/** schema.org `Product`: KDV-inclusive TRY price, availability from stock. */
+type DetailPhoto = ProductDetail["photos"][number];
+
+/** A Variant's colour photos, else the shared ones (no colour), else all of them. */
+function variantImages(photos: DetailPhoto[], colourId: number, origin: string): string[] {
+  const own = photos.filter((p) => p.colour_id === colourId || p.colour_id === null);
+  return (own.length ? own : photos)
+    .sort((a, b) => Number(a.colour_id === null) - Number(b.colour_id === null))
+    .map((p) => largestUrl(p, origin))
+    .filter((u): u is string => Boolean(u));
+}
+
+/**
+ * schema.org `ProductGroup` (Google's markup for a page with variants): one `Product` per
+ * Variant with its own SKU, link, colour, size and `Offer`. Prices are the KDV-inclusive current
+ * prices in TRY, so a Campaign shows here as in the Product feed's sale price; the group has the
+ * feed's group ID. No valid-until date or strikethrough price is sent (not verified).
+ */
 export function productJsonLd(product: ProductDetail, origin: string): Record<string, unknown> {
   const images = (product.photos.length ? product.photos : product.image ? [product.image] : [])
     .map((p) => largestUrl(p, origin))
     .filter((u): u is string => Boolean(u));
-  const sku = product.variants[0]?.sku;
   return {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "ProductGroup",
     name: product.title,
     description: metaDescription(descriptionExcerpt(product.description), product.title),
+    productGroupID: product.feed_group_id,
+    variesBy: ["https://schema.org/color", "https://schema.org/size"],
     ...(images.length ? { image: images } : {}),
-    ...(sku ? { sku } : {}),
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand.name } } : {}),
-    offers: {
-      "@type": "Offer",
-      url: absoluteUrl(origin, `/urun/${product.slug}`),
-      price: product.price,
-      priceCurrency: "TRY",
-      availability: product.sold_out
-        ? "https://schema.org/OutOfStock"
-        : "https://schema.org/InStock",
-    },
+    hasVariant: product.variants.map((v) => {
+      const own = variantImages([...product.photos], v.colour.id, origin);
+      const url = absoluteUrl(origin, v.path);
+      return {
+        "@type": "Product",
+        name: `${product.title} - ${v.colour.name}, ${v.size}`,
+        sku: v.sku,
+        ...(v.gtin ? { gtin: v.gtin } : {}),
+        color: v.colour.name,
+        size: v.size,
+        ...(own.length ? { image: own } : {}),
+        offers: {
+          "@type": "Offer",
+          url,
+          price: v.price,
+          priceCurrency: "TRY",
+          availability: v.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          itemCondition: "https://schema.org/NewCondition",
+        },
+      };
+    }),
   };
 }
 

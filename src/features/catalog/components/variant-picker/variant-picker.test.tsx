@@ -31,6 +31,7 @@ const variant = (id: number, colour: typeof red, size: string, available: number
   price: "100.00",
   shelf_price: "100.00",
   sku: `SKU-${id}`,
+  gtin: null,
   path: `/urun/keten-elbise?colour=${colour.id}&size=${size}`,
 });
 
@@ -41,6 +42,7 @@ const product: ProductDetail = {
   breadcrumbs: [],
   colours: [red, blue],
   description: "Uzun açıklama metni",
+  feed_group_id: "p1",
   fit_note: "Dar kalıp, bir beden büyük alın.",
   has_size_guide: true,
   is_hygiene: false,
