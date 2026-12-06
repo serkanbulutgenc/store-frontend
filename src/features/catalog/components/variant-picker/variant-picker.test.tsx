@@ -31,6 +31,7 @@ const variant = (id: number, colour: typeof red, size: string, available: number
   price: "100.00",
   shelf_price: "100.00",
   sku: `SKU-${id}`,
+  path: `/urun/keten-elbise?colour=${colour.id}&size=${size}`,
 });
 
 const product: ProductDetail = {

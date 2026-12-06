@@ -1750,6 +1750,11 @@ export interface components {
             /** In Stock */
             in_stock: boolean;
             /**
+             * Path
+             * @description The product page with this colour and size chosen.
+             */
+            path: string;
+            /**
              * Price
              * @example 349.90
              */

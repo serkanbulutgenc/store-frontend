@@ -69,6 +69,21 @@ export function defaultColourId(variants: OptVariant[]): number | null {
   return pick ? pick.colour.id : null;
 }
 
+/**
+ * The colour and size a product page opens with: the ones a link names, or the default colour.
+ * An unknown colour or a size the colour does not have is dropped, never an error, so an
+ * outdated link still opens the page. A sold-out Variant is kept as named.
+ */
+export function initialSelection(
+  variants: OptVariant[],
+  wanted: { colour?: number; size?: string },
+): { colourId: number | null; size: string | null } {
+  const known = variants.some((v) => v.colour.id === wanted.colour);
+  const colourId = known && wanted.colour !== undefined ? wanted.colour : defaultColourId(variants);
+  const hasSize = variants.some((v) => v.colour.id === colourId && v.size === wanted.size);
+  return { colourId, size: hasSize && wanted.size !== undefined ? wanted.size : null };
+}
+
 export function canAddToBasket(variant: OptVariant | undefined): boolean {
   return variant?.in_stock === true;
 }
