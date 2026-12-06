@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   FileSpreadsheet,
   GalleryVerticalEnd,
+  Globe,
   History,
   Home,
   Layers,
@@ -118,6 +119,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       { label: "Renkler", to: "/admin/colours", icon: Palette, permission: "manage_colours" },
       { label: "İçe aktar", to: "/admin/import", icon: Upload, permission: "import_catalogue" },
+      { label: "Google", to: "/admin/google-feed", icon: Globe, permission: "view_products" },
     ],
   },
   {

@@ -37,6 +37,7 @@ const product = {
   fit_note: "",
   gender: "" as const,
   age_group: "" as const,
+  keep_out_of_google: false,
 };
 
 describe("productFormSchema", () => {

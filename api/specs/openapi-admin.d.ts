@@ -1825,6 +1825,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/google-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Google Feed Listing
+         * @description The feed address, and the published Products left out of it or flagged.
+         */
+        get: operations["catalog_google_feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/home": {
         parameters: {
             query?: never;
@@ -5297,6 +5317,26 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["ExpiringRow"][];
         };
+        /** FeedFlagOut */
+        FeedFlagOut: {
+            /** Code */
+            code: string;
+            /** Skus */
+            skus: string[];
+        };
+        /** FeedRowOut */
+        FeedRowOut: {
+            /** Flags */
+            flags: components["schemas"]["FeedFlagOut"][];
+            /** Id */
+            id: number;
+            /** Left Out */
+            left_out: boolean;
+            /** Reasons */
+            reasons: string[];
+            /** Title */
+            title: string;
+        };
         /** FeesOut */
         FeesOut: {
             /**
@@ -5345,6 +5385,13 @@ export interface components {
             inherited: boolean;
             /** Path */
             path: string;
+        };
+        /** GoogleFeedOut */
+        GoogleFeedOut: {
+            /** Feed Url */
+            feed_url: string;
+            /** Products */
+            products: components["schemas"]["FeedRowOut"][];
         };
         /**
          * Group
@@ -6799,6 +6846,8 @@ export interface components {
              * @example 349.90
              */
             kdv_rate: string;
+            /** Keep Out Of Google */
+            keep_out_of_google: boolean;
             /** Low Stock Threshold */
             low_stock_threshold: number;
             /**
@@ -6845,6 +6894,8 @@ export interface components {
             gender?: components["schemas"]["Gender"] | null;
             /** Kdv Rate */
             kdv_rate?: number | string | null;
+            /** Keep Out Of Google */
+            keep_out_of_google?: boolean | null;
             /** Low Stock Threshold */
             low_stock_threshold?: number | null;
             /** Old Price */
@@ -11076,6 +11127,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoogleCategoryChoiceOut"][];
+                };
+            };
+        };
+    };
+    catalog_google_feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleFeedOut"];
                 };
             };
         };

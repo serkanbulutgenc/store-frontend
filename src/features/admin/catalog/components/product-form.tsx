@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { can, type Me } from "@/lib/api/me";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
-import { bind, Field, FormMessage } from "../../forms/field";
+import { bind, Field, FormMessage, SwitchField } from "../../forms/field";
 import { useDirtyGuard } from "../../forms/use-dirty-guard";
 import { AGE_GROUP_OPTIONS, GENDER_OPTIONS, inheritedAgeGroup, inheritedGender } from "../audience";
 import { categoryLabels } from "../labels";
@@ -33,6 +33,7 @@ const EMPTY: ProductFormValues = {
   product_class_id: "",
   gender: "",
   age_group: "",
+  keep_out_of_google: false,
   shelf_price: "",
   old_price: "",
   cost_price: "",
@@ -54,6 +55,7 @@ function toFormValues(p: ProductOut): ProductFormValues {
     product_class_id: String(p.product_class.id),
     gender: p.gender_inherited ? "" : (p.gender ?? ""),
     age_group: p.age_group_inherited ? "" : (p.age_group ?? ""),
+    keep_out_of_google: p.keep_out_of_google,
     shelf_price: p.shelf_price,
     old_price: p.old_price ?? "",
     cost_price: p.cost_price ?? "",
@@ -75,6 +77,7 @@ export const GENERAL_FIELDS: (keyof ProductFormValues)[] = [
   "product_class_id",
   "gender",
   "age_group",
+  "keep_out_of_google",
   "low_stock_threshold",
   "slug",
 ];
@@ -241,6 +244,17 @@ export function GeneralFields({ form, me, product }: FieldsProps) {
           </Field>
         )}
       </form.Field>
+      {product && (
+        <form.Field name="keep_out_of_google">
+          {(f) => (
+            <SwitchField
+              field={f}
+              label="Google'dan hariç tut"
+              hint="İşaretliyse ürün Google Merchant Center akışına girmez; mağazada satılmaya devam eder."
+            />
+          )}
+        </form.Field>
+      )}
       <form.Field name="low_stock_threshold">
         {(f) => (
           <Field
