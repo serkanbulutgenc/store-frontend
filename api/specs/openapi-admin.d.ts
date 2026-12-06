@@ -7876,6 +7876,11 @@ export interface components {
         VariantOut: {
             /** Barcode */
             barcode: string | null;
+            /**
+             * Barcode Is Valid Gtin
+             * @description Null without a barcode. A barcode that is not a valid GTIN is kept, but the Product feed will not send it.
+             */
+            barcode_is_valid_gtin: boolean | null;
             colour: components["schemas"]["ColourOut"];
             /** Id */
             id: number;
