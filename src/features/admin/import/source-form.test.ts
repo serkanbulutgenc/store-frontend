@@ -33,7 +33,7 @@ const nested: SourceForm = {
   default_product_class: null,
   overwrite: ["cost_price", "stock"],
   url: "",
-  fetch_schedule: "off",
+  fetch_every_hours: "",
 };
 
 describe("toBody", () => {
@@ -51,7 +51,7 @@ describe("toBody", () => {
       default_product_class: null,
       overwrite: ["cost_price", "stock"],
       url: "",
-      fetch_schedule: "off",
+      fetch_every_hours: null,
     });
   });
 
@@ -192,16 +192,18 @@ describe("sampleText", () => {
   });
 });
 
-describe("the fetch schedule in the body", () => {
+describe("the fetch period in the body", () => {
   const FEED = "https://sup.example/f.xml";
 
-  it("is sent with an address", () => {
-    expect(toBody({ ...nested, url: FEED, fetch_schedule: "hourly" }).fetch_schedule).toBe(
-      "hourly",
-    );
+  it("is sent as a number with an address", () => {
+    expect(toBody({ ...nested, url: FEED, fetch_every_hours: "6" }).fetch_every_hours).toBe(6);
   });
 
-  it("is off without an address, whatever was picked", () => {
-    expect(toBody({ ...nested, url: " ", fetch_schedule: "daily" }).fetch_schedule).toBe("off");
+  it("is off when left empty", () => {
+    expect(toBody({ ...nested, url: FEED, fetch_every_hours: "" }).fetch_every_hours).toBeNull();
+  });
+
+  it("is off without an address, whatever was typed", () => {
+    expect(toBody({ ...nested, url: " ", fetch_every_hours: "24" }).fetch_every_hours).toBeNull();
   });
 });

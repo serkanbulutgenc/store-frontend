@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { buttonVariants } from "@/components/ui/button";
+import { useState } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -9,7 +10,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { sourcesQuery } from "./queries";
+import { ConfirmDeleteDialog } from "../components/delete-confirm";
+import { sourcesQuery, useDeleteSource } from "./queries";
 import type { ImportSource } from "./source-form";
 import { hostOf, scheduleLabel } from "./source-form";
 
@@ -39,6 +41,8 @@ function LastScheduled({ run }: { run: NonNullable<ImportSource["last_scheduled_
 
 export function SourcesScreen() {
   const { data: sources } = useSuspenseQuery(sourcesQuery);
+  const remove = useDeleteSource();
+  const [doomed, setDoomed] = useState<ImportSource | null>(null);
   return (
     <div className="max-w-4xl space-y-4">
       <div className="flex items-start justify-between gap-4">
@@ -82,7 +86,7 @@ export function SourcesScreen() {
                 <TableCell>{SHAPE_LABEL[s.shape] ?? s.shape}</TableCell>
                 <TableCell className="font-mono text-xs">{s.item_path}</TableCell>
                 <TableCell>{hostOf(s.url ?? "") || "—"}</TableCell>
-                <TableCell>{scheduleLabel(s.fetch_schedule)}</TableCell>
+                <TableCell>{scheduleLabel(s.fetch_every_hours)}</TableCell>
                 <TableCell>
                   {s.last_scheduled_run ? <LastScheduled run={s.last_scheduled_run} /> : "—"}
                 </TableCell>
@@ -94,12 +98,29 @@ export function SourcesScreen() {
                   >
                     İçe aktar
                   </Link>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="ml-2"
+                    aria-label={`${s.name} sil`}
+                    onClick={() => setDoomed(s)}
+                  >
+                    Sil
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       )}
+      <ConfirmDeleteDialog
+        target={doomed && { key: doomed.id, name: doomed.name }}
+        title="XML kaynağını sil"
+        touches={doomed ? [`${doomed.linked_products} ürünle bağı`, "içe aktarma geçmişi"] : []}
+        note="Ürünler mağazada kalır. Aynı dosya için yeni bir kaynak açarsanız ürünler yalnızca barkodla eşleşir; barkodu olmayanlar ikinci kez oluşturulur."
+        run={() => remove.mutateAsync(doomed?.id as number)}
+        onClose={() => setDoomed(null)}
+      />
     </div>
   );
 }

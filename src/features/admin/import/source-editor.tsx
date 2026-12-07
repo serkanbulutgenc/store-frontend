@@ -19,8 +19,6 @@ import {
   itemCandidates,
   missingRequired,
   ROUNDINGS,
-  SCHEDULES,
-  type Schedule,
   type Shape,
   type SourceForm,
   type StockMode,
@@ -212,23 +210,22 @@ function EditorForm({
 
       <div className="space-y-1">
         <label htmlFor="source-schedule" className="block font-medium">
-          Otomatik getirme
+          Otomatik getirme aralığı (saat)
         </label>
-        <Select
+        <Input
           id="source-schedule"
-          value={form.url.trim() ? form.fetch_schedule : "off"}
+          inputMode="numeric"
+          maxLength={3}
+          className="max-w-32"
+          placeholder="Kapalı"
+          value={form.url.trim() ? form.fetch_every_hours : ""}
           disabled={!form.url.trim()}
-          onChange={(e) => update({ fetch_schedule: e.target.value as Schedule })}
-        >
-          {SCHEDULES.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </Select>
+          onChange={(e) => update({ fetch_every_hours: e.target.value.replace(/\D/g, "") })}
+        />
         <p className="text-muted-foreground">
-          Adres girilince seçilebilir. Otomatik getirme yalnızca var olan ürünleri günceller; yeni
-          ürünler siz inceleyene kadar bekler. Güvenlik freni burada da geçerlidir.
+          Adres girilince yazılabilir. 1 ile 168 saat arası; boş bırakılırsa kapalıdır; 24
+          yazarsanız günde bir getirilir. Otomatik getirme yalnızca var olan ürünleri günceller;
+          yeni ürünler siz inceleyene kadar bekler. Güvenlik freni burada da geçerlidir.
         </p>
       </div>
 

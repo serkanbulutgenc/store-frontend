@@ -115,6 +115,19 @@ export const useSaveSource = (id?: number) => {
   });
 };
 
+/** Deletes a source; a 409 says an import of it is still going. */
+export const useDeleteSource = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      await adminApi.DELETE("/api/admin/import-sources/{source_id}", {
+        params: { path: { source_id: id } },
+      });
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SOURCES, exact: true }),
+  });
+};
+
 /** Saves only the matches; the rest of the source is left as it is. */
 export const useSaveMatches = (id: number) => {
   const queryClient = useQueryClient();
