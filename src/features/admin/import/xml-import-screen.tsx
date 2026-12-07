@@ -199,6 +199,9 @@ function ItemNotes({ item, theirStock }: { item: PlannedItem; theirStock: boolea
         <p className="text-red-700">Açıklama kısaltıldı: 5000 karakteri aşıyordu.</p>
       )}
       {item.brand_is_new && <p>Yeni marka: {item.brand}</p>}
+      {item.photo_count > 0 && (
+        <p className="text-muted-foreground">{`${item.photo_count} fotoğraf indirilecek`}</p>
+      )}
       {stock.length > 0 && (
         <p className="text-muted-foreground">
           {theirStock ? "Onların stoğu (bilgi)" : "Girilecek stok"}:{" "}
@@ -232,7 +235,11 @@ function RunReport({
     <section className="space-y-3">
       <h2 className="font-semibold">İçe aktarma</h2>
       {!finished ? (
-        <p role="status">{`İçe aktarılıyor… ${run.done}/${run.total}`}</p>
+        <p role="status">
+          {run.done >= run.total
+            ? `Fotoğraflar indiriliyor… ${run.photos_done}/${run.photos_total}`
+            : `İçe aktarılıyor… ${run.done}/${run.total}`}
+        </p>
       ) : (
         <p role="status">
           {run.status === "failed" ? "İçe aktarma durdu. " : "Bitti. "}
@@ -255,6 +262,14 @@ function RunReport({
               <TableCell>
                 <div>{OUTCOME_LABEL[r.outcome] ?? r.outcome}</div>
                 {r.reason && <div className="text-xs text-red-700">{r.reason}</div>}
+                {(r.photos ?? 0) > 0 && (
+                  <div className="text-xs text-muted-foreground">{`${r.photos} fotoğraf eklendi`}</div>
+                )}
+                {(r.photo_problems ?? []).map((problem) => (
+                  <div key={problem} className="text-xs text-red-700">
+                    {problem}
+                  </div>
+                ))}
               </TableCell>
             </TableRow>
           ))}
