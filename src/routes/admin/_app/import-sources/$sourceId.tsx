@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { productClassesQuery } from "@/features/admin/catalog/queries";
 import { requirePermission } from "@/features/admin/guard";
 import { sourceQuery, storeFieldsQuery } from "@/features/admin/import/queries";
 import { SourceEditor } from "@/features/admin/import/source-editor";
@@ -8,6 +9,7 @@ export const Route = createFileRoute("/admin/_app/import-sources/$sourceId")({
   loader: ({ context, params }) =>
     Promise.all([
       context.queryClient.query(storeFieldsQuery),
+      context.queryClient.query(productClassesQuery),
       context.queryClient.query(sourceQuery(Number(params.sourceId))),
     ]),
   component: function EditSource() {

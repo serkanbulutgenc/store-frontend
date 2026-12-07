@@ -99,6 +99,7 @@ import { Route as AdminAppProductsProductIdRouteImport } from './routes/admin/_a
 import { Route as AdminAppProductsNewRouteImport } from './routes/admin/_app/products/new'
 import { Route as StorefrontCustomerHesapSiparislerIndexRouteImport } from './routes/_storefront/_customer/hesap/siparisler/index'
 import { Route as StorefrontCustomerHesapSiparislerNumberRouteImport } from './routes/_storefront/_customer/hesap/siparisler/$number'
+import { Route as AdminAppImportSourcesRunSourceIdRouteImport } from './routes/admin/_app/import-sources/run.$sourceId'
 import { Route as AdminAppProductClassesClassIdSizeGuideRouteImport } from './routes/admin/_app/product-classes/$classId_.size-guide'
 import { Route as AdminAppProductsProductIdPhotosRouteImport } from './routes/admin/_app/products/$productId_.photos'
 
@@ -579,6 +580,12 @@ const StorefrontCustomerHesapSiparislerNumberRoute =
     path: '/siparisler/$number',
     getParentRoute: () => StorefrontCustomerHesapRouteRoute,
   } as any)
+const AdminAppImportSourcesRunSourceIdRoute =
+  AdminAppImportSourcesRunSourceIdRouteImport.update({
+    id: '/import-sources/run/$sourceId',
+    path: '/import-sources/run/$sourceId',
+    getParentRoute: () => AdminAppRouteRoute,
+  } as any)
 const AdminAppProductClassesClassIdSizeGuideRoute =
   AdminAppProductClassesClassIdSizeGuideRouteImport.update({
     id: '/product-classes/$classId_/size-guide',
@@ -679,6 +686,7 @@ export interface FileRoutesByFullPath {
   '/admin/product-classes/': typeof AdminAppProductClassesIndexRoute
   '/admin/products/': typeof AdminAppProductsIndexRoute
   '/hesap/siparisler/$number': typeof StorefrontCustomerHesapSiparislerNumberRoute
+  '/admin/import-sources/run/$sourceId': typeof AdminAppImportSourcesRunSourceIdRoute
   '/admin/product-classes/$classId/size-guide': typeof AdminAppProductClassesClassIdSizeGuideRoute
   '/admin/products/$productId/photos': typeof AdminAppProductsProductIdPhotosRoute
   '/hesap/siparisler/': typeof StorefrontCustomerHesapSiparislerIndexRoute
@@ -768,6 +776,7 @@ export interface FileRoutesByTo {
   '/admin/product-classes': typeof AdminAppProductClassesIndexRoute
   '/admin/products': typeof AdminAppProductsIndexRoute
   '/hesap/siparisler/$number': typeof StorefrontCustomerHesapSiparislerNumberRoute
+  '/admin/import-sources/run/$sourceId': typeof AdminAppImportSourcesRunSourceIdRoute
   '/admin/product-classes/$classId/size-guide': typeof AdminAppProductClassesClassIdSizeGuideRoute
   '/admin/products/$productId/photos': typeof AdminAppProductsProductIdPhotosRoute
   '/hesap/siparisler': typeof StorefrontCustomerHesapSiparislerIndexRoute
@@ -863,6 +872,7 @@ export interface FileRoutesById {
   '/admin/_app/product-classes/': typeof AdminAppProductClassesIndexRoute
   '/admin/_app/products/': typeof AdminAppProductsIndexRoute
   '/_storefront/_customer/hesap/siparisler/$number': typeof StorefrontCustomerHesapSiparislerNumberRoute
+  '/admin/_app/import-sources/run/$sourceId': typeof AdminAppImportSourcesRunSourceIdRoute
   '/admin/_app/product-classes/$classId_/size-guide': typeof AdminAppProductClassesClassIdSizeGuideRoute
   '/admin/_app/products/$productId_/photos': typeof AdminAppProductsProductIdPhotosRoute
   '/_storefront/_customer/hesap/siparisler/': typeof StorefrontCustomerHesapSiparislerIndexRoute
@@ -956,6 +966,7 @@ export interface FileRouteTypes {
     | '/admin/product-classes/'
     | '/admin/products/'
     | '/hesap/siparisler/$number'
+    | '/admin/import-sources/run/$sourceId'
     | '/admin/product-classes/$classId/size-guide'
     | '/admin/products/$productId/photos'
     | '/hesap/siparisler/'
@@ -1045,6 +1056,7 @@ export interface FileRouteTypes {
     | '/admin/product-classes'
     | '/admin/products'
     | '/hesap/siparisler/$number'
+    | '/admin/import-sources/run/$sourceId'
     | '/admin/product-classes/$classId/size-guide'
     | '/admin/products/$productId/photos'
     | '/hesap/siparisler'
@@ -1139,6 +1151,7 @@ export interface FileRouteTypes {
     | '/admin/_app/product-classes/'
     | '/admin/_app/products/'
     | '/_storefront/_customer/hesap/siparisler/$number'
+    | '/admin/_app/import-sources/run/$sourceId'
     | '/admin/_app/product-classes/$classId_/size-guide'
     | '/admin/_app/products/$productId_/photos'
     | '/_storefront/_customer/hesap/siparisler/'
@@ -1785,6 +1798,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StorefrontCustomerHesapSiparislerNumberRouteImport
       parentRoute: typeof StorefrontCustomerHesapRouteRoute
     }
+    '/admin/_app/import-sources/run/$sourceId': {
+      id: '/admin/_app/import-sources/run/$sourceId'
+      path: '/import-sources/run/$sourceId'
+      fullPath: '/admin/import-sources/run/$sourceId'
+      preLoaderRoute: typeof AdminAppImportSourcesRunSourceIdRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
     '/admin/_app/product-classes/$classId_/size-guide': {
       id: '/admin/_app/product-classes/$classId_/size-guide'
       path: '/product-classes/$classId/size-guide'
@@ -1953,6 +1973,7 @@ interface AdminAppRouteRouteChildren {
   AdminAppPagesIndexRoute: typeof AdminAppPagesIndexRoute
   AdminAppProductClassesIndexRoute: typeof AdminAppProductClassesIndexRoute
   AdminAppProductsIndexRoute: typeof AdminAppProductsIndexRoute
+  AdminAppImportSourcesRunSourceIdRoute: typeof AdminAppImportSourcesRunSourceIdRoute
   AdminAppProductClassesClassIdSizeGuideRoute: typeof AdminAppProductClassesClassIdSizeGuideRoute
   AdminAppProductsProductIdPhotosRoute: typeof AdminAppProductsProductIdPhotosRoute
 }
@@ -2011,6 +2032,7 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppPagesIndexRoute: AdminAppPagesIndexRoute,
   AdminAppProductClassesIndexRoute: AdminAppProductClassesIndexRoute,
   AdminAppProductsIndexRoute: AdminAppProductsIndexRoute,
+  AdminAppImportSourcesRunSourceIdRoute: AdminAppImportSourcesRunSourceIdRoute,
   AdminAppProductClassesClassIdSizeGuideRoute:
     AdminAppProductClassesClassIdSizeGuideRoute,
   AdminAppProductsProductIdPhotosRoute: AdminAppProductsProductIdPhotosRoute,

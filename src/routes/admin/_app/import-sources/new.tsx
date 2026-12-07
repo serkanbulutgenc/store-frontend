@@ -1,11 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { productClassesQuery } from "@/features/admin/catalog/queries";
 import { requirePermission } from "@/features/admin/guard";
 import { storeFieldsQuery } from "@/features/admin/import/queries";
 import { SourceEditor } from "@/features/admin/import/source-editor";
 
 export const Route = createFileRoute("/admin/_app/import-sources/new")({
   beforeLoad: ({ context }) => requirePermission(context.me, "import_catalogue"),
-  loader: ({ context }) => context.queryClient.query(storeFieldsQuery),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.query(storeFieldsQuery),
+      context.queryClient.query(productClassesQuery),
+    ]),
   component: function NewSource() {
     const navigate = useNavigate();
     return (

@@ -37,6 +37,7 @@ export function SourcesScreen() {
               <TableHead>Kaynak</TableHead>
               <TableHead>Biçim</TableHead>
               <TableHead>Ürün öğesi</TableHead>
+              <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -53,6 +54,15 @@ export function SourcesScreen() {
                 </TableCell>
                 <TableCell>{SHAPE_LABEL[s.shape] ?? s.shape}</TableCell>
                 <TableCell className="font-mono text-xs">{s.item_path}</TableCell>
+                <TableCell>
+                  <Link
+                    to="/admin/import-sources/run/$sourceId"
+                    params={{ sourceId: String(s.id) }}
+                    className={buttonVariants({ variant: "outline" })}
+                  >
+                    İçe aktar
+                  </Link>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

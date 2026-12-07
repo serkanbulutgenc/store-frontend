@@ -79,8 +79,20 @@ const SAVED = {
     colour: "colour",
     size: "size",
   },
+  stock_mode: "theirs",
+  price_markup: null,
+  price_round: 1,
+  default_product_class: null,
+  category_matches: {},
+  colour_matches: {},
+  size_matches: {},
   updated_at: "2026-12-06T10:00:00Z",
 };
+
+const CLASSES = [
+  { id: 4, name: "Giyim", sizes: ["S", "M"] },
+  { id: 5, name: "Ayakkabı", sizes: ["40"] },
+];
 
 /** What the screen sent to the inspect endpoint, read out of its multipart body. */
 function inspected(call: number) {
@@ -107,7 +119,11 @@ function inspectAnswers(...answers: unknown[]) {
 
 async function show(sourceId?: number) {
   api.GET.mockImplementation(async (url: string) => ({
-    data: url.endsWith("/fields") ? STORE_FIELDS : SAVED,
+    data: url.endsWith("/fields")
+      ? STORE_FIELDS
+      : url.endsWith("/product-classes")
+        ? CLASSES
+        : SAVED,
   }));
   api.PATCH.mockResolvedValue({ data: SAVED });
   const onSaved = vi.fn();
@@ -213,6 +229,44 @@ describe("a new source", () => {
       variant_path: VARIANT,
       group_field: "",
       mapping: SAVED.mapping,
+      stock_mode: "theirs",
+      price_markup: null,
+      price_round: 1,
+      default_product_class: null,
+    });
+  });
+
+  it("saves the stock, price and class rules with the source", async () => {
+    inspectAnswers(ELEMENTS_ONLY, PRODUCT_FIELDS, WITH_VARIANTS);
+    const { user, onSaved } = await show();
+    await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
+    await user.upload(screen.getByLabelText("Örnek XML dosyası"), xml());
+    await user.selectOptions(await screen.findByLabelText("Ürün öğesi"), PRODUCT);
+    await user.selectOptions(await screen.findByLabelText("Varyant öğesi"), VARIANT);
+    await waitFor(() => expect(optionTexts(select(/^Renk/))).toContain("colour — Kırmızı · Mavi"));
+    for (const [label, value] of [
+      [/^Ürün kodu/, "@id"],
+      [/^Ürün adı/, "title"],
+      [/^Kategori/, "category"],
+      [/^Fiyat/, "price"],
+      [/^Varyant kodu/, "@sku"],
+      [/^Renk/, "colour"],
+      [/^Beden/, "size"],
+    ] as const) {
+      await user.selectOptions(select(label), value);
+    }
+    await user.selectOptions(select("Stok kaynağı"), "mine");
+    await user.type(screen.getByLabelText("Satış fiyatı çarpanı"), "1,35");
+    await user.selectOptions(select("Yuvarlama"), "5");
+    await user.selectOptions(select("Varsayılan ürün sınıfı"), "4");
+    await user.click(screen.getByRole("button", { name: "Kaydet" }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    const [, init] = api.POST.mock.calls.find((c) => c[0] === "/api/admin/import-sources") ?? [];
+    expect(init.body).toMatchObject({
+      stock_mode: "mine",
+      price_markup: "1.35",
+      price_round: 5,
+      default_product_class: 4,
     });
   });
 
