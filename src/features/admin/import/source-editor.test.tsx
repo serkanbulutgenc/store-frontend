@@ -223,6 +223,35 @@ describe("the address", () => {
     expect(body.url).toBe(TOKEN_URL);
   });
 
+  it("offers the schedule only once there is an address, off by default", async () => {
+    const { user } = await show();
+    const select = screen.getByLabelText("Otomatik getirme") as HTMLSelectElement;
+    expect(select.disabled).toBe(true);
+    expect(select.value).toBe("off");
+    await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
+    expect(select.disabled).toBe(false);
+    expect(Array.from(select.options).map((o) => o.text)).toEqual(["Kapalı", "Günlük", "Saatlik"]);
+  });
+
+  it("saves the chosen schedule, and off when the address is cleared again", async () => {
+    const { user } = await show();
+    await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
+    await user.selectOptions(screen.getByLabelText("Otomatik getirme"), "daily");
+    await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
+    const body = await submitBody(user);
+    expect(body.fetch_schedule).toBe("daily");
+  });
+
+  it("is saved off when the address was cleared after picking one", async () => {
+    const { user } = await show();
+    await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
+    await user.selectOptions(screen.getByLabelText("Otomatik getirme"), "hourly");
+    await user.clear(screen.getByLabelText("Adres"));
+    await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
+    const body = await submitBody(user);
+    expect(body.fetch_schedule).toBe("off");
+  });
+
   it("comes back masked when a saved source is edited", async () => {
     api.GET.mockImplementation(async (url: string) => ({
       data: url.endsWith("/fields")
@@ -345,6 +374,7 @@ describe("a new source", () => {
       default_product_class: null,
       overwrite: ["cost_price", "stock"],
       url: "",
+      fetch_schedule: "off",
     });
   });
 

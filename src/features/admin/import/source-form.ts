@@ -20,7 +20,17 @@ export type SourceForm = {
   default_product_class: number | null;
   overwrite: string[]; // what a re-import may overwrite
   url: string; // where "fetch now" reads the file; it may carry a token
+  fetch_schedule: Schedule; // how often the file is fetched by itself; needs an address
 };
+
+export type Schedule = "off" | "daily" | "hourly";
+export const SCHEDULES: { value: Schedule; label: string }[] = [
+  { value: "off", label: "Kapalı" },
+  { value: "daily", label: "Günlük" },
+  { value: "hourly", label: "Saatlik" },
+];
+export const scheduleLabel = (value: string) =>
+  SCHEDULES.find((s) => s.value === value)?.label ?? value;
 
 export type StockMode = "theirs" | "mine";
 export const ROUNDINGS = [1, 5, 10] as const;
@@ -38,6 +48,7 @@ export const emptyForm = (): SourceForm => ({
   default_product_class: null,
   overwrite: [],
   url: "",
+  fetch_schedule: "off",
 });
 
 export const toForm = (s: ImportSource): SourceForm => ({
@@ -53,6 +64,7 @@ export const toForm = (s: ImportSource): SourceForm => ({
   default_product_class: s.default_product_class ?? null,
   overwrite: [...s.overwrite],
   url: s.url ?? "",
+  fetch_schedule: (s.fetch_schedule as Schedule) ?? "off",
 });
 
 /** The API body: only what belongs to the chosen shape, blank mappings dropped. */
@@ -75,6 +87,8 @@ export function toBody(form: SourceForm) {
     default_product_class: form.default_product_class,
     overwrite: form.overwrite,
     url: form.url.trim(),
+    // Without an address nothing can be fetched, so the schedule is off whatever was picked.
+    fetch_schedule: form.url.trim() ? form.fetch_schedule : "off",
   };
 }
 

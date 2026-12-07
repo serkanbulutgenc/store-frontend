@@ -33,6 +33,7 @@ const nested: SourceForm = {
   default_product_class: null,
   overwrite: ["cost_price", "stock"],
   url: "",
+  fetch_schedule: "off",
 };
 
 describe("toBody", () => {
@@ -50,6 +51,7 @@ describe("toBody", () => {
       default_product_class: null,
       overwrite: ["cost_price", "stock"],
       url: "",
+      fetch_schedule: "off",
     });
   });
 
@@ -187,5 +189,19 @@ describe("sampleText", () => {
   it("joins the samples", () => {
     expect(sampleText(["a", "b"])).toBe("a · b");
     expect(sampleText([])).toBe("");
+  });
+});
+
+describe("the fetch schedule in the body", () => {
+  const FEED = "https://sup.example/f.xml";
+
+  it("is sent with an address", () => {
+    expect(toBody({ ...nested, url: FEED, fetch_schedule: "hourly" }).fetch_schedule).toBe(
+      "hourly",
+    );
+  });
+
+  it("is off without an address, whatever was picked", () => {
+    expect(toBody({ ...nested, url: " ", fetch_schedule: "daily" }).fetch_schedule).toBe("off");
   });
 });

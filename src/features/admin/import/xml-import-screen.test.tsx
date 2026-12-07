@@ -430,6 +430,21 @@ async function fetchNow() {
   return user;
 }
 
+describe("new items waiting after a scheduled fetch", () => {
+  it("says how many wait for review", async () => {
+    sourceState = { waiting_new: 4 };
+    mount();
+    expect(await screen.findByText(/4 yeni ürün inceleme bekliyor/)).toBeTruthy();
+  });
+
+  it("says nothing when none wait", async () => {
+    sourceState = { waiting_new: 0 };
+    mount();
+    await screen.findByLabelText("XML dosyası");
+    expect(screen.queryByText(/inceleme bekliyor/)).toBeNull();
+  });
+});
+
 describe("fetching from the address", () => {
   it("offers no fetch for a source without an address", async () => {
     const user = mount();

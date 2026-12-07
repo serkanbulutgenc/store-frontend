@@ -19,6 +19,8 @@ import {
   itemCandidates,
   missingRequired,
   ROUNDINGS,
+  SCHEDULES,
+  type Schedule,
   type Shape,
   type SourceForm,
   type StockMode,
@@ -207,6 +209,28 @@ function EditorForm({
       </div>
 
       <AddressField value={form.url} onChange={(url) => update({ url })} />
+
+      <div className="space-y-1">
+        <label htmlFor="source-schedule" className="block font-medium">
+          Otomatik getirme
+        </label>
+        <Select
+          id="source-schedule"
+          value={form.url.trim() ? form.fetch_schedule : "off"}
+          disabled={!form.url.trim()}
+          onChange={(e) => update({ fetch_schedule: e.target.value as Schedule })}
+        >
+          {SCHEDULES.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </Select>
+        <p className="text-muted-foreground">
+          Adres girilince seçilebilir. Otomatik getirme yalnızca var olan ürünleri günceller; yeni
+          ürünler siz inceleyene kadar bekler. Güvenlik freni burada da geçerlidir.
+        </p>
+      </div>
 
       <div className="space-y-1">
         <label htmlFor="source-shape" className="block font-medium">

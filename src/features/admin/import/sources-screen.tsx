@@ -10,9 +10,32 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { sourcesQuery } from "./queries";
-import { hostOf } from "./source-form";
+import type { ImportSource } from "./source-form";
+import { hostOf, scheduleLabel } from "./source-form";
 
 const SHAPE_LABEL: Record<string, string> = { nested: "İç içe", flat: "Düz" };
+
+const RESULT: Record<string, string> = {
+  done: "Tamamlandı",
+  failed: "Başarısız",
+  stopped: "Güvenlik freni durdurdu",
+  running: "Sürüyor",
+  queued: "Sırada",
+};
+
+function LastScheduled({ run }: { run: NonNullable<ImportSource["last_scheduled_run"]> }) {
+  const bad = run.status === "failed" || run.status === "stopped";
+  return (
+    <div>
+      <span className={bad ? "font-medium text-red-700" : undefined}>
+        {RESULT[run.status] ?? run.status}
+      </span>
+      <span className="ml-2 text-xs text-muted-foreground">
+        {new Date(run.created_at).toLocaleString("tr-TR")}
+      </span>
+    </div>
+  );
+}
 
 export function SourcesScreen() {
   const { data: sources } = useSuspenseQuery(sourcesQuery);
@@ -39,6 +62,8 @@ export function SourcesScreen() {
               <TableHead>Biçim</TableHead>
               <TableHead>Ürün öğesi</TableHead>
               <TableHead>Adres</TableHead>
+              <TableHead>Otomatik getirme</TableHead>
+              <TableHead>Son otomatik getirme</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -57,6 +82,10 @@ export function SourcesScreen() {
                 <TableCell>{SHAPE_LABEL[s.shape] ?? s.shape}</TableCell>
                 <TableCell className="font-mono text-xs">{s.item_path}</TableCell>
                 <TableCell>{hostOf(s.url ?? "") || "—"}</TableCell>
+                <TableCell>{scheduleLabel(s.fetch_schedule)}</TableCell>
+                <TableCell>
+                  {s.last_scheduled_run ? <LastScheduled run={s.last_scheduled_run} /> : "—"}
+                </TableCell>
                 <TableCell>
                   <Link
                     to="/admin/import-sources/run/$sourceId"
