@@ -1,0 +1,223 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Suspense } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { XmlImportScreen } from "./xml-import-screen";
+
+const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn() }));
+vi.mock("@/lib/api/clients", () => ({ adminApi: api }));
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: { children: React.ReactNode }) => <a href="/x">{children}</a>,
+}));
+
+const SOURCE = {
+  id: 7,
+  name: "Tedarikçi A",
+  stock_mode: "theirs",
+  category_matches: { "Kadın > Elbise": { category: 1, product_class: null } },
+  colour_matches: {},
+  size_matches: {},
+};
+const CATEGORIES = [
+  { id: 1, name: "Elbise", parent_id: null, slug: "elbise" },
+  { id: 2, name: "Gömlek", parent_id: null, slug: "gomlek" },
+];
+const COLOURS = [
+  { id: 5, name: "Kırmızı", is_active: true },
+  { id: 6, name: "Mavi", is_active: true },
+];
+const CLASSES = [{ id: 4, name: "Giyim", sizes: ["S", "M", "L"] }];
+
+const variant = (code: string, colour: string, size: string, stock: number | null) => ({
+  code,
+  colour,
+  size,
+  barcode: null,
+  barcode_exists: false,
+  file_stock: stock,
+  stock_applies: false,
+  price: null,
+});
+const planned = (over: Record<string, unknown>) => ({
+  code: "P1",
+  title: "Yazlık Elbise",
+  status: "new",
+  reasons: [],
+  category: "Elbise",
+  product_class: "Giyim",
+  price: "199.90",
+  brand: "Moda",
+  brand_is_new: true,
+  description: "",
+  description_cut: false,
+  variants: [variant("P1-K-M", "Kırmızı", "M", 5)],
+  ...over,
+});
+const PREVIEW = {
+  counts: { new: 2, linked: 0, known: 0, skipped: 1 },
+  values: {
+    categories: [{ value: "Erkek > Gömlek", count: 1, matched: false }],
+    colours: [{ value: "Mavi", count: 1, matched: false }],
+    sizes: [{ value: "Medium", count: 2, matched: false }],
+  },
+  items: [
+    planned({}),
+    planned({ code: "P2", title: "Keten Gömlek", description_cut: true, price: "149.50" }),
+    planned({
+      code: "P3",
+      title: "Pantolon",
+      status: "skipped",
+      reasons: ["Kategori eşlenmedi: Erkek > Gömlek."],
+    }),
+  ],
+};
+const RUN_DONE = {
+  id: 11,
+  status: "done",
+  done: 2,
+  total: 2,
+  created_at: "2026-12-07T10:00:00Z",
+  finished_at: "2026-12-07T10:00:05Z",
+  results: [
+    { code: "P1", title: "Yazlık Elbise", outcome: "created", reason: "" },
+    {
+      code: "P2",
+      title: "Keten Gömlek",
+      outcome: "failed",
+      reason: "Bu barkod zaten kullanılıyor.",
+    },
+  ],
+};
+
+function route(url: string) {
+  if (url.endsWith("/categories")) return CATEGORIES;
+  if (url.endsWith("/colours")) return COLOURS;
+  if (url.endsWith("/product-classes")) return CLASSES;
+  if (url.includes("/runs/")) return RUN_DONE;
+  return SOURCE;
+}
+
+async function show() {
+  api.GET.mockImplementation(async (url: string) => ({ data: route(url) }));
+  api.PATCH.mockResolvedValue({ data: SOURCE });
+  api.POST.mockImplementation(async (url: string) => ({
+    data: url.endsWith("/runs") ? { ...RUN_DONE, status: "queued", results: [] } : PREVIEW,
+  }));
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Suspense>
+        <XmlImportScreen sourceId={7} />
+      </Suspense>
+    </QueryClientProvider>,
+  );
+  const user = userEvent.setup();
+  await user.upload(
+    await screen.findByLabelText("XML dosyası"),
+    new File(["<a/>"], "tedarik.xml", { type: "text/xml" }),
+  );
+  await screen.findByText("Yazlık Elbise");
+  return user;
+}
+
+const posted = (suffix: string) => api.POST.mock.calls.filter((c) => c[0].endsWith(suffix));
+const sentForm = (suffix: string): FormData => {
+  const init = posted(suffix)[0]?.[1] as { bodySerializer: () => FormData };
+  return init.bodySerializer();
+};
+const row = (title: string) => screen.getByText(title).closest("tr") as HTMLElement;
+
+beforeEach(() => vi.clearAllMocks());
+afterEach(cleanup);
+
+describe("the preview", () => {
+  it("sends the file and lists each item with its status, price and reason", async () => {
+    await show();
+    expect(posted("/preview")).toHaveLength(1);
+    expect(within(row("Yazlık Elbise")).getByText("Yeni")).toBeTruthy();
+    expect(within(row("Yazlık Elbise")).getByText(/199\.90/)).toBeTruthy();
+    expect(within(row("Pantolon")).getByText("Atlanır")).toBeTruthy();
+    expect(within(row("Pantolon")).getByText(/Kategori eşlenmedi/)).toBeTruthy();
+  });
+
+  it("flags a cut description and a new brand, and shows their stock as information", async () => {
+    await show();
+    expect(within(row("Keten Gömlek")).getByText(/Açıklama kısaltıldı/)).toBeTruthy();
+    expect(within(row("Yazlık Elbise")).getByText(/Yeni marka: Moda/)).toBeTruthy();
+    expect(within(row("Yazlık Elbise")).getByText(/Onların stoğu.*Kırmızı M: 5/)).toBeTruthy();
+  });
+
+  it("offers a checkbox only on items that can be brought in", async () => {
+    await show();
+    expect(within(row("Yazlık Elbise")).getByRole("checkbox")).toBeTruthy();
+    expect(within(row("Pantolon")).queryByRole("checkbox")).toBeNull();
+  });
+});
+
+describe("matching the file's values", () => {
+  it("lists only the values that are not matched yet", async () => {
+    await show();
+    expect(screen.getByText(/Erkek > Gömlek/, { selector: "label" })).toBeTruthy();
+    expect(screen.getByText(/Mavi/, { selector: "label" })).toBeTruthy();
+    expect(screen.getByText(/Medium/, { selector: "label" })).toBeTruthy();
+    expect(screen.queryByText(/Kadın > Elbise/)).toBeNull();
+  });
+
+  it("saves the picks together with the saved matches, then previews the file again", async () => {
+    const user = await show();
+    await user.selectOptions(screen.getByLabelText(/Kategori: Erkek > Gömlek/), "2");
+    await user.selectOptions(screen.getByLabelText(/Renk: Mavi/), "6");
+    await user.selectOptions(screen.getByLabelText(/Beden: Medium/), "M");
+    await user.click(screen.getByRole("button", { name: "Eşleşmeleri kaydet" }));
+    await waitFor(() => expect(api.PATCH).toHaveBeenCalled());
+    expect(api.PATCH.mock.calls[0]?.[1].body).toEqual({
+      category_matches: {
+        "Kadın > Elbise": { category: 1, product_class: null },
+        "Erkek > Gömlek": { category: 2, product_class: null },
+      },
+      colour_matches: { Mavi: 6 },
+      size_matches: { Medium: "M" },
+    });
+    await waitFor(() => expect(posted("/preview")).toHaveLength(2));
+  });
+});
+
+describe("bringing items in", () => {
+  it("starts with nothing ticked and cannot import until something is", async () => {
+    await show();
+    const button = screen.getByRole("button", { name: /^İçe aktar/ }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toContain("(0)");
+  });
+
+  it("select-all ticks what can be brought in and the import sends those codes", async () => {
+    const user = await show();
+    await user.click(screen.getByLabelText("Hepsini seç"));
+    const button = screen.getByRole("button", { name: /^İçe aktar/ });
+    expect(button.textContent).toContain("(2)");
+    await user.click(button);
+    await waitFor(() => expect(posted("/runs")).toHaveLength(1));
+    const form = sentForm("/runs");
+    expect(form.getAll("codes")).toEqual(["P1", "P2"]);
+    expect((form.get("file") as File).name).toBe("tedarik.xml");
+  });
+
+  it("only the ticked item is sent when one is ticked", async () => {
+    const user = await show();
+    await user.click(within(row("Keten Gömlek")).getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: /^İçe aktar/ }));
+    await waitFor(() => expect(posted("/runs")).toHaveLength(1));
+    const form = sentForm("/runs");
+    expect(form.getAll("codes")).toEqual(["P2"]);
+  });
+
+  it("reports what happened to each item, with the reason for a failure", async () => {
+    const user = await show();
+    await user.click(screen.getByLabelText("Hepsini seç"));
+    await user.click(screen.getByRole("button", { name: /^İçe aktar/ }));
+    expect(await screen.findByText(/1 taslak olarak açıldı/)).toBeTruthy();
+    expect(screen.getByText(/1 hata/)).toBeTruthy();
+    expect(screen.getByText("Bu barkod zaten kullanılıyor.")).toBeTruthy();
+  });
+});

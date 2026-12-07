@@ -14,7 +14,14 @@ export type SourceForm = {
   variant_path: string;
   group_field: string;
   mapping: Record<string, string>;
+  stock_mode: StockMode;
+  price_markup: string; // "" means the file's price as it is
+  price_round: number;
+  default_product_class: number | null;
 };
+
+export type StockMode = "theirs" | "mine";
+export const ROUNDINGS = [1, 5, 10] as const;
 
 export const emptyForm = (): SourceForm => ({
   name: "",
@@ -23,6 +30,10 @@ export const emptyForm = (): SourceForm => ({
   variant_path: "",
   group_field: "",
   mapping: {},
+  stock_mode: "theirs",
+  price_markup: "",
+  price_round: 1,
+  default_product_class: null,
 });
 
 export const toForm = (s: ImportSource): SourceForm => ({
@@ -32,6 +43,10 @@ export const toForm = (s: ImportSource): SourceForm => ({
   variant_path: s.variant_path,
   group_field: s.group_field,
   mapping: { ...s.mapping },
+  stock_mode: s.stock_mode as StockMode,
+  price_markup: s.price_markup ?? "",
+  price_round: s.price_round,
+  default_product_class: s.default_product_class ?? null,
 });
 
 /** The API body: only what belongs to the chosen shape, blank mappings dropped. */
@@ -48,6 +63,10 @@ export function toBody(form: SourceForm) {
     variant_path: nested ? form.variant_path : "",
     group_field: nested ? "" : form.group_field,
     mapping,
+    stock_mode: form.stock_mode,
+    price_markup: form.price_markup.trim().replace(",", ".") || null,
+    price_round: form.price_round,
+    default_product_class: form.default_product_class,
   };
 }
 

@@ -26,6 +26,10 @@ const nested: SourceForm = {
   variant_path: "/catalog/products/product/variants/variant",
   group_field: "stale",
   mapping: { product_code: "@id", title: "title", brand: "  ", colour: "colour" },
+  stock_mode: "theirs",
+  price_markup: "",
+  price_round: 1,
+  default_product_class: null,
 };
 
 describe("toBody", () => {
@@ -37,6 +41,26 @@ describe("toBody", () => {
       variant_path: "/catalog/products/product/variants/variant",
       group_field: "",
       mapping: { product_code: "@id", title: "title", colour: "colour" },
+      stock_mode: "theirs",
+      price_markup: null,
+      price_round: 1,
+      default_product_class: null,
+    });
+  });
+
+  it("sends the rules: a markup with a comma becomes a decimal, blank means none", () => {
+    const rules = toBody({
+      ...nested,
+      stock_mode: "mine",
+      price_markup: " 1,35 ",
+      price_round: 5,
+      default_product_class: 4,
+    });
+    expect(rules).toMatchObject({
+      stock_mode: "mine",
+      price_markup: "1.35",
+      price_round: 5,
+      default_product_class: 4,
     });
   });
 

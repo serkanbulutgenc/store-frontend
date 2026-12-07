@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { ApiError } from "@/lib/api/errors";
+import { productClassesQuery } from "../catalog/queries";
 import { sourceQuery, storeFieldsQuery, useInspectXml, useSaveSource } from "./queries";
 import {
   choicesFor,
@@ -11,8 +12,10 @@ import {
   type ImportSource,
   itemCandidates,
   missingRequired,
+  ROUNDINGS,
   type Shape,
   type SourceForm,
+  type StockMode,
   type StoreField,
   sampleText,
   toBody,
@@ -98,6 +101,7 @@ function EditorForm({
   onSaved: (source: ImportSource) => void;
 }) {
   const { data: fields } = useSuspenseQuery(storeFieldsQuery);
+  const { data: classes } = useSuspenseQuery(productClassesQuery);
   const [form, setForm] = useState(initial);
   const [file, setFile] = useState<File | null>(null);
   const [inspection, setInspection] = useState<XmlInspection | null>(null);
@@ -260,6 +264,76 @@ function EditorForm({
       <section className="space-y-3">
         <h2 className="font-semibold">Varyant alanları</h2>
         <div className="grid gap-4 sm:grid-cols-2">{rows("variant")}</div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-semibold">Kurallar</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1">
+            <label htmlFor="rule-stock" className="block font-medium">
+              Stok kaynağı
+            </label>
+            <Select
+              id="rule-stock"
+              value={form.stock_mode}
+              onChange={(e) => update({ stock_mode: e.target.value as StockMode })}
+            >
+              <option value="theirs">Onların stoğu (yalnızca bilgi olarak gösterilir)</option>
+              <option value="mine">Benim stoğum (mağaza stoğunu dosya belirler)</option>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="rule-class" className="block font-medium">
+              Varsayılan ürün sınıfı
+            </label>
+            <Select
+              id="rule-class"
+              value={form.default_product_class ?? ""}
+              onChange={(e) =>
+                update({ default_product_class: e.target.value ? Number(e.target.value) : null })
+              }
+            >
+              <option value="">Seçilmedi</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="rule-markup" className="block font-medium">
+              Satış fiyatı çarpanı
+            </label>
+            <Input
+              id="rule-markup"
+              inputMode="decimal"
+              placeholder="Boş: dosyadaki fiyat"
+              value={form.price_markup}
+              onChange={(e) => update({ price_markup: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="rule-round" className="block font-medium">
+              Yuvarlama
+            </label>
+            <Select
+              id="rule-round"
+              value={form.price_round}
+              onChange={(e) => update({ price_round: Number(e.target.value) })}
+            >
+              {ROUNDINGS.map((r) => (
+                <option key={r} value={r}>
+                  {`En yakın ${r} TL`}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </div>
+        <span className="block text-muted-foreground">
+          Çarpan girilirse satış fiyatı dosyadaki fiyat × çarpandır ve yuvarlanır; boşsa dosyadaki
+          fiyat aynen kullanılır.
+        </span>
       </section>
 
       {missing.length > 0 && <p className="text-muted-foreground">Eksik: {missing.join(", ")}</p>}
