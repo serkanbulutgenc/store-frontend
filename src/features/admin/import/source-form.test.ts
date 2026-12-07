@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   choicesFor,
   emptyForm,
+  hostOf,
   itemCandidates,
   missingRequired,
   type SourceForm,
@@ -31,6 +32,7 @@ const nested: SourceForm = {
   price_round: 1,
   default_product_class: null,
   overwrite: ["cost_price", "stock"],
+  url: "",
 };
 
 describe("toBody", () => {
@@ -47,7 +49,15 @@ describe("toBody", () => {
       price_round: 1,
       default_product_class: null,
       overwrite: ["cost_price", "stock"],
+      url: "",
     });
+  });
+
+  it("sends the address trimmed, and an empty one when there is none", () => {
+    expect(toBody({ ...nested, url: "  https://sup.example/f.xml?token=abc " }).url).toBe(
+      "https://sup.example/f.xml?token=abc",
+    );
+    expect(toBody({ ...nested, url: "  " }).url).toBe("");
   });
 
   it("sends the rules: a markup with a comma becomes a decimal, blank means none", () => {
@@ -70,6 +80,14 @@ describe("toBody", () => {
     const body = toBody({ ...nested, shape: "flat", group_field: "model" });
     expect(body.variant_path).toBe("");
     expect(body.group_field).toBe("model");
+  });
+});
+
+describe("hostOf", () => {
+  it("keeps only the host: the rest of an address may carry a token", () => {
+    expect(hostOf("https://user:pw@sup.example:443/a/b.xml?token=abc#x")).toBe("sup.example");
+    expect(hostOf("")).toBe("");
+    expect(hostOf("not a url")).toBe("");
   });
 });
 

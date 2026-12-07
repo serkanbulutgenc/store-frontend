@@ -2181,6 +2181,49 @@ export interface paths {
         patch: operations["catalog_update_import_source"];
         trace?: never;
     };
+    "/api/admin/import-sources/{source_id}/fetch/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Import Fetch
+         * @description The preview of the file read from the source's address. Writes nothing.
+         */
+        post: operations["catalog_preview_import_fetch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/{source_id}/fetch/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Import Run Fetch
+         * @description Read the file again from the source's address, then run it as an upload would.
+         *
+         *     Nothing carries over from the preview: the file is fetched and planned afresh, and a
+         *     failed fetch creates no run.
+         */
+        post: operations["catalog_start_import_run_fetch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/import-sources/{source_id}/preview": {
         parameters: {
             query?: never;
@@ -5898,6 +5941,11 @@ export interface components {
              */
             stock_mode: string;
             /**
+             * Url
+             * @default
+             */
+            url: string;
+            /**
              * Variant Path
              * @default
              */
@@ -5946,6 +5994,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Url */
+            url: string;
             /** Variant Path */
             variant_path: string;
         };
@@ -5985,6 +6035,8 @@ export interface components {
             } | null;
             /** Stock Mode */
             stock_mode?: string | null;
+            /** Url */
+            url?: string | null;
             /** Variant Path */
             variant_path?: string | null;
         };
@@ -12273,6 +12325,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportSourceOut"];
+                };
+            };
+        };
+    };
+    catalog_preview_import_fetch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+        };
+    };
+    catalog_start_import_run_fetch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** Codes */
+                    codes?: string[] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRunOut"];
                 };
             };
         };

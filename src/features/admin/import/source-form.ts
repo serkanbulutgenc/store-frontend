@@ -19,6 +19,7 @@ export type SourceForm = {
   price_round: number;
   default_product_class: number | null;
   overwrite: string[]; // what a re-import may overwrite
+  url: string; // where "fetch now" reads the file; it may carry a token
 };
 
 export type StockMode = "theirs" | "mine";
@@ -36,6 +37,7 @@ export const emptyForm = (): SourceForm => ({
   price_round: 1,
   default_product_class: null,
   overwrite: [],
+  url: "",
 });
 
 export const toForm = (s: ImportSource): SourceForm => ({
@@ -50,6 +52,7 @@ export const toForm = (s: ImportSource): SourceForm => ({
   price_round: s.price_round,
   default_product_class: s.default_product_class ?? null,
   overwrite: [...s.overwrite],
+  url: s.url ?? "",
 });
 
 /** The API body: only what belongs to the chosen shape, blank mappings dropped. */
@@ -71,6 +74,7 @@ export function toBody(form: SourceForm) {
     price_round: form.price_round,
     default_product_class: form.default_product_class,
     overwrite: form.overwrite,
+    url: form.url.trim(),
   };
 }
 
@@ -115,3 +119,12 @@ export const variantCandidates = (elements: XmlElement[], itemPath: string) =>
   itemPath ? elements.filter((e) => e.path.startsWith(`${itemPath}/`)) : [];
 
 export const sampleText = (samples: string[]) => samples.join(" · ");
+
+/** The host of an address, for lists: the rest of it may carry a token and is never shown there. */
+export function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
+}

@@ -158,6 +158,106 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+type User = ReturnType<typeof userEvent.setup>;
+
+/** Maps the required fields from a sample file and presses Kaydet. */
+async function fillAndSave(user: User, saveError?: Error) {
+  inspectAnswers(ELEMENTS_ONLY, PRODUCT_FIELDS, WITH_VARIANTS);
+  if (saveError) {
+    const answer = api.POST.getMockImplementation();
+    api.POST.mockImplementation(async (url: string, init: unknown) => {
+      if (url === "/api/admin/import-sources") throw saveError;
+      return answer?.(url, init);
+    });
+  }
+  await user.upload(screen.getByLabelText("Örnek XML dosyası"), xml());
+  await user.selectOptions(await screen.findByLabelText("Ürün öğesi"), PRODUCT);
+  await user.selectOptions(await screen.findByLabelText("Varyant öğesi"), VARIANT);
+  await waitFor(() => expect(optionTexts(select(/^Renk/))).toContain("colour — Kırmızı · Mavi"));
+  for (const [label, value] of [
+    [/^Ürün kodu/, "@id"],
+    [/^Ürün adı \*/, "title"],
+    [/^Kategori/, "category"],
+    [/^Fiyat/, "price"],
+    [/^Varyant kodu/, "@sku"],
+    [/^Renk/, "colour"],
+    [/^Beden/, "size"],
+  ] as const) {
+    await user.selectOptions(select(label), value);
+  }
+  await user.click(screen.getByRole("button", { name: "Kaydet" }));
+}
+
+/** The body the editor posted when saved. */
+async function submitBody(user: User) {
+  await fillAndSave(user);
+  await waitFor(() =>
+    expect(api.POST.mock.calls.some((c) => c[0] === "/api/admin/import-sources")).toBe(true),
+  );
+  return api.POST.mock.calls.find((c) => c[0] === "/api/admin/import-sources")?.[1].body;
+}
+
+describe("the address", () => {
+  const TOKEN_URL = "https://sup.example/export.xml?token=s3cr3t";
+
+  it("is masked until the Owner chooses to show it", async () => {
+    const { user } = await show();
+    const input = screen.getByLabelText("Adres") as HTMLInputElement;
+    expect(input.type).toBe("password");
+    await user.click(screen.getByRole("button", { name: "Göster" }));
+    expect(input.type).toBe("text");
+    await user.click(screen.getByRole("button", { name: "Gizle" }));
+    expect(input.type).toBe("password");
+  });
+
+  it("has no username or password fields", async () => {
+    await show();
+    expect(screen.queryByLabelText(/kullanıcı adı|parola|şifre/i)).toBeNull();
+  });
+
+  it("is saved with the source", async () => {
+    const { user } = await show();
+    await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
+    await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
+    const body = await submitBody(user);
+    expect(body.url).toBe(TOKEN_URL);
+  });
+
+  it("comes back masked when a saved source is edited", async () => {
+    api.GET.mockImplementation(async (url: string) => ({
+      data: url.endsWith("/fields")
+        ? STORE_FIELDS
+        : url.endsWith("/product-classes")
+          ? CLASSES
+          : url.endsWith("/overwritable")
+            ? OVERWRITABLE
+            : { ...SAVED, url: TOKEN_URL },
+    }));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Suspense>
+          <SourceEditor sourceId={7} onSaved={vi.fn()} />
+        </Suspense>
+      </QueryClientProvider>,
+    );
+    const input = (await screen.findByLabelText("Adres")) as HTMLInputElement;
+    expect(input.type).toBe("password");
+    expect(input.value).toBe(TOKEN_URL);
+    expect(screen.queryByText(TOKEN_URL)).toBeNull();
+  });
+
+  it("shows a refusal from the API without repeating the address", async () => {
+    const { user } = await show();
+    await user.type(screen.getByLabelText("Adres"), "ftp://x/y");
+    await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
+    await fillAndSave(
+      user,
+      new ApiError(422, "unprocessable", "Adres geçerli bir http(s) bağlantısı değil."),
+    );
+    expect(await screen.findByText(/geçerli bir http\(s\) bağlantısı değil/)).toBeTruthy();
+  });
+});
+
 describe("a new source", () => {
   it("marks the required fields and says what is still missing", async () => {
     await show();
@@ -244,6 +344,7 @@ describe("a new source", () => {
       price_round: 1,
       default_product_class: null,
       overwrite: ["cost_price", "stock"],
+      url: "",
     });
   });
 
