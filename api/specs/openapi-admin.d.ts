@@ -5915,11 +5915,8 @@ export interface components {
             };
             /** Default Product Class */
             default_product_class?: number | null;
-            /**
-             * Fetch Schedule
-             * @default off
-             */
-            fetch_schedule: string;
+            /** Fetch Every Hours */
+            fetch_every_hours?: number | null;
             /**
              * Group Field
              * @default
@@ -5976,8 +5973,8 @@ export interface components {
             };
             /** Default Product Class */
             default_product_class?: number | null;
-            /** Fetch Schedule */
-            fetch_schedule: string;
+            /** Fetch Every Hours */
+            fetch_every_hours: number | null;
             /** Group Field */
             group_field: string;
             /** Id */
@@ -5987,6 +5984,8 @@ export interface components {
             /** Last Scheduled At */
             last_scheduled_at: string | null;
             last_scheduled_run: components["schemas"]["RunSummaryOut"] | null;
+            /** Linked Products */
+            linked_products: number;
             /** Mapping */
             mapping: {
                 [key: string]: string;
@@ -6031,8 +6030,8 @@ export interface components {
             } | null;
             /** Default Product Class */
             default_product_class?: number | null;
-            /** Fetch Schedule */
-            fetch_schedule?: string | null;
+            /** Fetch Every Hours */
+            fetch_every_hours?: number | null;
             /** Group Field */
             group_field?: string | null;
             /** Item Path */

@@ -39,6 +39,8 @@ export type DeleteConfirmBodyProps = {
   name: string;
   /** What the delete touches, e.g. "3 ürün". */
   touches: string[];
+  /** A consequence worth a sentence of its own, shown under the name. */
+  note?: string;
   /** The backend's refusal, which names what blocks the delete. */
   error: string | null;
   pending: boolean;
@@ -54,6 +56,7 @@ export type DeleteConfirmBodyProps = {
 export function DeleteConfirmBody({
   name,
   touches,
+  note,
   error,
   pending,
   alternative,
@@ -67,6 +70,7 @@ export function DeleteConfirmBody({
         <strong>{name}</strong> kalıcı olarak silinir
         {touches.length > 0 && ` (${touches.join(", ")})`}.
       </p>
+      {note && <p>{note}</p>}
       {menuItemCount ? (
         <p>
           {`${menuItemCount} menü öğesi buna bağlı; silmeden önce onları menüden kaldırın.`}{" "}
@@ -103,6 +107,7 @@ export function ConfirmDeleteDialog({
   target,
   title,
   touches,
+  note,
   run,
   onDeleted,
   onClose,
@@ -114,6 +119,7 @@ export function ConfirmDeleteDialog({
   target: { key: string | number; name: string } | null;
   title: string;
   touches: string[];
+  note?: string;
   run: () => Promise<unknown>;
   /** The list refresh, when the `run` mutation does not already do it. */
   onDeleted?: () => unknown;
@@ -146,6 +152,7 @@ export function ConfirmDeleteDialog({
           <DeleteConfirmBody
             name={target.name}
             touches={touches}
+            note={note}
             error={error}
             pending={pending}
             menuItemCount={menuItemCount}

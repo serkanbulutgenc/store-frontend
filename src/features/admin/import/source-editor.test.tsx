@@ -223,33 +223,34 @@ describe("the address", () => {
     expect(body.url).toBe(TOKEN_URL);
   });
 
-  it("offers the schedule only once there is an address, off by default", async () => {
+  it("takes a period only once there is an address, off by default", async () => {
     const { user } = await show();
-    const select = screen.getByLabelText("Otomatik getirme") as HTMLSelectElement;
-    expect(select.disabled).toBe(true);
-    expect(select.value).toBe("off");
+    const input = screen.getByLabelText("Otomatik getirme aralığı (saat)") as HTMLInputElement;
+    expect(input.disabled).toBe(true);
+    expect(input.value).toBe("");
     await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
-    expect(select.disabled).toBe(false);
-    expect(Array.from(select.options).map((o) => o.text)).toEqual(["Kapalı", "Günlük", "Saatlik"]);
+    expect(input.disabled).toBe(false);
+    await user.type(input, "6a.");
+    expect(input.value).toBe("6");
   });
 
-  it("saves the chosen schedule, and off when the address is cleared again", async () => {
+  it("saves the typed period", async () => {
     const { user } = await show();
     await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
-    await user.selectOptions(screen.getByLabelText("Otomatik getirme"), "daily");
+    await user.type(screen.getByLabelText("Otomatik getirme aralığı (saat)"), "12");
     await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
     const body = await submitBody(user);
-    expect(body.fetch_schedule).toBe("daily");
+    expect(body.fetch_every_hours).toBe(12);
   });
 
-  it("is saved off when the address was cleared after picking one", async () => {
+  it("is saved off when the address was cleared after typing one", async () => {
     const { user } = await show();
     await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
-    await user.selectOptions(screen.getByLabelText("Otomatik getirme"), "hourly");
+    await user.type(screen.getByLabelText("Otomatik getirme aralığı (saat)"), "12");
     await user.clear(screen.getByLabelText("Adres"));
     await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
     const body = await submitBody(user);
-    expect(body.fetch_schedule).toBe("off");
+    expect(body.fetch_every_hours).toBeNull();
   });
 
   it("comes back masked when a saved source is edited", async () => {
@@ -374,7 +375,7 @@ describe("a new source", () => {
       default_product_class: null,
       overwrite: ["cost_price", "stock"],
       url: "",
-      fetch_schedule: "off",
+      fetch_every_hours: null,
     });
   });
 
