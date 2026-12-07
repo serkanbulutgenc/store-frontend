@@ -30,6 +30,7 @@ const nested: SourceForm = {
   price_markup: "",
   price_round: 1,
   default_product_class: null,
+  overwrite: ["cost_price", "stock"],
 };
 
 describe("toBody", () => {
@@ -45,6 +46,7 @@ describe("toBody", () => {
       price_markup: null,
       price_round: 1,
       default_product_class: null,
+      overwrite: ["cost_price", "stock"],
     });
   });
 

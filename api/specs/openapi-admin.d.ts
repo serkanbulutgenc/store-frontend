@@ -2142,6 +2142,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/import-sources/overwritable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Import Source Overwritable
+         * @description The fields a re-import can be allowed to overwrite, and the default ones.
+         */
+        get: operations["catalog_import_source_overwritable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/import-sources/{source_id}": {
         parameters: {
             query?: never;
@@ -4523,6 +4543,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** BrakeOut */
+        BrakeOut: {
+            /** Reasons */
+            reasons: string[];
+            /** Tripped */
+            tripped: boolean;
+        };
         /** BrandOut */
         BrandOut: {
             /** Id */
@@ -5607,6 +5634,7 @@ export interface components {
             /** Collapsed */
             collapsed: string[];
             contact_replies?: components["schemas"]["ContactRepliesWaiting"] | null;
+            import_stops?: components["schemas"]["ImportStops"] | null;
             invoice_attention?: components["schemas"]["InvoiceFlags"] | null;
             /** Is Default */
             is_default: boolean;
@@ -5809,6 +5837,8 @@ export interface components {
             finished_at: string | null;
             /** Id */
             id: number;
+            /** Missing */
+            missing: components["schemas"]["MissingItemOut"][];
             /** Photos Done */
             photos_done: number;
             /** Photos Total */
@@ -5817,6 +5847,8 @@ export interface components {
             results: components["schemas"]["RunResultOut"][];
             /** Status */
             status: string;
+            /** Stopped Reasons */
+            stopped_reasons: string[];
             /** Total */
             total: number;
         };
@@ -5845,6 +5877,8 @@ export interface components {
             };
             /** Name */
             name: string;
+            /** Overwrite */
+            overwrite?: string[] | null;
             /** Price Markup */
             price_markup?: number | string | null;
             /**
@@ -5893,6 +5927,8 @@ export interface components {
             };
             /** Name */
             name: string;
+            /** Overwrite */
+            overwrite: string[];
             /** Price Markup */
             price_markup: string | null;
             /** Price Round */
@@ -5935,6 +5971,8 @@ export interface components {
             } | null;
             /** Name */
             name?: string | null;
+            /** Overwrite */
+            overwrite?: string[] | null;
             /** Price Markup */
             price_markup?: number | string | null;
             /** Price Round */
@@ -5949,6 +5987,29 @@ export interface components {
             stock_mode?: string | null;
             /** Variant Path */
             variant_path?: string | null;
+        };
+        /** ImportStopRow */
+        ImportStopRow: {
+            /** Reasons */
+            reasons: string[];
+            /** Run Id */
+            run_id: number;
+            /** Source */
+            source: string;
+            /** Source Id */
+            source_id: number;
+            /**
+             * Stopped At
+             * Format: date-time
+             */
+            stopped_at: string;
+        };
+        /** ImportStops */
+        ImportStops: {
+            /** Count */
+            count: number;
+            /** Rows */
+            rows: components["schemas"]["ImportStopRow"][];
         };
         /** Input */
         Input: {
@@ -6321,6 +6382,13 @@ export interface components {
              * @enum {string}
              */
             target_type: "category" | "product" | "brand" | "collection" | "campaign_page" | "static_page";
+        };
+        /** MissingItemOut */
+        MissingItemOut: {
+            /** Code */
+            code: string;
+            /** Title */
+            title: string;
         };
         /** NameIn */
         NameIn: {
@@ -6721,6 +6789,15 @@ export interface components {
              */
             discount: string;
         };
+        /** OverwritableOut */
+        OverwritableOut: {
+            /** Default */
+            default: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
         /** PagedAdminReviewOut */
         PagedAdminReviewOut: {
             /** Items */
@@ -6943,6 +7020,19 @@ export interface components {
             /** Mobile Image */
             mobile_image: components["schemas"]["ImageSizeOut"][] | null;
         };
+        /** PlannedChangeOut */
+        PlannedChangeOut: {
+            /** Field */
+            field: string;
+            /** Label */
+            label: string;
+            /** New */
+            new: string | null;
+            /** Old */
+            old: string | null;
+            /** Variant */
+            variant: string | null;
+        };
         /** PlannedItemOut */
         PlannedItemOut: {
             /** Brand */
@@ -6951,12 +7041,18 @@ export interface components {
             brand_is_new: boolean;
             /** Category */
             category: string | null;
+            /** Changes */
+            changes: components["schemas"]["PlannedChangeOut"][];
             /** Code */
             code: string;
             /** Description */
             description: string;
             /** Description Cut */
             description_cut: boolean;
+            /** Missing Variants */
+            missing_variants: string[];
+            /** New Variants */
+            new_variants: string[];
             /** Photo Count */
             photo_count: number;
             /** Price */
@@ -7000,20 +7096,25 @@ export interface components {
         Preset: "today" | "7d" | "30d" | "this_month" | "last_month";
         /** PreviewCounts */
         PreviewCounts: {
-            /** Known */
-            known: number;
             /** Linked */
             linked: number;
             /** New */
             new: number;
             /** Skipped */
             skipped: number;
+            /** Unchanged */
+            unchanged: number;
+            /** Update */
+            update: number;
         };
         /** PreviewOut */
         PreviewOut: {
+            brake: components["schemas"]["BrakeOut"];
             counts: components["schemas"]["PreviewCounts"];
             /** Items */
             items: components["schemas"]["PlannedItemOut"][];
+            /** Missing */
+            missing: components["schemas"]["MissingItemOut"][];
             values: components["schemas"]["FileValuesOut"];
         };
         /** ProductCardOut */
@@ -7842,6 +7943,8 @@ export interface components {
             reason: string;
             /** Title */
             title: string;
+            /** Updated */
+            updated?: string[];
         };
         /** SalesParams */
         SalesParams: {
@@ -12086,6 +12189,26 @@ export interface operations {
             };
         };
     };
+    catalog_import_source_overwritable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverwritableOut"][];
+                };
+            };
+        };
+    };
     catalog_get_import_source: {
         parameters: {
             query?: never;
@@ -12199,7 +12322,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** Codes */
-                    codes: string[];
+                    codes?: string[] | null;
                     /**
                      * File
                      * Format: binary

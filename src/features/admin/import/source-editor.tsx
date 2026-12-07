@@ -5,7 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { ApiError } from "@/lib/api/errors";
 import { productClassesQuery } from "../catalog/queries";
-import { sourceQuery, storeFieldsQuery, useInspectXml, useSaveSource } from "./queries";
+import {
+  overwritableQuery,
+  sourceQuery,
+  storeFieldsQuery,
+  useInspectXml,
+  useSaveSource,
+} from "./queries";
 import {
   choicesFor,
   emptyForm,
@@ -102,7 +108,13 @@ function EditorForm({
 }) {
   const { data: fields } = useSuspenseQuery(storeFieldsQuery);
   const { data: classes } = useSuspenseQuery(productClassesQuery);
-  const [form, setForm] = useState(initial);
+  const { data: overwritable } = useSuspenseQuery(overwritableQuery);
+  // A new source starts with the server's defaults; a saved one keeps its own choice.
+  const [form, setForm] = useState(() =>
+    sourceId === undefined
+      ? { ...initial, overwrite: overwritable.filter((o) => o.default).map((o) => o.key) }
+      : initial,
+  );
   const [file, setFile] = useState<File | null>(null);
   const [inspection, setInspection] = useState<XmlInspection | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -334,6 +346,34 @@ function EditorForm({
           Çarpan girilirse satış fiyatı dosyadaki fiyat × çarpandır ve yuvarlanır; boşsa dosyadaki
           fiyat aynen kullanılır.
         </span>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">Yeniden içe aktarmada üzerine yazılacak alanlar</h2>
+        <p className="text-muted-foreground">
+          Daha önce alınmış ürünler için yeni bir dosya yüklenince yalnızca işaretli alanlar
+          güncellenir. Kategori, fotoğraf, barkod, renk ve beden hiç değişmez.
+        </p>
+        <div className="grid gap-1 sm:grid-cols-2">
+          {overwritable.map((o) => (
+            <label key={o.key} className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={form.overwrite.includes(o.key)}
+                onChange={(e) =>
+                  update({
+                    overwrite: overwritable
+                      .filter((x) =>
+                        x.key === o.key ? e.target.checked : form.overwrite.includes(x.key),
+                      )
+                      .map((x) => x.key),
+                  })
+                }
+              />
+              {o.label}
+            </label>
+          ))}
+        </div>
       </section>
 
       {missing.length > 0 && <p className="text-muted-foreground">Eksik: {missing.join(", ")}</p>}

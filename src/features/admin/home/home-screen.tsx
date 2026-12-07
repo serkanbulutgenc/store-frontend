@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { Me } from "@/lib/api/me";
 import { homeQuery } from "../returns/queries";
+import { ImportStopsNotice } from "./import-stops-notice";
 import { dropWidget, editOrder, moveWidget, setFolded, setWidget } from "./layout";
 import { useResetHomeLayout, useSaveHomeLayout } from "./queries";
 import { SortableWidget } from "./widget-chrome";
@@ -63,6 +64,7 @@ export function HomeScreen({ me }: { me: Me | null }) {
           {editing ? "Bitti" : "Düzenle"}
         </Button>
       </div>
+      <ImportStopsNotice data={data.import_stops} />
       {editing && <LayoutEditor layout={layout} available={data.available.filter(known)} />}
       {layout.length === 0 ? (
         <p className="text-muted-foreground">
