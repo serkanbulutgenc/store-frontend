@@ -12,7 +12,6 @@ export type LowStockOut = components["schemas"]["LowStockOut"];
 export type GoogleFeedOut = components["schemas"]["GoogleFeedOut"];
 export type CategoryOut = components["schemas"]["CategoryOut"];
 export type ColourOut = components["schemas"]["ColourOut"];
-export type SupplierOut = components["schemas"]["SupplierOut"];
 export type NamedOut = components["schemas"]["NamedOut"];
 export type BrandOut = components["schemas"]["BrandOut"];
 
@@ -100,10 +99,6 @@ export const brandsQuery = queryOptions({
 export const coloursQuery = ref(
   "colours",
   async () => (await adminApi.GET("/api/admin/colours")).data as ColourOut[],
-);
-export const suppliersQuery = ref(
-  "suppliers",
-  async () => (await adminApi.GET("/api/admin/suppliers")).data as SupplierOut[],
 );
 export const productClassesQuery = ref(
   "product-classes",

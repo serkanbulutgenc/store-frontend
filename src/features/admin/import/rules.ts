@@ -51,6 +51,5 @@ export function createdLists(plan: ImportPlan): { label: string; items: string[]
   return [
     { label: "Yeni kategoriler", items: plan.new_categories },
     { label: "Yeni markalar", items: plan.new_brands },
-    { label: "Yeni tedarikçiler", items: plan.new_suppliers },
   ].filter((l) => l.items.length > 0);
 }

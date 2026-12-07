@@ -59,7 +59,6 @@ import { Route as AdminAppSettingsRouteImport } from './routes/admin/_app/settin
 import { Route as AdminAppShippingRouteImport } from './routes/admin/_app/shipping'
 import { Route as AdminAppStaffRouteImport } from './routes/admin/_app/staff'
 import { Route as AdminAppStockRouteImport } from './routes/admin/_app/stock'
-import { Route as AdminAppSuppliersRouteImport } from './routes/admin/_app/suppliers'
 import { Route as AdminAppVouchersRouteImport } from './routes/admin/_app/vouchers'
 import { Route as StorefrontCustomerHesapIndexRouteImport } from './routes/_storefront/_customer/hesap/index'
 import { Route as StorefrontCustomerHesapAdreslerRouteImport } from './routes/_storefront/_customer/hesap/adresler'
@@ -357,11 +356,6 @@ const AdminAppStockRoute = AdminAppStockRouteImport.update({
   path: '/stock',
   getParentRoute: () => AdminAppRouteRoute,
 } as any)
-const AdminAppSuppliersRoute = AdminAppSuppliersRouteImport.update({
-  id: '/suppliers',
-  path: '/suppliers',
-  getParentRoute: () => AdminAppRouteRoute,
-} as any)
 const AdminAppVouchersRoute = AdminAppVouchersRouteImport.update({
   id: '/vouchers',
   path: '/vouchers',
@@ -644,7 +638,6 @@ export interface FileRoutesByFullPath {
   '/admin/shipping': typeof AdminAppShippingRoute
   '/admin/staff': typeof AdminAppStaffRoute
   '/admin/stock': typeof AdminAppStockRoute
-  '/admin/suppliers': typeof AdminAppSuppliersRoute
   '/admin/vouchers': typeof AdminAppVouchersRoute
   '/kampanyalar/': typeof StorefrontKampanyalarIndexRoute
   '/yasal/': typeof StorefrontYasalIndexRoute
@@ -735,7 +728,6 @@ export interface FileRoutesByTo {
   '/admin/shipping': typeof AdminAppShippingRoute
   '/admin/staff': typeof AdminAppStaffRoute
   '/admin/stock': typeof AdminAppStockRoute
-  '/admin/suppliers': typeof AdminAppSuppliersRoute
   '/admin/vouchers': typeof AdminAppVouchersRoute
   '/kampanyalar': typeof StorefrontKampanyalarIndexRoute
   '/yasal': typeof StorefrontYasalIndexRoute
@@ -830,7 +822,6 @@ export interface FileRoutesById {
   '/admin/_app/shipping': typeof AdminAppShippingRoute
   '/admin/_app/staff': typeof AdminAppStaffRoute
   '/admin/_app/stock': typeof AdminAppStockRoute
-  '/admin/_app/suppliers': typeof AdminAppSuppliersRoute
   '/admin/_app/vouchers': typeof AdminAppVouchersRoute
   '/_storefront/kampanyalar/': typeof StorefrontKampanyalarIndexRoute
   '/_storefront/yasal/': typeof StorefrontYasalIndexRoute
@@ -924,7 +915,6 @@ export interface FileRouteTypes {
     | '/admin/shipping'
     | '/admin/staff'
     | '/admin/stock'
-    | '/admin/suppliers'
     | '/admin/vouchers'
     | '/kampanyalar/'
     | '/yasal/'
@@ -1015,7 +1005,6 @@ export interface FileRouteTypes {
     | '/admin/shipping'
     | '/admin/staff'
     | '/admin/stock'
-    | '/admin/suppliers'
     | '/admin/vouchers'
     | '/kampanyalar'
     | '/yasal'
@@ -1109,7 +1098,6 @@ export interface FileRouteTypes {
     | '/admin/_app/shipping'
     | '/admin/_app/staff'
     | '/admin/_app/stock'
-    | '/admin/_app/suppliers'
     | '/admin/_app/vouchers'
     | '/_storefront/kampanyalar/'
     | '/_storefront/yasal/'
@@ -1516,13 +1504,6 @@ declare module '@tanstack/react-router' {
       path: '/stock'
       fullPath: '/admin/stock'
       preLoaderRoute: typeof AdminAppStockRouteImport
-      parentRoute: typeof AdminAppRouteRoute
-    }
-    '/admin/_app/suppliers': {
-      id: '/admin/_app/suppliers'
-      path: '/suppliers'
-      fullPath: '/admin/suppliers'
-      preLoaderRoute: typeof AdminAppSuppliersRouteImport
       parentRoute: typeof AdminAppRouteRoute
     }
     '/admin/_app/vouchers': {
@@ -1941,7 +1922,6 @@ interface AdminAppRouteRouteChildren {
   AdminAppShippingRoute: typeof AdminAppShippingRoute
   AdminAppStaffRoute: typeof AdminAppStaffRoute
   AdminAppStockRoute: typeof AdminAppStockRoute
-  AdminAppSuppliersRoute: typeof AdminAppSuppliersRoute
   AdminAppVouchersRoute: typeof AdminAppVouchersRoute
   AdminAppIndexRoute: typeof AdminAppIndexRoute
   AdminAppBannersBannerIdRoute: typeof AdminAppBannersBannerIdRoute
@@ -1999,7 +1979,6 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppShippingRoute: AdminAppShippingRoute,
   AdminAppStaffRoute: AdminAppStaffRoute,
   AdminAppStockRoute: AdminAppStockRoute,
-  AdminAppSuppliersRoute: AdminAppSuppliersRoute,
   AdminAppVouchersRoute: AdminAppVouchersRoute,
   AdminAppIndexRoute: AdminAppIndexRoute,
   AdminAppBannersBannerIdRoute: AdminAppBannersBannerIdRoute,

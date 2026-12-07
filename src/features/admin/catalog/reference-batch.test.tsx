@@ -6,7 +6,7 @@ import { type ReactNode, Suspense } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Me } from "@/lib/api/me";
 import { ProductClassesScreen } from "./product-classes";
-import { BrandsScreen, ColoursScreen, SuppliersScreen } from "./references";
+import { BrandsScreen, ColoursScreen } from "./references";
 
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }));
 vi.mock("@/lib/api/clients", () => ({ adminApi: api }));
@@ -168,20 +168,6 @@ async function deleteAll(screenFor: ReactNode, rows: object[], question: string)
   await screen.findByRole("cell", { name: "Kayıt yok." });
 }
 
-describe("Suppliers batch delete", () => {
-  it("deletes the ticked Suppliers", async () => {
-    await deleteAll(
-      <SuppliersScreen me={owner("manage_suppliers")} {...paging} />,
-      [{ id: 1, name: "Mersin", code: "MT" }],
-      "1 tedarikçi kalıcı olarak silinsin mi?",
-    );
-    expect(api.POST).toHaveBeenCalledExactlyOnceWith("/api/admin/suppliers/bulk/delete", {
-      body: { ids: [1] },
-    });
-    expect(toast.success).toHaveBeenCalledWith("1 tedarikçi silindi.");
-  });
-});
-
 const productClass = {
   id: 1,
   name: "Giyim",
@@ -215,15 +201,8 @@ describe("Who gets the tick boxes", () => {
     expect(screen.queryByRole("button", { name: /^Sil/ })).toBeNull();
   });
 
-  it.each([
-    ["Brands", <BrandsScreen key="b" me={who(["manage_brands"])} {...paging} />, brand(1, "A")],
-    [
-      "Suppliers",
-      <SuppliersScreen key="s" me={who(["manage_suppliers"])} {...paging} />,
-      { id: 1, name: "A", code: "A" },
-    ],
-  ])("offers none on %s to someone who may not delete", async (_list, screenFor, row) => {
-    await show([row], screenFor);
+  it("offers none on Brands to someone who may not delete", async () => {
+    await show([brand(1, "A")], <BrandsScreen me={who(["manage_brands"])} {...paging} />);
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });

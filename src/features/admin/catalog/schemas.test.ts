@@ -28,8 +28,6 @@ const product = {
   shelf_price: "199.90",
   old_price: "",
   cost_price: "",
-  supplier_id: "",
-  supplier_code: "",
   low_stock_threshold: "",
   desi: "",
   description: "",
@@ -60,7 +58,6 @@ describe("toProductBody", () => {
   it("turns empty strings into null and ids into numbers", () => {
     const body = toProductBody(productFormSchema.parse(product), {
       cost: false,
-      supplier: false,
       desi: true,
     });
     expect(body).toEqual({
@@ -79,18 +76,17 @@ describe("toProductBody", () => {
     });
   });
 
-  it("sends cost and supplier fields only when the user may see them (the API rejects them otherwise)", () => {
+  it("sends the cost price only when the user may see it (the API rejects it otherwise), and no supplier", () => {
     const values = productFormSchema.parse({
       ...product,
       cost_price: "80",
-      supplier_id: "2",
-      supplier_code: "X1",
     });
-    const staff = toProductBody(values, { cost: false, supplier: false, desi: true });
+    const staff = toProductBody(values, { cost: false, desi: true });
     expect(staff).not.toHaveProperty("cost_price");
-    expect(staff).not.toHaveProperty("supplier_id");
-    const owner = toProductBody(values, { cost: true, supplier: true, desi: true });
-    expect(owner).toMatchObject({ cost_price: "80", supplier_id: 2, supplier_code: "X1" });
+    const owner = toProductBody(values, { cost: true, desi: true });
+    expect(owner).toMatchObject({ cost_price: "80" });
+    expect(owner).not.toHaveProperty("supplier_id");
+    expect(owner).not.toHaveProperty("supplier_code");
   });
 });
 
@@ -148,7 +144,7 @@ describe("toProductBody on edit", () => {
   it("omits a blank slug and a blank threshold instead of sending null (the API would rename to 'none' / reject)", () => {
     const body = toProductBody(
       productFormSchema.parse(product),
-      { cost: false, supplier: false, desi: true },
+      { cost: false, desi: true },
       "edit",
     );
     expect(body).not.toHaveProperty("slug");
@@ -156,7 +152,7 @@ describe("toProductBody on edit", () => {
   });
   it("still sends them when filled", () => {
     const v = productFormSchema.parse({ ...product, slug: "pamuklu", low_stock_threshold: "3" });
-    expect(toProductBody(v, { cost: false, supplier: false, desi: true }, "edit")).toMatchObject({
+    expect(toProductBody(v, { cost: false, desi: true }, "edit")).toMatchObject({
       slug: "pamuklu",
       low_stock_threshold: 3,
     });
@@ -198,15 +194,11 @@ describe("product desi", () => {
       expect(productFormSchema.safeParse({ ...product, desi: bad }).success).toBe(false);
   });
   it("is left out of the body for a user who may not set it", () => {
-    const body = toProductBody(
-      { ...product, desi: "4" },
-      { cost: false, supplier: false, desi: false },
-      "edit",
-    );
+    const body = toProductBody({ ...product, desi: "4" }, { cost: false, desi: false }, "edit");
     expect("desi" in body).toBe(false);
   });
   it("is sent as a number, and a blank clears it on edit", () => {
-    const can = { cost: false, supplier: false, desi: true };
+    const can = { cost: false, desi: true };
     expect(toProductBody({ ...product, desi: "4" }, can, "edit").desi).toBe(4);
     expect(toProductBody({ ...product, desi: "" }, can, "edit").desi).toBeNull();
     expect(toProductBody({ ...product, desi: "" }, can, "create").desi).toBeNull();
@@ -214,7 +206,7 @@ describe("product desi", () => {
 });
 
 describe("product description", () => {
-  const can = { cost: false, supplier: false, desi: false };
+  const can = { cost: false, desi: false };
 
   it("accepts up to 5000 characters and rejects more, in Turkish", () => {
     expect(productFormSchema.safeParse({ ...product, description: "a".repeat(5000) }).success).toBe(
@@ -237,7 +229,7 @@ describe("product description", () => {
 });
 
 describe("Size guide override and Fit note", () => {
-  const can = { cost: false, supplier: false, desi: false };
+  const can = { cost: false, desi: false };
 
   it("sends the override and the trimmed Fit note when editing", () => {
     const values = productFormSchema.parse({

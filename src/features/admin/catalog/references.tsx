@@ -8,15 +8,7 @@ import type { components } from "../../../../api/specs/openapi-admin";
 import { LOGO_ACCEPT, uploadBrandLogo, validateLogo } from "./brand-logo";
 import { useReferenceBatch } from "./components/reference-batch";
 import { type ListPaging, ReferenceScreen } from "./components/reference-screen";
-import {
-  brandsQuery,
-  type ColourOut,
-  coloursQuery,
-  keys,
-  type NamedOut,
-  type SupplierOut,
-  suppliersQuery,
-} from "./queries";
+import { brandsQuery, type ColourOut, coloursQuery, keys, type NamedOut } from "./queries";
 
 const name = z.string().trim().min(1, "Ad gerekli.");
 const nameOnly = z.object({ name });
@@ -35,7 +27,7 @@ function useSave<V, R = unknown>(fn: (v: V) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    // Products and stock rows embed category, brand, supplier and colour names.
+    // Products and stock rows embed category, brand and colour names.
     onSuccess: () =>
       Promise.all(
         [keys.refs, keys.products, keys.stock].map((queryKey) =>
@@ -121,61 +113,6 @@ export function BrandsScreen({ me, ...paging }: { me: Me } & ListPaging) {
         current: (r) =>
           r.logo_status ? { url: r.logo_url, status: r.logo_status, error: r.logo_error } : null,
       }}
-    />
-  );
-}
-
-export function SuppliersScreen({ me, ...paging }: { me: Me } & ListPaging) {
-  const { data } = useSuspenseQuery(suppliersQuery);
-  const save = useSave(
-    async ({ values, row }: { values: { name: string; code: string }; row?: SupplierOut }) =>
-      row
-        ? adminApi.PATCH("/api/admin/suppliers/{supplier_id}", {
-            params: { path: { supplier_id: row.id } },
-            body: values,
-          })
-        : adminApi.POST("/api/admin/suppliers", { body: values }),
-  );
-  const remove = useSave(async (id: number) =>
-    adminApi.DELETE("/api/admin/suppliers/{supplier_id}", {
-      params: { path: { supplier_id: id } },
-    }),
-  );
-  const removeMany = useSave(
-    async (ids: number[]) =>
-      (await adminApi.POST("/api/admin/suppliers/bulk/delete", { body: { ids } }))
-        .data as DeleteResult[],
-  );
-  const batch = useReferenceBatch({
-    search: paging.search,
-    rows: data,
-    noun: "tedarikçi",
-    moves:
-      can(me, "manage_suppliers") && can(me, "delete_catalogue")
-        ? [{ ...BATCH_DELETE, question: deleteQuestion("tedarikçi"), run: removeMany }]
-        : [],
-  });
-  return (
-    <ReferenceScreen
-      {...paging}
-      {...batch}
-      title="Tedarikçiler"
-      singular="tedarikçi"
-      rows={data}
-      canManage={can(me, "manage_suppliers")}
-      canDelete={can(me, "delete_catalogue")}
-      remove={{ run: (r) => remove(r.id) }}
-      columns={[
-        { header: "Ad", cell: (r) => r.name },
-        { header: "Kod", cell: (r) => <span className="font-mono text-xs">{r.code}</span> },
-      ]}
-      fields={[
-        { name: "name", label: "Ad" },
-        { name: "code", label: "Kod" },
-      ]}
-      schema={z.object({ name, code: z.string().trim().min(1, "Kod gerekli.") })}
-      defaults={(r) => ({ name: r?.name ?? "", code: r?.code ?? "" })}
-      save={(values, row) => save({ values: values as { name: string; code: string }, row })}
     />
   );
 }

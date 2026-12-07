@@ -1,5 +1,5 @@
 import { useForm, useStore } from "@tanstack/react-form";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -17,7 +17,6 @@ import {
   categoriesQuery,
   type ProductOut,
   productClassesQuery,
-  suppliersQuery,
   useCreateProduct,
   useUpdateProduct,
 } from "../queries";
@@ -37,8 +36,6 @@ const EMPTY: ProductFormValues = {
   shelf_price: "",
   old_price: "",
   cost_price: "",
-  supplier_id: "",
-  supplier_code: "",
   low_stock_threshold: "",
   desi: "",
   description: "",
@@ -59,8 +56,6 @@ function toFormValues(p: ProductOut): ProductFormValues {
     shelf_price: p.shelf_price,
     old_price: p.old_price ?? "",
     cost_price: p.cost_price ?? "",
-    supplier_id: p.supplier ? String(p.supplier.id) : "",
-    supplier_code: p.supplier_code ?? "",
     low_stock_threshold: String(p.low_stock_threshold),
     desi: p.desi == null ? "" : String(p.desi),
     description: p.description,
@@ -87,14 +82,12 @@ export const PRICE_FIELDS: (keyof ProductFormValues)[] = [
   "shelf_price",
   "old_price",
   "cost_price",
-  "supplier_id",
-  "supplier_code",
   "desi",
 ];
 
 /**
- * Create and edit share this form state. Fields the user may not see (cost price, Supplier) are
- * not rendered and not sent: the API omits them from Staff responses and rejects them in requests.
+ * Create and edit share this form state. The cost price, which not every user may see, is then
+ * not rendered and not sent: the API omits it from Staff responses and rejects it in requests.
  */
 export function useProductForm({
   product,
@@ -106,7 +99,6 @@ export function useProductForm({
   onSaved?: (p: ProductOut) => void;
 }) {
   const canSeeCost = can(me, "view_cost_prices");
-  const canSeeSupplier = can(me, "manage_suppliers");
   const create = useCreateProduct();
   const update = useUpdateProduct(product?.id ?? 0);
   const initial = product ? toFormValues(product) : EMPTY;
@@ -119,7 +111,7 @@ export function useProductForm({
         try {
           const body = toProductBody(
             productFormSchema.parse(value),
-            { cost: canSeeCost, supplier: canSeeSupplier, desi: can(me, "manage_settings") },
+            { cost: canSeeCost, desi: can(me, "manage_settings") },
             product ? "edit" : "create",
           );
           const saved = product ? await update.mutateAsync(body) : await create.mutateAsync(body);
@@ -277,13 +269,10 @@ export function GeneralFields({ form, me, product }: FieldsProps) {
   );
 }
 
-/** Fiyat: sale and old price for everyone; cost price and Supplier only for those allowed. */
+/** Fiyat: sale and old price for everyone; cost price only for those allowed. */
 export function PriceFields({ form, me }: FieldsProps) {
   const canEdit = can(me, "manage_products");
   const canSeeCost = can(me, "view_cost_prices");
-  const canSeeSupplier = can(me, "manage_suppliers");
-  // Staff may not list Suppliers (the API answers 403), so only Owners ask.
-  const suppliers = useQuery({ ...suppliersQuery, enabled: canSeeSupplier });
   const { data: classes } = useSuspenseQuery(productClassesQuery);
   const classId = useStore(form.store, (s) => s.values.product_class_id);
   const classDesi = classes.find((c) => String(c.id) === classId)?.default_desi;
@@ -328,31 +317,6 @@ export function PriceFields({ form, me }: FieldsProps) {
             </Field>
           )}
         </form.Field>
-      )}
-      {canSeeSupplier && (
-        <>
-          <form.Field name="supplier_id">
-            {(f) => (
-              <Field field={f} label="Tedarikçi">
-                <Select {...bind(f)}>
-                  <option value="">Seçilmedi</option>
-                  {suppliers.data?.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            )}
-          </form.Field>
-          <form.Field name="supplier_code">
-            {(f) => (
-              <Field field={f} label="Tedarikçi ürün kodu">
-                <Input {...bind(f)} />
-              </Field>
-            )}
-          </form.Field>
-        </>
       )}
     </fieldset>
   );
