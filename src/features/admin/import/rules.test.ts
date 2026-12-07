@@ -21,7 +21,6 @@ const plan = (over: Partial<ImportPlan> = {}): ImportPlan => ({
   rows: [],
   errors: [],
   new_brands: [],
-  new_suppliers: [],
   new_categories: [],
   ...over,
 });

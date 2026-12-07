@@ -3,11 +3,7 @@ import type { components } from "../../../../api/specs/openapi-admin";
 import { desiError } from "../shipping/desi";
 import { ageGroupSchema, genderSchema } from "./audience";
 
-// openapi-typescript marks defaulted fields required; the API treats `supplier_code` as optional
-// and rejects it from Staff when present, so it must be omittable.
-type ProductIn = Omit<components["schemas"]["ProductIn"], "supplier_code"> & {
-  supplier_code?: string;
-};
+type ProductIn = components["schemas"]["ProductIn"];
 // Editing only: the create API does not take the Size guide override or the Fit note.
 export type ProductBody = ProductIn & {
   size_guide?: string | null;
@@ -42,8 +38,6 @@ export const productFormSchema = z.object({
   shelf_price: moneySchema,
   old_price: optionalMoney,
   cost_price: optionalMoney,
-  supplier_id: optionalId,
-  supplier_code: z.string().trim(),
   gender: genderSchema,
   age_group: ageGroupSchema,
   keep_out_of_google: z.boolean(),
@@ -75,12 +69,12 @@ export const productFormSchema = z.object({
 export type ProductFormValues = z.infer<typeof productFormSchema>;
 
 /**
- * Cost price and Supplier data are Owner-only and the API rejects them from Staff, so they
- * are left out of the body unless the user may see them.
+ * The cost price is Owner-only and the API rejects it from Staff, so it is left out of the
+ * body unless the user may see it.
  */
 export function toProductBody(
   v: ProductFormValues,
-  can: { cost: boolean; supplier: boolean; desi: boolean },
+  can: { cost: boolean; desi: boolean },
   mode: "create" | "edit" = "create",
 ) {
   const body: ProductBody = {
@@ -110,10 +104,6 @@ export function toProductBody(
     body.keep_out_of_google = v.keep_out_of_google;
   }
   if (can.cost) body.cost_price = nullIfEmpty(v.cost_price);
-  if (can.supplier) {
-    body.supplier_id = toId(v.supplier_id);
-    body.supplier_code = v.supplier_code;
-  }
   return body;
 }
 

@@ -3785,65 +3785,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/suppliers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Suppliers */
-        get: operations["catalog_list_suppliers"];
-        put?: never;
-        /** Create Supplier */
-        post: operations["catalog_create_supplier"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/suppliers/bulk/delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Bulk Delete Suppliers
-         * @description Owner only. One result per Supplier; one in use is refused with the reason.
-         */
-        post: operations["catalog_bulk_delete_suppliers"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/suppliers/{supplier_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete Supplier
-         * @description Owner only. Refused while Products use the Supplier.
-         */
-        delete: operations["catalog_delete_supplier"];
-        options?: never;
-        head?: never;
-        /** Update Supplier */
-        patch: operations["catalog_update_supplier"];
-        trace?: never;
-    };
     "/api/admin/variants/{variant_id}": {
         parameters: {
             query?: never;
@@ -5851,8 +5792,6 @@ export interface components {
             new_brands: string[];
             /** New Categories */
             new_categories: string[];
-            /** New Suppliers */
-            new_suppliers: string[];
             /** Rows */
             rows: components["schemas"]["ImportRowOut"][];
         };
@@ -7352,13 +7291,6 @@ export interface components {
             shelf_price: string;
             /** Slug */
             slug?: string | null;
-            /**
-             * Supplier Code
-             * @default
-             */
-            supplier_code: string;
-            /** Supplier Id */
-            supplier_id?: number | null;
             /** Title */
             title: string;
         };
@@ -7435,9 +7367,6 @@ export interface components {
             /** Slug */
             slug: string;
             status: components["schemas"]["ProductStatus"];
-            supplier?: components["schemas"]["SupplierOut"] | null;
-            /** Supplier Code */
-            supplier_code?: string | null;
             /** Title */
             title: string;
             /** Variants */
@@ -7473,10 +7402,6 @@ export interface components {
             size_guide?: string | null;
             /** Slug */
             slug?: string | null;
-            /** Supplier Code */
-            supplier_code?: string | null;
-            /** Supplier Id */
-            supplier_id?: number | null;
             /** Title */
             title?: string | null;
         };
@@ -8418,29 +8343,6 @@ export interface components {
             multiple: boolean;
             /** Required For */
             required_for: string[];
-        };
-        /** SupplierIn */
-        SupplierIn: {
-            /** Code */
-            code: string;
-            /** Name */
-            name: string;
-        };
-        /** SupplierOut */
-        SupplierOut: {
-            /** Code */
-            code: string;
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-        };
-        /** SupplierPatch */
-        SupplierPatch: {
-            /** Code */
-            code?: string | null;
-            /** Name */
-            name?: string | null;
         };
         /** SwatchOut */
         SwatchOut: {
@@ -14701,120 +14603,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagedLowStockOut"];
-                };
-            };
-        };
-    };
-    catalog_list_suppliers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplierOut"][];
-                };
-            };
-        };
-    };
-    catalog_create_supplier: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplierIn"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplierOut"];
-                };
-            };
-        };
-    };
-    catalog_bulk_delete_suppliers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
-                };
-            };
-        };
-    };
-    catalog_delete_supplier: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                supplier_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    catalog_update_supplier: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                supplier_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplierPatch"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplierOut"];
                 };
             };
         };

@@ -1,6 +1,5 @@
 import {
   Boxes,
-  Building2,
   ChartColumn,
   ClipboardCheck,
   FileCode,
@@ -112,12 +111,6 @@ export const NAV_GROUPS: NavGroup[] = [
         badge: "pendingCollections",
       },
       { label: "Markalar", to: "/admin/brands", icon: Tag, permission: "manage_brands" },
-      {
-        label: "Tedarikçiler",
-        to: "/admin/suppliers",
-        icon: Building2,
-        permission: "manage_suppliers",
-      },
       { label: "Renkler", to: "/admin/colours", icon: Palette, permission: "manage_colours" },
       { label: "İçe aktar", to: "/admin/import", icon: Upload, permission: "import_catalogue" },
       {
