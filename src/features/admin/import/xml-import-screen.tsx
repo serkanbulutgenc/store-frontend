@@ -14,7 +14,16 @@ import {
 } from "@/components/ui/table";
 import { categoryLabels } from "../catalog/labels";
 import { categoriesQuery, coloursQuery, productClassesQuery } from "../catalog/queries";
-import { runQuery, sourceQuery, usePreviewXml, useSaveMatches, useStartRun } from "./queries";
+import {
+  runQuery,
+  sourceQuery,
+  usePreviewFetch,
+  usePreviewXml,
+  useSaveMatches,
+  useStartFetchRun,
+  useStartRun,
+} from "./queries";
+import { hostOf } from "./source-form";
 import {
   changeText,
   defaultTicked,
@@ -358,49 +367,66 @@ function RunReport({
 export function XmlImportScreen({ sourceId }: { sourceId: number }) {
   const { data: source } = useSuspenseQuery(sourceQuery(sourceId));
   const [file, setFile] = useState<File | null>(null);
+  const [fromUrl, setFromUrl] = useState(false); // the file is read from the source's address
   const [problem, setProblem] = useState<string | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [runId, setRunId] = useState<number | null>(null);
   const previewMutation = usePreviewXml(sourceId);
+  const previewFetch = usePreviewFetch(sourceId);
   const saveMatches = useSaveMatches(sourceId);
   const start = useStartRun(sourceId);
-  const preview = previewMutation.data;
+  const startFetch = useStartFetchRun(sourceId);
+  const preview = (fromUrl ? previewFetch : previewMutation).data;
+  const host = hostOf(source.url ?? "");
 
-  async function look(next: File) {
+  async function look(next: File | null) {
     setProblem(null);
     setTicked(new Set());
     try {
-      const data = await previewMutation.mutateAsync(next);
+      const data = next
+        ? await previewMutation.mutateAsync(next)
+        : await previewFetch.mutateAsync();
       // Updates of what was imported before are ticked up front; a tripped brake ticks nothing.
       setTicked(data.brake.tripped ? new Set() : defaultTicked(data.items));
     } catch (err) {
-      setProblem(message(err, "Dosya okunamadı."));
+      setProblem(message(err, next ? "Dosya okunamadı." : "Dosya adresten alınamadı."));
     }
   }
 
   function pick(chosen: File | undefined) {
     if (!chosen) return;
     setFile(chosen);
+    setFromUrl(false);
     setRunId(null);
     void look(chosen);
   }
 
+  function fetchNow() {
+    setFile(null);
+    setFromUrl(true);
+    setRunId(null);
+    void look(null);
+  }
+
   async function saveAndLook(draft: MatchDraft) {
-    if (!file) return;
+    if (!file && !fromUrl) return;
     setProblem(null);
     try {
       await saveMatches.mutateAsync(matchesBody(source, draft));
     } catch (err) {
       return setProblem(message(err, "Eşleşmeler kaydedilemedi."));
     }
-    await look(file);
+    await look(fromUrl ? null : file);
   }
 
   async function run() {
-    if (!file || ticked.size === 0) return;
+    if ((!file && !fromUrl) || ticked.size === 0) return;
     setProblem(null);
     try {
-      const created = await start.mutateAsync({ file, codes: [...ticked] });
+      const codes = [...ticked];
+      const created = fromUrl
+        ? await startFetch.mutateAsync({ codes })
+        : await start.mutateAsync({ file: file as File, codes });
       setRunId(created.id);
     } catch (err) {
       setProblem(message(err, "İçe aktarma başlatılamadı."));
@@ -409,9 +435,11 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
 
   function reset() {
     setFile(null);
+    setFromUrl(false);
     setRunId(null);
     setTicked(new Set());
     previewMutation.reset();
+    previewFetch.reset();
   }
 
   const items = preview?.items ?? [];
@@ -442,6 +470,19 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
           className="block"
           onChange={(e) => pick(e.target.files?.[0])}
         />
+        {source.url && (
+          <div className="flex items-center gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={previewFetch.isPending}
+              onClick={fetchNow}
+            >
+              Adresten getir
+            </Button>
+            {host && <span className="text-muted-foreground">{host}</span>}
+          </div>
+        )}
       </div>
 
       {problem && (
@@ -461,7 +502,7 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
           <Matching
             key={items.length + JSON.stringify(preview.values)}
             preview={preview}
-            busy={saveMatches.isPending || previewMutation.isPending}
+            busy={saveMatches.isPending || previewMutation.isPending || previewFetch.isPending}
             onSave={saveAndLook}
           />
           <Table>
@@ -520,7 +561,7 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
           <MissingItems items={preview.missing} />
           <Button
             type="button"
-            disabled={braked || ticked.size === 0 || start.isPending}
+            disabled={braked || ticked.size === 0 || start.isPending || startFetch.isPending}
             onClick={run}
           >
             {`İçe aktar (${ticked.size})`}

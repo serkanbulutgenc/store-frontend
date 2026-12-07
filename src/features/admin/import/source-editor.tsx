@@ -206,6 +206,8 @@ function EditorForm({
         />
       </div>
 
+      <AddressField value={form.url} onChange={(url) => update({ url })} />
+
       <div className="space-y-1">
         <label htmlFor="source-shape" className="block font-medium">
           Biçim
@@ -390,6 +392,35 @@ function Saved({ id, onSaved }: { id: number; onSaved: (s: ImportSource) => void
 }
 
 /** Creates or edits an Import source; the file is only read to show elements and samples. */
+/** The address to fetch from. It may carry a token, so it is masked until shown. */
+function AddressField({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="space-y-1">
+      <label htmlFor="source-url" className="block font-medium">
+        Adres
+      </label>
+      <div className="flex gap-2">
+        <Input
+          id="source-url"
+          type={shown ? "text" : "password"}
+          autoComplete="off"
+          data-1p-ignore
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <Button type="button" variant="outline" onClick={() => setShown(!shown)}>
+          {shown ? "Gizle" : "Göster"}
+        </Button>
+      </div>
+      <p className="text-muted-foreground">
+        İsteğe bağlı. Dosyanın okunacağı bağlantı; gerekirse kendi anahtarını taşır, kullanıcı adı
+        ve parola yoktur. Yalnızca Sahip görür.
+      </p>
+    </div>
+  );
+}
+
 export function SourceEditor({
   sourceId,
   onSaved,

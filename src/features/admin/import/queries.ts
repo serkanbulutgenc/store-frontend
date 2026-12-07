@@ -143,6 +143,32 @@ export const usePreviewXml = (sourceId: number) =>
     },
   });
 
+/** The preview of the file read from the source's address; a failed fetch is a 422 with the reason. */
+export const usePreviewFetch = (sourceId: number) =>
+  useMutation({
+    mutationFn: async (): Promise<Preview> => {
+      const { data } = await adminApi.POST("/api/admin/import-sources/{source_id}/fetch/preview", {
+        params: { path: { source_id: sourceId } },
+      });
+      return data as Preview;
+    },
+  });
+
+/** Fetches the file again and runs it: nothing carries over from the preview. */
+export const useStartFetchRun = (sourceId: number) =>
+  useMutation({
+    mutationFn: async ({ codes }: { codes: string[] }): Promise<ImportRun> => {
+      const form = new FormData();
+      for (const code of codes) form.append("codes", code);
+      const { data } = await adminApi.POST("/api/admin/import-sources/{source_id}/fetch/runs", {
+        params: { path: { source_id: sourceId } },
+        body: { codes },
+        bodySerializer: () => form,
+      });
+      return data as ImportRun;
+    },
+  });
+
 export const useStartRun = (sourceId: number) =>
   useMutation({
     mutationFn: async ({ file, codes }: { file: File; codes: string[] }): Promise<ImportRun> => {

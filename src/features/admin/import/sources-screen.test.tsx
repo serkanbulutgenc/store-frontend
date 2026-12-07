@@ -15,7 +15,7 @@ import { SourcesScreen } from "./sources-screen";
 const api = vi.hoisted(() => ({ GET: vi.fn() }));
 vi.mock("@/lib/api/clients", () => ({ adminApi: api }));
 
-const source = (id: number, name: string, shape: string) => ({
+const source = (id: number, name: string, shape: string, url = "") => ({
   id,
   name,
   shape,
@@ -23,6 +23,7 @@ const source = (id: number, name: string, shape: string) => ({
   variant_path: "",
   group_field: "",
   mapping: {},
+  url,
   updated_at: "2026-12-06T10:00:00Z",
 });
 
@@ -63,6 +64,16 @@ describe("XML sources list", () => {
     );
     expect(screen.getByText("İç içe")).toBeTruthy();
     expect(screen.getByText("Düz")).toBeTruthy();
+  });
+
+  it("shows only the host of an address, never its token", async () => {
+    await show([
+      source(3, "Tedarikçi A", "nested", "https://sup.example/export/f.xml?token=s3cr3t"),
+      source(4, "Tedarikçi B", "flat"),
+    ]);
+    expect(screen.getByText("sup.example")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("s3cr3t");
+    expect(document.body.textContent).not.toContain("export/f.xml");
   });
 
   it("offers a new source, also when there are none", async () => {

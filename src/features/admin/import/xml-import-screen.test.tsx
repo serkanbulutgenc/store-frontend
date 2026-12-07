@@ -111,16 +111,17 @@ const RUN_DONE = {
 };
 let runState: Record<string, unknown> = {};
 let previewState: Record<string, unknown> = {};
+let sourceState: Record<string, unknown> = {};
 
 function route(url: string) {
   if (url.endsWith("/categories")) return CATEGORIES;
   if (url.endsWith("/colours")) return COLOURS;
   if (url.endsWith("/product-classes")) return CLASSES;
   if (url.includes("/runs/")) return { ...RUN_DONE, ...runState };
-  return SOURCE;
+  return { ...SOURCE, ...sourceState };
 }
 
-async function show() {
+function mount() {
   api.GET.mockImplementation(async (url: string) => ({ data: route(url) }));
   api.PATCH.mockResolvedValue({ data: SOURCE });
   api.POST.mockImplementation(async (url: string) => ({
@@ -135,7 +136,11 @@ async function show() {
       </Suspense>
     </QueryClientProvider>,
   );
-  const user = userEvent.setup();
+  return userEvent.setup();
+}
+
+async function show() {
+  const user = mount();
   await user.upload(
     await screen.findByLabelText("XML dosyası"),
     new File(["<a/>"], "tedarik.xml", { type: "text/xml" }),
@@ -155,6 +160,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   runState = {};
   previewState = {};
+  sourceState = {};
 });
 afterEach(cleanup);
 
@@ -411,5 +417,76 @@ describe("a re-import", () => {
     expect(await screen.findByText(/İçe aktarma durduruldu/)).toBeTruthy();
     expect(screen.getByText(/%30 sınırı aşıldı/)).toBeTruthy();
     expect(screen.getByText(/Hiçbir şey değiştirilmedi/)).toBeTruthy();
+  });
+});
+
+const FEED = "https://sup.example/export.xml?token=s3cr3t";
+
+async function fetchNow() {
+  sourceState = { url: FEED };
+  const user = mount();
+  await user.click(await screen.findByRole("button", { name: "Adresten getir" }));
+  await screen.findByText("Yazlık Elbise");
+  return user;
+}
+
+describe("fetching from the address", () => {
+  it("offers no fetch for a source without an address", async () => {
+    const user = mount();
+    await screen.findByLabelText("XML dosyası");
+    expect(screen.queryByRole("button", { name: "Adresten getir" })).toBeNull();
+    expect(user).toBeTruthy();
+  });
+
+  it("previews the fetched file without sending one, and never shows the token", async () => {
+    await fetchNow();
+    expect(posted("/fetch/preview")).toHaveLength(1);
+    expect(posted("/preview")).toHaveLength(1);
+    expect(within(row("Yazlık Elbise")).getByText("Yeni")).toBeTruthy();
+    expect(screen.getByText(/sup\.example/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain("s3cr3t");
+  });
+
+  it("runs the ticked items through the fetch run, not an upload", async () => {
+    const user = await fetchNow();
+    await user.click(within(row("Yazlık Elbise")).getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: /İçe aktar \(1\)/ }));
+    await waitFor(() => expect(posted("/fetch/runs")).toHaveLength(1));
+    const form = sentForm("/fetch/runs");
+    expect(form.getAll("codes")).toEqual(["P1"]);
+    expect(form.get("file")).toBeNull();
+    expect(posted("/runs").filter((c) => !c[0].includes("/fetch/"))).toHaveLength(0);
+  });
+
+  it("shows why a fetch failed and lists nothing", async () => {
+    sourceState = { url: FEED };
+    const user = mount();
+    api.POST.mockRejectedValue(new Error("Dosya adresten alınamadı: Bağlantı kurulamadı."));
+    await user.click(await screen.findByRole("button", { name: "Adresten getir" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Bağlantı kurulamadı");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(document.body.textContent).not.toContain("s3cr3t");
+  });
+
+  it("fetches again after the matches are saved", async () => {
+    const user = await fetchNow();
+    await user.selectOptions(screen.getByLabelText(/Kategori: Erkek > Gömlek/), "2");
+    await user.click(screen.getByRole("button", { name: "Eşleşmeleri kaydet" }));
+    await waitFor(() => expect(posted("/fetch/preview")).toHaveLength(2));
+  });
+
+  it("goes back to uploads when a file is chosen after a fetch", async () => {
+    const user = await fetchNow();
+    await user.upload(
+      screen.getByLabelText("XML dosyası"),
+      new File(["<a/>"], "tedarik.xml", { type: "text/xml" }),
+    );
+    await waitFor(() => expect(posted("/fetch/preview")).toHaveLength(1));
+    await waitFor(() => expect(posted("/preview").length).toBeGreaterThan(1));
+    await user.click(within(row("Yazlık Elbise")).getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: /İçe aktar \(1\)/ }));
+    await waitFor(() =>
+      expect(posted("/runs").filter((c) => !c[0].includes("/fetch/"))).toHaveLength(1),
+    );
   });
 });
