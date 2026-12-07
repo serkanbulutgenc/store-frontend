@@ -84,6 +84,9 @@ import { Route as AdminAppContactIndexRouteImport } from './routes/admin/_app/co
 import { Route as AdminAppContactThreadIdRouteImport } from './routes/admin/_app/contact/$threadId'
 import { Route as AdminAppCustomersIndexRouteImport } from './routes/admin/_app/customers/index'
 import { Route as AdminAppCustomersIdRouteImport } from './routes/admin/_app/customers/$id'
+import { Route as AdminAppImportSourcesIndexRouteImport } from './routes/admin/_app/import-sources/index'
+import { Route as AdminAppImportSourcesSourceIdRouteImport } from './routes/admin/_app/import-sources/$sourceId'
+import { Route as AdminAppImportSourcesNewRouteImport } from './routes/admin/_app/import-sources/new'
 import { Route as AdminAppOrdersIndexRouteImport } from './routes/admin/_app/orders/index'
 import { Route as AdminAppOrdersNumberRouteImport } from './routes/admin/_app/orders/$number'
 import { Route as AdminAppPagesIndexRouteImport } from './routes/admin/_app/pages/index'
@@ -493,6 +496,24 @@ const AdminAppCustomersIdRoute = AdminAppCustomersIdRouteImport.update({
   path: '/customers/$id',
   getParentRoute: () => AdminAppRouteRoute,
 } as any)
+const AdminAppImportSourcesIndexRoute =
+  AdminAppImportSourcesIndexRouteImport.update({
+    id: '/import-sources/',
+    path: '/import-sources/',
+    getParentRoute: () => AdminAppRouteRoute,
+  } as any)
+const AdminAppImportSourcesSourceIdRoute =
+  AdminAppImportSourcesSourceIdRouteImport.update({
+    id: '/import-sources/$sourceId',
+    path: '/import-sources/$sourceId',
+    getParentRoute: () => AdminAppRouteRoute,
+  } as any)
+const AdminAppImportSourcesNewRoute =
+  AdminAppImportSourcesNewRouteImport.update({
+    id: '/import-sources/new',
+    path: '/import-sources/new',
+    getParentRoute: () => AdminAppRouteRoute,
+  } as any)
 const AdminAppOrdersIndexRoute = AdminAppOrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
@@ -636,6 +657,8 @@ export interface FileRoutesByFullPath {
   '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
   '/admin/contact/$threadId': typeof AdminAppContactThreadIdRoute
   '/admin/customers/$id': typeof AdminAppCustomersIdRoute
+  '/admin/import-sources/$sourceId': typeof AdminAppImportSourcesSourceIdRoute
+  '/admin/import-sources/new': typeof AdminAppImportSourcesNewRoute
   '/admin/orders/$number': typeof AdminAppOrdersNumberRoute
   '/admin/pages/$page': typeof AdminAppPagesPageRoute
   '/admin/pages/new': typeof AdminAppPagesNewRoute
@@ -650,6 +673,7 @@ export interface FileRoutesByFullPath {
   '/admin/collections/': typeof AdminAppCollectionsIndexRoute
   '/admin/contact/': typeof AdminAppContactIndexRoute
   '/admin/customers/': typeof AdminAppCustomersIndexRoute
+  '/admin/import-sources/': typeof AdminAppImportSourcesIndexRoute
   '/admin/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/pages/': typeof AdminAppPagesIndexRoute
   '/admin/product-classes/': typeof AdminAppProductClassesIndexRoute
@@ -722,6 +746,8 @@ export interface FileRoutesByTo {
   '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
   '/admin/contact/$threadId': typeof AdminAppContactThreadIdRoute
   '/admin/customers/$id': typeof AdminAppCustomersIdRoute
+  '/admin/import-sources/$sourceId': typeof AdminAppImportSourcesSourceIdRoute
+  '/admin/import-sources/new': typeof AdminAppImportSourcesNewRoute
   '/admin/orders/$number': typeof AdminAppOrdersNumberRoute
   '/admin/pages/$page': typeof AdminAppPagesPageRoute
   '/admin/pages/new': typeof AdminAppPagesNewRoute
@@ -736,6 +762,7 @@ export interface FileRoutesByTo {
   '/admin/collections': typeof AdminAppCollectionsIndexRoute
   '/admin/contact': typeof AdminAppContactIndexRoute
   '/admin/customers': typeof AdminAppCustomersIndexRoute
+  '/admin/import-sources': typeof AdminAppImportSourcesIndexRoute
   '/admin/orders': typeof AdminAppOrdersIndexRoute
   '/admin/pages': typeof AdminAppPagesIndexRoute
   '/admin/product-classes': typeof AdminAppProductClassesIndexRoute
@@ -814,6 +841,8 @@ export interface FileRoutesById {
   '/admin/_app/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
   '/admin/_app/contact/$threadId': typeof AdminAppContactThreadIdRoute
   '/admin/_app/customers/$id': typeof AdminAppCustomersIdRoute
+  '/admin/_app/import-sources/$sourceId': typeof AdminAppImportSourcesSourceIdRoute
+  '/admin/_app/import-sources/new': typeof AdminAppImportSourcesNewRoute
   '/admin/_app/orders/$number': typeof AdminAppOrdersNumberRoute
   '/admin/_app/pages/$page': typeof AdminAppPagesPageRoute
   '/admin/_app/pages/new': typeof AdminAppPagesNewRoute
@@ -828,6 +857,7 @@ export interface FileRoutesById {
   '/admin/_app/collections/': typeof AdminAppCollectionsIndexRoute
   '/admin/_app/contact/': typeof AdminAppContactIndexRoute
   '/admin/_app/customers/': typeof AdminAppCustomersIndexRoute
+  '/admin/_app/import-sources/': typeof AdminAppImportSourcesIndexRoute
   '/admin/_app/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/_app/pages/': typeof AdminAppPagesIndexRoute
   '/admin/_app/product-classes/': typeof AdminAppProductClassesIndexRoute
@@ -904,6 +934,8 @@ export interface FileRouteTypes {
     | '/admin/collections/$collectionId'
     | '/admin/contact/$threadId'
     | '/admin/customers/$id'
+    | '/admin/import-sources/$sourceId'
+    | '/admin/import-sources/new'
     | '/admin/orders/$number'
     | '/admin/pages/$page'
     | '/admin/pages/new'
@@ -918,6 +950,7 @@ export interface FileRouteTypes {
     | '/admin/collections/'
     | '/admin/contact/'
     | '/admin/customers/'
+    | '/admin/import-sources/'
     | '/admin/orders/'
     | '/admin/pages/'
     | '/admin/product-classes/'
@@ -990,6 +1023,8 @@ export interface FileRouteTypes {
     | '/admin/collections/$collectionId'
     | '/admin/contact/$threadId'
     | '/admin/customers/$id'
+    | '/admin/import-sources/$sourceId'
+    | '/admin/import-sources/new'
     | '/admin/orders/$number'
     | '/admin/pages/$page'
     | '/admin/pages/new'
@@ -1004,6 +1039,7 @@ export interface FileRouteTypes {
     | '/admin/collections'
     | '/admin/contact'
     | '/admin/customers'
+    | '/admin/import-sources'
     | '/admin/orders'
     | '/admin/pages'
     | '/admin/product-classes'
@@ -1081,6 +1117,8 @@ export interface FileRouteTypes {
     | '/admin/_app/collections/$collectionId'
     | '/admin/_app/contact/$threadId'
     | '/admin/_app/customers/$id'
+    | '/admin/_app/import-sources/$sourceId'
+    | '/admin/_app/import-sources/new'
     | '/admin/_app/orders/$number'
     | '/admin/_app/pages/$page'
     | '/admin/_app/pages/new'
@@ -1095,6 +1133,7 @@ export interface FileRouteTypes {
     | '/admin/_app/collections/'
     | '/admin/_app/contact/'
     | '/admin/_app/customers/'
+    | '/admin/_app/import-sources/'
     | '/admin/_app/orders/'
     | '/admin/_app/pages/'
     | '/admin/_app/product-classes/'
@@ -1641,6 +1680,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppCustomersIdRouteImport
       parentRoute: typeof AdminAppRouteRoute
     }
+    '/admin/_app/import-sources/': {
+      id: '/admin/_app/import-sources/'
+      path: '/import-sources'
+      fullPath: '/admin/import-sources/'
+      preLoaderRoute: typeof AdminAppImportSourcesIndexRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
+    '/admin/_app/import-sources/$sourceId': {
+      id: '/admin/_app/import-sources/$sourceId'
+      path: '/import-sources/$sourceId'
+      fullPath: '/admin/import-sources/$sourceId'
+      preLoaderRoute: typeof AdminAppImportSourcesSourceIdRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
+    '/admin/_app/import-sources/new': {
+      id: '/admin/_app/import-sources/new'
+      path: '/import-sources/new'
+      fullPath: '/admin/import-sources/new'
+      preLoaderRoute: typeof AdminAppImportSourcesNewRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
     '/admin/_app/orders/': {
       id: '/admin/_app/orders/'
       path: '/orders'
@@ -1874,6 +1934,8 @@ interface AdminAppRouteRouteChildren {
   AdminAppCollectionsCollectionIdRoute: typeof AdminAppCollectionsCollectionIdRoute
   AdminAppContactThreadIdRoute: typeof AdminAppContactThreadIdRoute
   AdminAppCustomersIdRoute: typeof AdminAppCustomersIdRoute
+  AdminAppImportSourcesSourceIdRoute: typeof AdminAppImportSourcesSourceIdRoute
+  AdminAppImportSourcesNewRoute: typeof AdminAppImportSourcesNewRoute
   AdminAppOrdersNumberRoute: typeof AdminAppOrdersNumberRoute
   AdminAppPagesPageRoute: typeof AdminAppPagesPageRoute
   AdminAppPagesNewRoute: typeof AdminAppPagesNewRoute
@@ -1886,6 +1948,7 @@ interface AdminAppRouteRouteChildren {
   AdminAppCollectionsIndexRoute: typeof AdminAppCollectionsIndexRoute
   AdminAppContactIndexRoute: typeof AdminAppContactIndexRoute
   AdminAppCustomersIndexRoute: typeof AdminAppCustomersIndexRoute
+  AdminAppImportSourcesIndexRoute: typeof AdminAppImportSourcesIndexRoute
   AdminAppOrdersIndexRoute: typeof AdminAppOrdersIndexRoute
   AdminAppPagesIndexRoute: typeof AdminAppPagesIndexRoute
   AdminAppProductClassesIndexRoute: typeof AdminAppProductClassesIndexRoute
@@ -1929,6 +1992,8 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppCollectionsCollectionIdRoute: AdminAppCollectionsCollectionIdRoute,
   AdminAppContactThreadIdRoute: AdminAppContactThreadIdRoute,
   AdminAppCustomersIdRoute: AdminAppCustomersIdRoute,
+  AdminAppImportSourcesSourceIdRoute: AdminAppImportSourcesSourceIdRoute,
+  AdminAppImportSourcesNewRoute: AdminAppImportSourcesNewRoute,
   AdminAppOrdersNumberRoute: AdminAppOrdersNumberRoute,
   AdminAppPagesPageRoute: AdminAppPagesPageRoute,
   AdminAppPagesNewRoute: AdminAppPagesNewRoute,
@@ -1941,6 +2006,7 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppCollectionsIndexRoute: AdminAppCollectionsIndexRoute,
   AdminAppContactIndexRoute: AdminAppContactIndexRoute,
   AdminAppCustomersIndexRoute: AdminAppCustomersIndexRoute,
+  AdminAppImportSourcesIndexRoute: AdminAppImportSourcesIndexRoute,
   AdminAppOrdersIndexRoute: AdminAppOrdersIndexRoute,
   AdminAppPagesIndexRoute: AdminAppPagesIndexRoute,
   AdminAppProductClassesIndexRoute: AdminAppProductClassesIndexRoute,

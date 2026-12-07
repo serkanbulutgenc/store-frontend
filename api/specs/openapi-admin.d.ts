@@ -2083,6 +2083,84 @@ export interface paths {
         patch: operations["catalog_update_product_image"];
         trace?: never;
     };
+    "/api/admin/import-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Import Sources */
+        get: operations["catalog_list_import_sources"];
+        put?: never;
+        /** Create Import Source */
+        post: operations["catalog_create_import_source"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Import Source Fields
+         * @description The store fields a source can map, and which are required for each shape.
+         */
+        get: operations["catalog_import_source_fields"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect Xml
+         * @description The elements of an XML file and, for the chosen product and variant element,
+         *     their fields with sample values. Nothing is stored or imported.
+         */
+        post: operations["catalog_inspect_xml"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import Source */
+        get: operations["catalog_get_import_source"];
+        put?: never;
+        post?: never;
+        /** Delete Import Source */
+        delete: operations["catalog_delete_import_source"];
+        options?: never;
+        head?: never;
+        /** Update Import Source */
+        patch: operations["catalog_update_import_source"];
+        trace?: never;
+    };
     "/api/admin/me": {
         parameters: {
             query?: never;
@@ -5636,6 +5714,70 @@ export interface components {
             /** Sku */
             sku: string;
         };
+        /** ImportSourceIn */
+        ImportSourceIn: {
+            /**
+             * Group Field
+             * @default
+             */
+            group_field: string;
+            /** Item Path */
+            item_path: string;
+            /** Mapping */
+            mapping?: {
+                [key: string]: string;
+            };
+            /** Name */
+            name: string;
+            /** Shape */
+            shape: string;
+            /**
+             * Variant Path
+             * @default
+             */
+            variant_path: string;
+        };
+        /** ImportSourceOut */
+        ImportSourceOut: {
+            /** Group Field */
+            group_field: string;
+            /** Id */
+            id: number;
+            /** Item Path */
+            item_path: string;
+            /** Mapping */
+            mapping: {
+                [key: string]: string;
+            };
+            /** Name */
+            name: string;
+            /** Shape */
+            shape: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Variant Path */
+            variant_path: string;
+        };
+        /** ImportSourcePatch */
+        ImportSourcePatch: {
+            /** Group Field */
+            group_field?: string | null;
+            /** Item Path */
+            item_path?: string | null;
+            /** Mapping */
+            mapping?: {
+                [key: string]: string;
+            } | null;
+            /** Name */
+            name?: string | null;
+            /** Shape */
+            shape?: string | null;
+            /** Variant Path */
+            variant_path?: string | null;
+        };
         /** Input */
         Input: {
             /**
@@ -5648,6 +5790,13 @@ export interface components {
              * @default 24
              */
             page_size: number;
+        };
+        /** InspectIn */
+        InspectIn: {
+            /** Item Path */
+            item_path?: string | null;
+            /** Variant Path */
+            variant_path?: string | null;
         };
         /** InviteIn */
         InviteIn: {
@@ -7792,6 +7941,19 @@ export interface components {
              */
             waiting: number;
         };
+        /** StoreFieldOut */
+        StoreFieldOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Level */
+            level: string;
+            /** Multiple */
+            multiple: boolean;
+            /** Required For */
+            required_for: string[];
+        };
         /** SupplierIn */
         SupplierIn: {
             /** Code */
@@ -8105,6 +8267,35 @@ export interface components {
              * @example 349.90
              */
             percentage: string;
+        };
+        /** XmlElementOut */
+        XmlElementOut: {
+            /** Count */
+            count: number;
+            /** Path */
+            path: string;
+        };
+        /** XmlFieldOut */
+        XmlFieldOut: {
+            /** Path */
+            path: string;
+            /** Repeated */
+            repeated: boolean;
+            /** Samples */
+            samples: string[];
+        };
+        /** XmlInspectionOut */
+        XmlInspectionOut: {
+            /** Elements */
+            elements: components["schemas"]["XmlElementOut"][];
+            /** Fields */
+            fields: components["schemas"]["XmlFieldOut"][];
+            /** Item Count */
+            item_count: number | null;
+            /** Variant Count */
+            variant_count: number | null;
+            /** Variant Fields */
+            variant_fields: components["schemas"]["XmlFieldOut"][];
         };
         /** ZoneOut */
         ZoneOut: {
@@ -11535,6 +11726,172 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductImageOut"];
+                };
+            };
+        };
+    };
+    catalog_list_import_sources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSourceOut"][];
+                };
+            };
+        };
+    };
+    catalog_create_import_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportSourceIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSourceOut"];
+                };
+            };
+        };
+    };
+    catalog_import_source_fields: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreFieldOut"][];
+                };
+            };
+        };
+    };
+    catalog_inspect_xml: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * File
+                     * Format: binary
+                     */
+                    file: string;
+                    /** Item Path */
+                    item_path?: string | null;
+                    /** Variant Path */
+                    variant_path?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["XmlInspectionOut"];
+                };
+            };
+        };
+    };
+    catalog_get_import_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSourceOut"];
+                };
+            };
+        };
+    };
+    catalog_delete_import_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    catalog_update_import_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportSourcePatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSourceOut"];
                 };
             };
         };
