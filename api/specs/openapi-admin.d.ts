@@ -5809,6 +5809,10 @@ export interface components {
             finished_at: string | null;
             /** Id */
             id: number;
+            /** Photos Done */
+            photos_done: number;
+            /** Photos Total */
+            photos_total: number;
             /** Results */
             results: components["schemas"]["RunResultOut"][];
             /** Status */
@@ -6953,6 +6957,8 @@ export interface components {
             description: string;
             /** Description Cut */
             description_cut: boolean;
+            /** Photo Count */
+            photo_count: number;
             /** Price */
             price: string | null;
             /** Product Class */
@@ -6978,6 +6984,8 @@ export interface components {
             colour: string;
             /** File Stock */
             file_stock: number | null;
+            /** Photos */
+            photos: string[];
             /** Price */
             price: string | null;
             /** Size */
@@ -7823,6 +7831,13 @@ export interface components {
             code: string;
             /** Outcome */
             outcome: string;
+            /** Photo Problems */
+            photo_problems?: string[];
+            /**
+             * Photos
+             * @default 0
+             */
+            photos: number;
             /** Reason */
             reason: string;
             /** Title */

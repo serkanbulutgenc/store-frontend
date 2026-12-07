@@ -52,6 +52,7 @@ const planned = (over: Record<string, unknown>) => ({
   brand_is_new: true,
   description: "",
   description_cut: false,
+  photo_count: 0,
   variants: [variant("P1-K-M", "Kırmızı", "M", 5)],
   ...over,
 });
@@ -63,7 +64,7 @@ const PREVIEW = {
     sizes: [{ value: "Medium", count: 2, matched: false }],
   },
   items: [
-    planned({}),
+    planned({ photo_count: 3 }),
     planned({ code: "P2", title: "Keten Gömlek", description_cut: true, price: "149.50" }),
     planned({
       code: "P3",
@@ -78,24 +79,36 @@ const RUN_DONE = {
   status: "done",
   done: 2,
   total: 2,
+  photos_done: 2,
+  photos_total: 3,
   created_at: "2026-12-07T10:00:00Z",
   finished_at: "2026-12-07T10:00:05Z",
   results: [
-    { code: "P1", title: "Yazlık Elbise", outcome: "created", reason: "" },
+    {
+      code: "P1",
+      title: "Yazlık Elbise",
+      outcome: "created",
+      reason: "",
+      photos: 2,
+      photo_problems: ["https://sup.example/3.jpg: Dosya çok büyük."],
+    },
     {
       code: "P2",
       title: "Keten Gömlek",
       outcome: "failed",
       reason: "Bu barkod zaten kullanılıyor.",
+      photos: 0,
+      photo_problems: [],
     },
   ],
 };
+let runState: Record<string, unknown> = {};
 
 function route(url: string) {
   if (url.endsWith("/categories")) return CATEGORIES;
   if (url.endsWith("/colours")) return COLOURS;
   if (url.endsWith("/product-classes")) return CLASSES;
-  if (url.includes("/runs/")) return RUN_DONE;
+  if (url.includes("/runs/")) return { ...RUN_DONE, ...runState };
   return SOURCE;
 }
 
@@ -128,7 +141,10 @@ const sentForm = (suffix: string): FormData => {
 };
 const row = (title: string) => screen.getByText(title).closest("tr") as HTMLElement;
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  runState = {};
+});
 afterEach(cleanup);
 
 describe("the preview", () => {
@@ -219,5 +235,29 @@ describe("bringing items in", () => {
     expect(await screen.findByText(/1 taslak olarak açıldı/)).toBeTruthy();
     expect(screen.getByText(/1 hata/)).toBeTruthy();
     expect(screen.getByText("Bu barkod zaten kullanılıyor.")).toBeTruthy();
+  });
+});
+
+describe("photos", () => {
+  it("says how many photos an item has in the file", async () => {
+    await show();
+    expect(within(row("Yazlık Elbise")).getByText("3 fotoğraf indirilecek")).toBeTruthy();
+    expect(within(row("Keten Gömlek")).queryByText(/fotoğraf/)).toBeNull();
+  });
+
+  it("reports the photos stored and the ones that failed, with their reason", async () => {
+    const user = await show();
+    await user.click(screen.getByLabelText("Hepsini seç"));
+    await user.click(screen.getByRole("button", { name: /^İçe aktar/ }));
+    expect(await screen.findByText("2 fotoğraf eklendi")).toBeTruthy();
+    expect(screen.getByText(/sup\.example\/3\.jpg: Dosya çok büyük\./)).toBeTruthy();
+  });
+
+  it("shows the photo progress once the items are done but photos are still coming", async () => {
+    runState = { status: "running", results: [], photos_done: 1, photos_total: 3 };
+    const user = await show();
+    await user.click(screen.getByLabelText("Hepsini seç"));
+    await user.click(screen.getByRole("button", { name: /^İçe aktar/ }));
+    expect(await screen.findByText("Fotoğraflar indiriliyor… 1/3")).toBeTruthy();
   });
 });
