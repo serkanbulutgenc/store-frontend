@@ -18,6 +18,7 @@ export type SourceForm = {
   price_markup: string; // "" means the file's price as it is
   price_round: number;
   default_product_class: number | null;
+  overwrite: string[]; // what a re-import may overwrite
 };
 
 export type StockMode = "theirs" | "mine";
@@ -34,6 +35,7 @@ export const emptyForm = (): SourceForm => ({
   price_markup: "",
   price_round: 1,
   default_product_class: null,
+  overwrite: [],
 });
 
 export const toForm = (s: ImportSource): SourceForm => ({
@@ -47,6 +49,7 @@ export const toForm = (s: ImportSource): SourceForm => ({
   price_markup: s.price_markup ?? "",
   price_round: s.price_round,
   default_product_class: s.default_product_class ?? null,
+  overwrite: [...s.overwrite],
 });
 
 /** The API body: only what belongs to the chosen shape, blank mappings dropped. */
@@ -67,6 +70,7 @@ export function toBody(form: SourceForm) {
     price_markup: form.price_markup.trim().replace(",", ".") || null,
     price_round: form.price_round,
     default_product_class: form.default_product_class,
+    overwrite: form.overwrite,
   };
 }
 

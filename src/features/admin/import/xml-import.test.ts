@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  changeText,
+  defaultTicked,
   isTickable,
   matchesBody,
   type PlannedItem,
@@ -13,11 +15,17 @@ const item = (code: string, status: string): PlannedItem =>
   ({ code, title: code, status, reasons: [], variants: [] }) as unknown as PlannedItem;
 
 describe("what can be ticked", () => {
-  it("lets new and linked items be ticked, never known or skipped ones", () => {
+  it("lets new, linked and update items be ticked, never unchanged or skipped ones", () => {
     expect(isTickable(item("a", "new"))).toBe(true);
     expect(isTickable(item("b", "linked"))).toBe(true);
-    expect(isTickable(item("c", "known"))).toBe(false);
+    expect(isTickable(item("e", "update"))).toBe(true);
+    expect(isTickable(item("c", "unchanged"))).toBe(false);
     expect(isTickable(item("d", "skipped"))).toBe(false);
+  });
+
+  it("ticks updates up front but leaves new items for the Owner to tick", () => {
+    const items = [item("a", "new"), item("b", "update"), item("c", "linked"), item("d", "update")];
+    expect(defaultTicked(items)).toEqual(new Set(["b", "d"]));
   });
 
   it("lists the codes that select-all would tick", () => {
@@ -64,10 +72,37 @@ describe("saving matches", () => {
   });
 });
 
+describe("a change", () => {
+  const change = (over: Record<string, unknown>) =>
+    ({
+      field: "cost_price",
+      label: "Maliyet fiyatı",
+      old: "199.90",
+      new: "210.00",
+      variant: null,
+      ...over,
+    }) as never;
+
+  it("reads as label, old value and new value", () => {
+    expect(changeText(change({}))).toBe("Maliyet fiyatı: 199.90 → 210.00");
+  });
+
+  it("names the variant for a stock change", () => {
+    expect(changeText(change({ label: "Stok", old: "5", new: "8", variant: "P1-K-M" }))).toBe(
+      "Stok (P1-K-M): 5 → 8",
+    );
+  });
+
+  it("shows a dash when there was no value before", () => {
+    expect(changeText(change({ old: null }))).toBe("Maliyet fiyatı: — → 210.00");
+  });
+});
+
 describe("a run", () => {
-  it("is finished once done or failed, not while queued or running", () => {
+  it("is finished once done, failed or stopped, not while queued or running", () => {
     expect(runFinished({ status: "done" })).toBe(true);
     expect(runFinished({ status: "failed" })).toBe(true);
+    expect(runFinished({ status: "stopped" })).toBe(true);
     expect(runFinished({ status: "queued" })).toBe(false);
     expect(runFinished({ status: "running" })).toBe(false);
   });

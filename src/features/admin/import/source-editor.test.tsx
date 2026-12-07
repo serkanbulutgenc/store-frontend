@@ -86,8 +86,16 @@ const SAVED = {
   category_matches: {},
   colour_matches: {},
   size_matches: {},
+  overwrite: ["cost_price", "stock"],
   updated_at: "2026-12-06T10:00:00Z",
 };
+
+const OVERWRITABLE = [
+  { key: "cost_price", label: "Maliyet fiyatı", default: true },
+  { key: "price", label: "Satış fiyatı (kaynağın fiyat kuralıyla)", default: false },
+  { key: "stock", label: "Stok", default: true },
+  { key: "title", label: "Ürün adı", default: false },
+];
 
 const CLASSES = [
   { id: 4, name: "Giyim", sizes: ["S", "M"] },
@@ -123,7 +131,9 @@ async function show(sourceId?: number) {
       ? STORE_FIELDS
       : url.endsWith("/product-classes")
         ? CLASSES
-        : SAVED,
+        : url.endsWith("/overwritable")
+          ? OVERWRITABLE
+          : SAVED,
   }));
   api.PATCH.mockResolvedValue({ data: SAVED });
   const onSaved = vi.fn();
@@ -173,7 +183,7 @@ describe("a new source", () => {
     await user.upload(screen.getByLabelText("Örnek XML dosyası"), xml());
     await user.selectOptions(await screen.findByLabelText("Ürün öğesi"), PRODUCT);
     await waitFor(() => expect(inspected(1).item_path).toBe(PRODUCT));
-    const title = select(/^Ürün adı/);
+    const title = select(/^Ürün adı \*/);
     await waitFor(() =>
       expect(optionTexts(title)).toContain("title — Yazlık Elbise · Keten Gömlek"),
     );
@@ -207,7 +217,7 @@ describe("a new source", () => {
     await waitFor(() => expect(optionTexts(select(/^Renk/))).toContain("colour — Kırmızı · Mavi"));
     for (const [label, value] of [
       [/^Ürün kodu/, "@id"],
-      [/^Ürün adı/, "title"],
+      [/^Ürün adı \*/, "title"],
       [/^Kategori/, "category"],
       [/^Fiyat/, "price"],
       [/^Varyant kodu/, "@sku"],
@@ -233,6 +243,7 @@ describe("a new source", () => {
       price_markup: null,
       price_round: 1,
       default_product_class: null,
+      overwrite: ["cost_price", "stock"],
     });
   });
 
@@ -246,7 +257,7 @@ describe("a new source", () => {
     await waitFor(() => expect(optionTexts(select(/^Renk/))).toContain("colour — Kırmızı · Mavi"));
     for (const [label, value] of [
       [/^Ürün kodu/, "@id"],
-      [/^Ürün adı/, "title"],
+      [/^Ürün adı \*/, "title"],
       [/^Kategori/, "category"],
       [/^Fiyat/, "price"],
       [/^Varyant kodu/, "@sku"],
@@ -294,7 +305,7 @@ describe("a saved source", () => {
     await show(7);
     expect((screen.getByLabelText("Kaynak adı") as HTMLInputElement).value).toBe("Tedarikçi A");
     expect(select("Ürün öğesi").value).toBe(PRODUCT);
-    expect(select(/^Ürün adı/).value).toBe("title");
+    expect(select(/^Ürün adı \*/).value).toBe("title");
     expect(select(/^Renk/).value).toBe("colour");
     expect(screen.queryByText(/Eksik:/)).toBeNull();
   });
@@ -308,10 +319,10 @@ describe("a saved source", () => {
     );
     await waitFor(() =>
       expect(
-        within(select(/^Ürün adı/)).getByText("title — Yazlık Elbise · Keten Gömlek"),
+        within(select(/^Ürün adı \*/)).getByText("title — Yazlık Elbise · Keten Gömlek"),
       ).toBeTruthy(),
     );
-    expect(select(/^Ürün adı/).value).toBe("title");
+    expect(select(/^Ürün adı \*/).value).toBe("title");
   });
 
   it("saves changes to the same source", async () => {
@@ -333,5 +344,66 @@ describe("a saved source", () => {
     await user.click(screen.getByRole("button", { name: "Kaydet" }));
     expect(await screen.findByText("Bu ada sahip bir kaynak zaten var.")).toBeTruthy();
     expect(onSaved).not.toHaveBeenCalled();
+  });
+});
+
+describe("what a re-import may overwrite", () => {
+  const box = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
+
+  it("offers every overwritable field and ticks the defaults for a new source", async () => {
+    await show();
+    expect(box("Maliyet fiyatı").checked).toBe(true);
+    expect(box("Stok").checked).toBe(true);
+    expect(box("Satış fiyatı (kaynağın fiyat kuralıyla)").checked).toBe(false);
+    expect(box("Ürün adı").checked).toBe(false);
+  });
+
+  it("shows a saved source's own choice, not the defaults", async () => {
+    api.GET.mockImplementation(async (url: string) => ({
+      data: url.endsWith("/fields")
+        ? STORE_FIELDS
+        : url.endsWith("/product-classes")
+          ? CLASSES
+          : url.endsWith("/overwritable")
+            ? OVERWRITABLE
+            : { ...SAVED, overwrite: ["title"] },
+    }));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Suspense>
+          <SourceEditor sourceId={7} onSaved={vi.fn()} />
+        </Suspense>
+      </QueryClientProvider>,
+    );
+    await screen.findByLabelText("Kaynak adı");
+    expect(box("Ürün adı").checked).toBe(true);
+    expect(box("Maliyet fiyatı").checked).toBe(false);
+  });
+
+  it("sends the chosen fields, in the list's order", async () => {
+    inspectAnswers(ELEMENTS_ONLY, PRODUCT_FIELDS, WITH_VARIANTS);
+    const { user, onSaved } = await show();
+    await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
+    await user.upload(screen.getByLabelText("Örnek XML dosyası"), xml());
+    await user.selectOptions(await screen.findByLabelText("Ürün öğesi"), PRODUCT);
+    await user.selectOptions(await screen.findByLabelText("Varyant öğesi"), VARIANT);
+    await waitFor(() => expect(optionTexts(select(/^Renk/))).toContain("colour — Kırmızı · Mavi"));
+    for (const [label, value] of [
+      [/^Ürün kodu/, "@id"],
+      [/^Ürün adı \*/, "title"],
+      [/^Kategori/, "category"],
+      [/^Fiyat/, "price"],
+      [/^Varyant kodu/, "@sku"],
+      [/^Renk/, "colour"],
+      [/^Beden/, "size"],
+    ] as const) {
+      await user.selectOptions(select(label), value);
+    }
+    await user.click(box("Satış fiyatı (kaynağın fiyat kuralıyla)"));
+    await user.click(box("Stok"));
+    await user.click(screen.getByRole("button", { name: "Kaydet" }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    const [, init] = api.POST.mock.calls.find((c) => c[0] === "/api/admin/import-sources") ?? [];
+    expect(init.body.overwrite).toEqual(["cost_price", "price"]);
   });
 });

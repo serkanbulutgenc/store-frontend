@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { productClassesQuery } from "@/features/admin/catalog/queries";
 import { requirePermission } from "@/features/admin/guard";
-import { storeFieldsQuery } from "@/features/admin/import/queries";
+import { overwritableQuery, storeFieldsQuery } from "@/features/admin/import/queries";
 import { SourceEditor } from "@/features/admin/import/source-editor";
 
 export const Route = createFileRoute("/admin/_app/import-sources/new")({
@@ -10,6 +10,7 @@ export const Route = createFileRoute("/admin/_app/import-sources/new")({
     Promise.all([
       context.queryClient.query(storeFieldsQuery),
       context.queryClient.query(productClassesQuery),
+      context.queryClient.query(overwritableQuery),
     ]),
   component: function NewSource() {
     const navigate = useNavigate();

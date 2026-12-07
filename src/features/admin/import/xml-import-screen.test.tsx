@@ -53,11 +53,16 @@ const planned = (over: Record<string, unknown>) => ({
   description: "",
   description_cut: false,
   photo_count: 0,
+  changes: [],
+  new_variants: [],
+  missing_variants: [],
   variants: [variant("P1-K-M", "Kırmızı", "M", 5)],
   ...over,
 });
 const PREVIEW = {
-  counts: { new: 2, linked: 0, known: 0, skipped: 1 },
+  counts: { new: 2, linked: 0, update: 0, unchanged: 0, skipped: 1 },
+  missing: [],
+  brake: { tripped: false, reasons: [] },
   values: {
     categories: [{ value: "Erkek > Gömlek", count: 1, matched: false }],
     colours: [{ value: "Mavi", count: 1, matched: false }],
@@ -81,6 +86,8 @@ const RUN_DONE = {
   total: 2,
   photos_done: 2,
   photos_total: 3,
+  stopped_reasons: [],
+  missing: [],
   created_at: "2026-12-07T10:00:00Z",
   finished_at: "2026-12-07T10:00:05Z",
   results: [
@@ -103,6 +110,7 @@ const RUN_DONE = {
   ],
 };
 let runState: Record<string, unknown> = {};
+let previewState: Record<string, unknown> = {};
 
 function route(url: string) {
   if (url.endsWith("/categories")) return CATEGORIES;
@@ -116,7 +124,9 @@ async function show() {
   api.GET.mockImplementation(async (url: string) => ({ data: route(url) }));
   api.PATCH.mockResolvedValue({ data: SOURCE });
   api.POST.mockImplementation(async (url: string) => ({
-    data: url.endsWith("/runs") ? { ...RUN_DONE, status: "queued", results: [] } : PREVIEW,
+    data: url.endsWith("/runs")
+      ? { ...RUN_DONE, status: "queued", results: [] }
+      : { ...PREVIEW, ...previewState },
   }));
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -144,6 +154,7 @@ const row = (title: string) => screen.getByText(title).closest("tr") as HTMLElem
 beforeEach(() => {
   vi.clearAllMocks();
   runState = {};
+  previewState = {};
 });
 afterEach(cleanup);
 
@@ -259,5 +270,146 @@ describe("photos", () => {
     await user.click(screen.getByLabelText("Hepsini seç"));
     await user.click(screen.getByRole("button", { name: /^İçe aktar/ }));
     expect(await screen.findByText("Fotoğraflar indiriliyor… 1/3")).toBeTruthy();
+  });
+});
+
+const change = (
+  field: string,
+  label: string,
+  old: string | null,
+  next: string,
+  variant = null,
+) => ({
+  field,
+  label,
+  old,
+  new: next,
+  variant,
+});
+
+describe("a re-import", () => {
+  const known = (over: Record<string, unknown>) =>
+    planned({ code: "P1", title: "Yazlık Elbise", ...over });
+
+  beforeEach(() => {
+    previewState = {
+      counts: { new: 1, linked: 0, update: 1, unchanged: 1, skipped: 0 },
+      missing: [{ code: "P9", title: "Eski ürün" }],
+      items: [
+        known({
+          status: "update",
+          changes: [
+            change("cost_price", "Maliyet fiyatı", "199.90", "210.00"),
+            change("stock", "Stok", "5", "8", "P1-K-M" as never),
+          ],
+          new_variants: ["P1-K-XL"],
+          missing_variants: ["P1-K-L"],
+        }),
+        known({
+          code: "P2",
+          title: "Keten Gömlek",
+          status: "unchanged",
+          reasons: ["Değişiklik yok."],
+        }),
+        known({ code: "P3", title: "Yeni Etek", status: "new" }),
+      ],
+    };
+  });
+
+  it("lists what an update would change, line by line", async () => {
+    await show();
+    const cells = within(row("Yazlık Elbise"));
+    expect(cells.getByText("Güncellenir")).toBeTruthy();
+    expect(cells.getByText("Maliyet fiyatı: 199.90 → 210.00")).toBeTruthy();
+    expect(cells.getByText("Stok (P1-K-M): 5 → 8")).toBeTruthy();
+  });
+
+  it("says which variants are new or gone and that nothing is done about them", async () => {
+    await show();
+    const cells = within(row("Yazlık Elbise"));
+    expect(cells.getByText(/Yeni varyant, eklenmez: P1-K-XL/)).toBeTruthy();
+    expect(cells.getByText(/Dosyada olmayan varyant: P1-K-L/)).toBeTruthy();
+  });
+
+  it("ticks the updates up front, leaves new items unticked and gives unchanged ones no box", async () => {
+    await show();
+    expect((within(row("Yazlık Elbise")).getByRole("checkbox") as HTMLInputElement).checked).toBe(
+      true,
+    );
+    expect((within(row("Yeni Etek")).getByRole("checkbox") as HTMLInputElement).checked).toBe(
+      false,
+    );
+    expect(within(row("Keten Gömlek")).queryByRole("checkbox")).toBeNull();
+    expect(screen.getByRole("button", { name: /^İçe aktar/ }).textContent).toContain("(1)");
+  });
+
+  it("starts the run with the ticked updates and nothing else", async () => {
+    const user = await show();
+    await user.click(screen.getByRole("button", { name: /^İçe aktar/ }));
+    await waitFor(() => expect(posted("/runs")).toHaveLength(1));
+    expect(sentForm("/runs").getAll("codes")).toEqual(["P1"]);
+  });
+
+  it("lists the items the file does not have and says they are left alone", async () => {
+    await show();
+    expect(screen.getByText(/Dosyada olmayan ürünler/)).toBeTruthy();
+    expect(screen.getByText(/P9/)).toBeTruthy();
+    expect(screen.getByText(/Eski ürün/)).toBeTruthy();
+    expect(screen.getByText(/değiştirilmez/)).toBeTruthy();
+  });
+
+  it("counts the updates and unchanged items", async () => {
+    await show();
+    expect(screen.getByText(/Güncellenir 1/)).toBeTruthy();
+    expect(screen.getByText(/Değişmedi 1/)).toBeTruthy();
+  });
+
+  it("shows the safety brake's reasons and lets nothing be imported while it is tripped", async () => {
+    previewState = {
+      ...previewState,
+      brake: { tripped: true, reasons: ["Dosya boş: hiç ürün içermiyor."] },
+    };
+    await show();
+    expect(screen.getByRole("alert").textContent).toContain("Dosya boş: hiç ürün içermiyor.");
+    expect(screen.getByRole("alert").textContent).toContain("hiçbir şey");
+    const button = screen.getByRole("button", { name: /^İçe aktar/ }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toContain("(0)");
+    expect((screen.getByLabelText("Hepsini seç") as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it("reports what an update changed and the items that were not in the file", async () => {
+    runState = {
+      results: [
+        {
+          code: "P1",
+          title: "Yazlık Elbise",
+          outcome: "updated",
+          reason: "",
+          photos: 0,
+          photo_problems: [],
+          updated: ["Maliyet fiyatı", "Stok (P1-K-M)"],
+        },
+      ],
+      missing: [{ code: "P9", title: "Eski ürün" }],
+    };
+    const user = await show();
+    await user.click(screen.getByRole("button", { name: /^İçe aktar/ }));
+    expect(await screen.findByText("Güncellendi")).toBeTruthy();
+    expect(screen.getByText("Maliyet fiyatı, Stok (P1-K-M)")).toBeTruthy();
+    expect(screen.getByText(/Dosyada olmayan ürünler/)).toBeTruthy();
+  });
+
+  it("explains a run that the safety brake stopped", async () => {
+    runState = {
+      status: "stopped",
+      results: [],
+      stopped_reasons: ["Daha önce alınan 10 üründen 5 tanesi dosyada yok (%30 sınırı aşıldı)."],
+    };
+    const user = await show();
+    await user.click(screen.getByRole("button", { name: /^İçe aktar/ }));
+    expect(await screen.findByText(/İçe aktarma durduruldu/)).toBeTruthy();
+    expect(screen.getByText(/%30 sınırı aşıldı/)).toBeTruthy();
+    expect(screen.getByText(/Hiçbir şey değiştirilmedi/)).toBeTruthy();
   });
 });

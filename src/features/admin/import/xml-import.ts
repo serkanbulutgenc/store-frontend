@@ -4,24 +4,36 @@ export type Preview = components["schemas"]["PreviewOut"];
 export type PlannedItem = components["schemas"]["PlannedItemOut"];
 export type FileValue = components["schemas"]["FileValueOut"];
 export type ImportRun = components["schemas"]["ImportRunOut"];
+export type PlannedChange = components["schemas"]["PlannedChangeOut"];
 
 export const STATUS_LABEL: Record<string, string> = {
   new: "Yeni",
   linked: "Bağlanır",
-  known: "Daha önce alındı",
+  update: "Güncellenir",
+  unchanged: "Değişmedi",
   skipped: "Atlanır",
 };
 
 export const OUTCOME_LABEL: Record<string, string> = {
   created: "Taslak olarak açıldı",
+  updated: "Güncellendi",
   linked: "Bağlandı",
   skipped: "Alınmadı",
   failed: "Hata",
 };
 
-/** New items are created; linked ones only remember the Variants the shop already has. */
+/** New items are created, linked ones only remember the Variants the shop already has, and
+ * update items write what the source may overwrite. */
 export const isTickable = (item: Pick<PlannedItem, "status">) =>
-  item.status === "new" || item.status === "linked";
+  item.status === "new" || item.status === "linked" || item.status === "update";
+
+/** Updates of what was imported before are ticked up front; new items wait for the Owner. */
+export const defaultTicked = (items: Pick<PlannedItem, "code" | "status">[]) =>
+  new Set(items.filter((i) => i.status === "update").map((i) => i.code));
+
+/** One change as a line: "Maliyet fiyatı: 199.90 → 210.00", "Stok (P1-K-M): 5 → 8". */
+export const changeText = (c: Pick<PlannedChange, "label" | "old" | "new" | "variant">) =>
+  `${c.variant ? `${c.label} (${c.variant})` : c.label}: ${c.old ?? "—"} → ${c.new ?? "—"}`;
 
 export const tickableCodes = (items: PlannedItem[]) => items.filter(isTickable).map((i) => i.code);
 
@@ -65,7 +77,7 @@ export function matchesBody(saved: SavedMatches, draft: MatchDraft): SavedMatche
 }
 
 export const runFinished = (run: Pick<ImportRun, "status">) =>
-  run.status === "done" || run.status === "failed";
+  run.status === "done" || run.status === "failed" || run.status === "stopped";
 
 export function summariseRun(results: { outcome: string }[]): Record<string, number> {
   const counts: Record<string, number> = {};

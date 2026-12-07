@@ -16,6 +16,8 @@ import { categoryLabels } from "../catalog/labels";
 import { categoriesQuery, coloursQuery, productClassesQuery } from "../catalog/queries";
 import { runQuery, sourceQuery, usePreviewXml, useSaveMatches, useStartRun } from "./queries";
 import {
+  changeText,
+  defaultTicked,
   type FileValue,
   isTickable,
   type MatchDraft,
@@ -198,6 +200,19 @@ function ItemNotes({ item, theirStock }: { item: PlannedItem; theirStock: boolea
       {item.description_cut && (
         <p className="text-red-700">Açıklama kısaltıldı: 5000 karakteri aşıyordu.</p>
       )}
+      {item.changes.map((c) => (
+        <p key={`${c.field}-${c.variant ?? ""}`}>{changeText(c)}</p>
+      ))}
+      {item.new_variants.length > 0 && (
+        <p className="text-muted-foreground">
+          Yeni varyant, eklenmez: {item.new_variants.join(", ")}
+        </p>
+      )}
+      {item.missing_variants.length > 0 && (
+        <p className="text-muted-foreground">
+          Dosyada olmayan varyant: {item.missing_variants.join(", ")}
+        </p>
+      )}
       {item.brand_is_new && <p>Yeni marka: {item.brand}</p>}
       {item.photo_count > 0 && (
         <p className="text-muted-foreground">{`${item.photo_count} fotoğraf indirilecek`}</p>
@@ -208,6 +223,41 @@ function ItemNotes({ item, theirStock }: { item: PlannedItem; theirStock: boolea
           {stock.map((v) => `${v.colour} ${v.size}: ${v.file_stock}`).join(", ")}
         </p>
       )}
+    </div>
+  );
+}
+
+function MissingItems({ items }: { items: { code: string; title: string }[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section className="space-y-1">
+      <h2 className="font-semibold">Dosyada olmayan ürünler</h2>
+      <p className="text-muted-foreground">
+        Daha önce bu kaynaktan alınmış ama bu dosyada yok. Bunlar değiştirilmez: yayından
+        kaldırılmaz, stokları sıfırlanmaz.
+      </p>
+      <ul className="list-disc pl-5">
+        {items.map((m) => (
+          <li key={m.code}>
+            <span className="font-mono text-xs">{m.code}</span> {m.title}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function BrakeNotice({ reasons }: { reasons: string[] }) {
+  return (
+    <div role="alert" className="space-y-1 rounded-md border border-red-300 bg-red-50 p-3">
+      <p className="font-semibold text-red-800">
+        Güvenlik freni: bu dosyayla hiçbir şey uygulanmaz.
+      </p>
+      <ul className="list-disc pl-5 text-red-800">
+        {reasons.map((r) => (
+          <li key={r}>{r}</li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -223,7 +273,7 @@ function RunReport({
 }) {
   const { data: run } = useQuery(runQuery(sourceId, runId));
   if (!run) return <p>İçe aktarma başlatılıyor…</p>;
-  const finished = run.status === "done" || run.status === "failed";
+  const finished = run.status === "done" || run.status === "failed" || run.status === "stopped";
   const counts = summariseRun(run.results);
   const parts = [
     counts.created && `${counts.created} taslak olarak açıldı`,
@@ -234,7 +284,19 @@ function RunReport({
   return (
     <section className="space-y-3">
       <h2 className="font-semibold">İçe aktarma</h2>
-      {!finished ? (
+      {run.status === "stopped" ? (
+        <div className="space-y-1">
+          <p role="status" className="font-medium">
+            İçe aktarma durduruldu.
+          </p>
+          <ul className="list-disc pl-5 text-red-700">
+            {run.stopped_reasons.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+          <p>Hiçbir şey değiştirilmedi.</p>
+        </div>
+      ) : !finished ? (
         <p role="status">
           {run.done >= run.total
             ? `Fotoğraflar indiriliyor… ${run.photos_done}/${run.photos_total}`
@@ -246,35 +308,43 @@ function RunReport({
           {parts.join(" · ")}
         </p>
       )}
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Kod</TableHead>
-            <TableHead>Ürün</TableHead>
-            <TableHead>Sonuç</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {run.results.map((r) => (
-            <TableRow key={r.code}>
-              <TableCell className="font-mono text-xs">{r.code}</TableCell>
-              <TableCell>{r.title}</TableCell>
-              <TableCell>
-                <div>{OUTCOME_LABEL[r.outcome] ?? r.outcome}</div>
-                {r.reason && <div className="text-xs text-red-700">{r.reason}</div>}
-                {(r.photos ?? 0) > 0 && (
-                  <div className="text-xs text-muted-foreground">{`${r.photos} fotoğraf eklendi`}</div>
-                )}
-                {(r.photo_problems ?? []).map((problem) => (
-                  <div key={problem} className="text-xs text-red-700">
-                    {problem}
-                  </div>
-                ))}
-              </TableCell>
+      {run.results.length > 0 && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Kod</TableHead>
+              <TableHead>Ürün</TableHead>
+              <TableHead>Sonuç</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {run.results.map((r) => (
+              <TableRow key={r.code}>
+                <TableCell className="font-mono text-xs">{r.code}</TableCell>
+                <TableCell>{r.title}</TableCell>
+                <TableCell>
+                  <div>{OUTCOME_LABEL[r.outcome] ?? r.outcome}</div>
+                  {r.reason && <div className="text-xs text-red-700">{r.reason}</div>}
+                  {(r.updated ?? []).length > 0 && (
+                    <div className="text-xs text-muted-foreground">
+                      {(r.updated ?? []).join(", ")}
+                    </div>
+                  )}
+                  {(r.photos ?? 0) > 0 && (
+                    <div className="text-xs text-muted-foreground">{`${r.photos} fotoğraf eklendi`}</div>
+                  )}
+                  {(r.photo_problems ?? []).map((problem) => (
+                    <div key={problem} className="text-xs text-red-700">
+                      {problem}
+                    </div>
+                  ))}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+      <MissingItems items={run.missing} />
       {finished && (
         <Button type="button" variant="outline" onClick={onReset}>
           Yeni dosya
@@ -300,7 +370,9 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
     setProblem(null);
     setTicked(new Set());
     try {
-      await previewMutation.mutateAsync(next);
+      const data = await previewMutation.mutateAsync(next);
+      // Updates of what was imported before are ticked up front; a tripped brake ticks nothing.
+      setTicked(data.brake.tripped ? new Set() : defaultTicked(data.items));
     } catch (err) {
       setProblem(message(err, "Dosya okunamadı."));
     }
@@ -343,6 +415,7 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
   }
 
   const items = preview?.items ?? [];
+  const braked = preview?.brake.tripped ?? false;
   const all = tickableCodes(items);
   const theirStock = source.stock_mode !== "mine";
 
@@ -380,10 +453,11 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
       {preview && runId === null && (
         <>
           <p>
-            {(["new", "linked", "known", "skipped"] as const)
+            {(["new", "linked", "update", "unchanged", "skipped"] as const)
               .map((s) => `${STATUS_LABEL[s]} ${preview.counts[s]}`)
               .join(" · ")}
           </p>
+          {braked && <BrakeNotice reasons={preview.brake.reasons} />}
           <Matching
             key={items.length + JSON.stringify(preview.values)}
             preview={preview}
@@ -397,6 +471,7 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
                   <input
                     type="checkbox"
                     aria-label="Hepsini seç"
+                    disabled={braked}
                     checked={all.length > 0 && all.every((c) => ticked.has(c))}
                     onChange={(e) => setTicked(new Set(e.target.checked ? all : []))}
                   />
@@ -416,6 +491,7 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
                       <input
                         type="checkbox"
                         aria-label={`Seç: ${item.title}`}
+                        disabled={braked}
                         checked={ticked.has(item.code)}
                         onChange={() => setTicked((t) => toggleCode(t, item.code))}
                       />
@@ -441,7 +517,12 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
               ))}
             </TableBody>
           </Table>
-          <Button type="button" disabled={ticked.size === 0 || start.isPending} onClick={run}>
+          <MissingItems items={preview.missing} />
+          <Button
+            type="button"
+            disabled={braked || ticked.size === 0 || start.isPending}
+            onClick={run}
+          >
             {`İçe aktar (${ticked.size})`}
           </Button>
         </>

@@ -53,6 +53,15 @@ export const storeFieldsQuery = queryOptions({
     (await adminApi.GET("/api/admin/import-sources/fields")).data as StoreField[],
 });
 
+export type Overwritable = { key: string; label: string; default: boolean };
+
+/** The fields a re-import can be allowed to overwrite, and which are on by default. */
+export const overwritableQuery = queryOptions({
+  queryKey: [...SOURCES, "overwritable"],
+  queryFn: async () =>
+    (await adminApi.GET("/api/admin/import-sources/overwritable")).data as Overwritable[],
+});
+
 export const sourcesQuery = queryOptions({
   queryKey: SOURCES,
   queryFn: async () => (await adminApi.GET(SOURCES_URL)).data as ImportSource[],
