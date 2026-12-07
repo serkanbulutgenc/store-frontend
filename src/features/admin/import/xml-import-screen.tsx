@@ -459,6 +459,13 @@ export function XmlImportScreen({ sourceId }: { sourceId: number }) {
         </Link>
       </div>
 
+      {source.waiting_new > 0 && (
+        <p role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3">
+          {source.waiting_new} yeni ürün inceleme bekliyor: otomatik getirme bunları eklemez.
+          Aşağıdan dosyayı seçip ya da adresten getirip onaylayın.
+        </p>
+      )}
+
       <div className="space-y-1">
         <label htmlFor="xml-file" className="block font-medium">
           XML dosyası

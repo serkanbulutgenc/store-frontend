@@ -24,6 +24,9 @@ const source = (id: number, name: string, shape: string, url = "") => ({
   group_field: "",
   mapping: {},
   url,
+  fetch_schedule: "off",
+  last_scheduled_run: null,
+  waiting_new: 0,
   updated_at: "2026-12-06T10:00:00Z",
 });
 
@@ -74,6 +77,20 @@ describe("XML sources list", () => {
     expect(screen.getByText("sup.example")).toBeTruthy();
     expect(document.body.textContent).not.toContain("s3cr3t");
     expect(document.body.textContent).not.toContain("export/f.xml");
+  });
+
+  it("shows each source's schedule and the result of its last scheduled fetch", async () => {
+    await show([
+      {
+        ...source(3, "Tedarikçi A", "nested", "https://sup.example/f.xml"),
+        fetch_schedule: "daily",
+        last_scheduled_run: { id: 9, status: "stopped", created_at: "2026-12-07T04:05:00Z" },
+      },
+      source(4, "Tedarikçi B", "flat"),
+    ]);
+    expect(screen.getByText("Günlük")).toBeTruthy();
+    expect(screen.getByText("Güvenlik freni durdurdu")).toBeTruthy();
+    expect(screen.getAllByText("Kapalı").length).toBe(1);
   });
 
   it("offers a new source, also when there are none", async () => {

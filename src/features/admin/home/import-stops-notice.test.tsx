@@ -15,6 +15,8 @@ const row = (over: Record<string, unknown> = {}) => ({
   run_id: 31,
   reasons: ["Dosya boş: hiç ürün içermiyor.", "Daha önce alınan 10 üründen 5 tanesi dosyada yok."],
   stopped_at: "2026-12-07T10:00:00Z",
+  status: "stopped",
+  trigger: "manual",
   ...over,
 });
 
@@ -41,6 +43,16 @@ describe("the stopped-import notice on the Ana sayfa", () => {
     render(<ImportStopsNotice data={{ count: 1, rows: [row()] as never }} />);
     const link = screen.getByRole("link", { name: "Tedarikçi A" });
     expect(link.getAttribute("href")).toBe("/admin/import-sources/run/7");
+  });
+
+  it("calls a failed fetch a failure, and marks scheduled ones", () => {
+    const rows = [row({ status: "failed", trigger: "scheduled", reasons: ["Adres okunamadı."] })];
+    render(<ImportStopsNotice data={{ count: 1, rows: rows as never }} />);
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain("başarısız oldu");
+    expect(alert.textContent).not.toContain("hiçbir şey değiştirilmedi");
+    expect(alert.textContent).toContain("otomatik getirme");
+    expect(screen.getByText("Adres okunamadı.")).toBeTruthy();
   });
 
   it("lists several sources", () => {

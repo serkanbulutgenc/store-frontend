@@ -2251,7 +2251,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Import Runs
+         * @description The source's latest runs, newest first, with how each ended.
+         */
+        get: operations["catalog_list_import_runs"];
         put?: never;
         /**
          * Start Import Run
@@ -5894,6 +5898,10 @@ export interface components {
             stopped_reasons: string[];
             /** Total */
             total: number;
+            /** Trigger */
+            trigger: string;
+            /** Waiting */
+            waiting: number;
         };
         /** ImportSourceIn */
         ImportSourceIn: {
@@ -5907,6 +5915,11 @@ export interface components {
             };
             /** Default Product Class */
             default_product_class?: number | null;
+            /**
+             * Fetch Schedule
+             * @default off
+             */
+            fetch_schedule: string;
             /**
              * Group Field
              * @default
@@ -5963,12 +5976,17 @@ export interface components {
             };
             /** Default Product Class */
             default_product_class?: number | null;
+            /** Fetch Schedule */
+            fetch_schedule: string;
             /** Group Field */
             group_field: string;
             /** Id */
             id: number;
             /** Item Path */
             item_path: string;
+            /** Last Scheduled At */
+            last_scheduled_at: string | null;
+            last_scheduled_run: components["schemas"]["RunSummaryOut"] | null;
             /** Mapping */
             mapping: {
                 [key: string]: string;
@@ -5998,6 +6016,8 @@ export interface components {
             url: string;
             /** Variant Path */
             variant_path: string;
+            /** Waiting New */
+            waiting_new: number;
         };
         /** ImportSourcePatch */
         ImportSourcePatch: {
@@ -6011,6 +6031,8 @@ export interface components {
             } | null;
             /** Default Product Class */
             default_product_class?: number | null;
+            /** Fetch Schedule */
+            fetch_schedule?: string | null;
             /** Group Field */
             group_field?: string | null;
             /** Item Path */
@@ -6050,11 +6072,15 @@ export interface components {
             source: string;
             /** Source Id */
             source_id: number;
+            /** Status */
+            status: string;
             /**
              * Stopped At
              * Format: date-time
              */
             stopped_at: string;
+            /** Trigger */
+            trigger: string;
         };
         /** ImportStops */
         ImportStops: {
@@ -7997,6 +8023,33 @@ export interface components {
             title: string;
             /** Updated */
             updated?: string[];
+        };
+        /**
+         * RunSummaryOut
+         * @description One run without its item list: how it started, how it ended, what waits.
+         */
+        RunSummaryOut: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Id */
+            id: number;
+            /** Reasons */
+            reasons: string[];
+            /** Status */
+            status: string;
+            /** Trigger */
+            trigger: string;
+            /** Waiting */
+            waiting: number;
         };
         /** SalesParams */
         SalesParams: {
@@ -12408,6 +12461,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+        };
+    };
+    catalog_list_import_runs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunSummaryOut"][];
                 };
             };
         };
