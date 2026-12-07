@@ -1805,6 +1805,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/google-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Google Categories
+         * @description Google's product categories matching the typed words, at most 20.
+         */
+        get: operations["catalog_search_google_categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/google-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Google Feed Listing
+         * @description The feed address, and the published Products left out of it or flagged.
+         */
+        get: operations["catalog_google_feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/home": {
         parameters: {
             query?: never;
@@ -2041,6 +2081,208 @@ export interface paths {
         head?: never;
         /** Update Product Image */
         patch: operations["catalog_update_product_image"];
+        trace?: never;
+    };
+    "/api/admin/import-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Import Sources */
+        get: operations["catalog_list_import_sources"];
+        put?: never;
+        /** Create Import Source */
+        post: operations["catalog_create_import_source"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Import Source Fields
+         * @description The store fields a source can map, and which are required for each shape.
+         */
+        get: operations["catalog_import_source_fields"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect Xml
+         * @description The elements of an XML file and, for the chosen product and variant element,
+         *     their fields with sample values. Nothing is stored or imported.
+         */
+        post: operations["catalog_inspect_xml"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/overwritable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Import Source Overwritable
+         * @description The fields a re-import can be allowed to overwrite, and the default ones.
+         */
+        get: operations["catalog_import_source_overwritable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import Source */
+        get: operations["catalog_get_import_source"];
+        put?: never;
+        post?: never;
+        /** Delete Import Source */
+        delete: operations["catalog_delete_import_source"];
+        options?: never;
+        head?: never;
+        /** Update Import Source */
+        patch: operations["catalog_update_import_source"];
+        trace?: never;
+    };
+    "/api/admin/import-sources/{source_id}/fetch/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Import Fetch
+         * @description The preview of the file read from the source's address. Writes nothing.
+         */
+        post: operations["catalog_preview_import_fetch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/{source_id}/fetch/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Import Run Fetch
+         * @description Read the file again from the source's address, then run it as an upload would.
+         *
+         *     Nothing carries over from the preview: the file is fetched and planned afresh, and a
+         *     failed fetch creates no run.
+         */
+        post: operations["catalog_start_import_run_fetch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/{source_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Import
+         * @description What an import of this file would do. Writes nothing.
+         */
+        post: operations["catalog_preview_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/{source_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Import Runs
+         * @description The source's latest runs, newest first, with how each ended.
+         */
+        get: operations["catalog_list_import_runs"];
+        put?: never;
+        /**
+         * Start Import Run
+         * @description Create the ticked items as drafts in the background; poll the run.
+         */
+        post: operations["catalog_start_import_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/import-sources/{source_id}/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import Run */
+        get: operations["catalog_get_import_run"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/admin/me": {
@@ -3873,6 +4115,11 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * AgeGroup
+         * @enum {string}
+         */
+        AgeGroup: "newborn" | "infant" | "toddler" | "kids" | "adult";
         /** ApprovalsWaiting */
         ApprovalsWaiting: {
             /** Count */
@@ -4342,6 +4589,13 @@ export interface components {
             product_id: number;
             /** Title */
             title: string;
+        };
+        /** BrakeOut */
+        BrakeOut: {
+            /** Reasons */
+            reasons: string[];
+            /** Tripped */
+            tripped: boolean;
         };
         /** BrandOut */
         BrandOut: {
@@ -4896,6 +5150,13 @@ export interface components {
             /** Parent Id */
             parent_id?: number | null;
         };
+        /** CategoryMatch */
+        CategoryMatch: {
+            /** Category */
+            category: number;
+            /** Product Class */
+            product_class?: number | null;
+        };
         /** CategoryMoveIn */
         CategoryMoveIn: {
             /** Parent Id */
@@ -4909,6 +5170,7 @@ export interface components {
             depth: number;
             /** Description */
             description: string;
+            google_category: components["schemas"]["GoogleCategoryOut"] | null;
             /** Home Order */
             home_order: number;
             /** Id */
@@ -4939,6 +5201,8 @@ export interface components {
         CategoryPatch: {
             /** Description */
             description?: string | null;
+            /** Google Category Id */
+            google_category_id?: number | null;
             /** Home Order */
             home_order?: number | null;
             /** Image Alt */
@@ -5269,6 +5533,26 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["ExpiringRow"][];
         };
+        /** FeedFlagOut */
+        FeedFlagOut: {
+            /** Code */
+            code: string;
+            /** Skus */
+            skus: string[];
+        };
+        /** FeedRowOut */
+        FeedRowOut: {
+            /** Flags */
+            flags: components["schemas"]["FeedFlagOut"][];
+            /** Id */
+            id: number;
+            /** Left Out */
+            left_out: boolean;
+            /** Reasons */
+            reasons: string[];
+            /** Title */
+            title: string;
+        };
         /** FeesOut */
         FeesOut: {
             /**
@@ -5292,6 +5576,56 @@ export interface components {
             live?: unknown;
             /** Pending */
             pending?: unknown;
+        };
+        /** FileValueOut */
+        FileValueOut: {
+            /** Count */
+            count: number;
+            /** Matched */
+            matched: boolean;
+            /** Value */
+            value: string;
+        };
+        /** FileValuesOut */
+        FileValuesOut: {
+            /** Categories */
+            categories: components["schemas"]["FileValueOut"][];
+            /** Colours */
+            colours: components["schemas"]["FileValueOut"][];
+            /** Sizes */
+            sizes: components["schemas"]["FileValueOut"][];
+        };
+        /**
+         * Gender
+         * @description Who a Product is for. Fixed values the Product feed reads (ADR 0017).
+         * @enum {string}
+         */
+        Gender: "male" | "female" | "unisex";
+        /** GoogleCategoryChoiceOut */
+        GoogleCategoryChoiceOut: {
+            /** Id */
+            id: number;
+            /** Path */
+            path: string;
+        };
+        /** GoogleCategoryOut */
+        GoogleCategoryOut: {
+            /** Id */
+            id: number;
+            /**
+             * Inherited
+             * @description True when it comes from an ancestor, not the Category itself.
+             */
+            inherited: boolean;
+            /** Path */
+            path: string;
+        };
+        /** GoogleFeedOut */
+        GoogleFeedOut: {
+            /** Feed Url */
+            feed_url: string;
+            /** Products */
+            products: components["schemas"]["FeedRowOut"][];
         };
         /**
          * Group
@@ -5347,6 +5681,7 @@ export interface components {
             /** Collapsed */
             collapsed: string[];
             contact_replies?: components["schemas"]["ContactRepliesWaiting"] | null;
+            import_stops?: components["schemas"]["ImportStops"] | null;
             invoice_attention?: components["schemas"]["InvoiceFlags"] | null;
             /** Is Default */
             is_default: boolean;
@@ -5536,6 +5871,223 @@ export interface components {
             /** Sku */
             sku: string;
         };
+        /** ImportRunOut */
+        ImportRunOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Done */
+            done: number;
+            /** Finished At */
+            finished_at: string | null;
+            /** Id */
+            id: number;
+            /** Missing */
+            missing: components["schemas"]["MissingItemOut"][];
+            /** Photos Done */
+            photos_done: number;
+            /** Photos Total */
+            photos_total: number;
+            /** Results */
+            results: components["schemas"]["RunResultOut"][];
+            /** Status */
+            status: string;
+            /** Stopped Reasons */
+            stopped_reasons: string[];
+            /** Total */
+            total: number;
+            /** Trigger */
+            trigger: string;
+            /** Waiting */
+            waiting: number;
+        };
+        /** ImportSourceIn */
+        ImportSourceIn: {
+            /** Category Matches */
+            category_matches?: {
+                [key: string]: components["schemas"]["CategoryMatch"];
+            };
+            /** Colour Matches */
+            colour_matches?: {
+                [key: string]: number;
+            };
+            /** Default Product Class */
+            default_product_class?: number | null;
+            /** Fetch Every Hours */
+            fetch_every_hours?: number | null;
+            /**
+             * Group Field
+             * @default
+             */
+            group_field: string;
+            /** Item Path */
+            item_path: string;
+            /** Mapping */
+            mapping?: {
+                [key: string]: string;
+            };
+            /** Name */
+            name: string;
+            /** Overwrite */
+            overwrite?: string[] | null;
+            /** Price Markup */
+            price_markup?: number | string | null;
+            /**
+             * Price Round
+             * @default 1
+             */
+            price_round: number;
+            /** Shape */
+            shape: string;
+            /** Size Matches */
+            size_matches?: {
+                [key: string]: string;
+            };
+            /**
+             * Stock Mode
+             * @default theirs
+             */
+            stock_mode: string;
+            /**
+             * Url
+             * @default
+             */
+            url: string;
+            /**
+             * Variant Path
+             * @default
+             */
+            variant_path: string;
+        };
+        /** ImportSourceOut */
+        ImportSourceOut: {
+            /** Category Matches */
+            category_matches: {
+                [key: string]: components["schemas"]["CategoryMatch"];
+            };
+            /** Colour Matches */
+            colour_matches: {
+                [key: string]: number;
+            };
+            /** Default Product Class */
+            default_product_class?: number | null;
+            /** Fetch Every Hours */
+            fetch_every_hours: number | null;
+            /** Group Field */
+            group_field: string;
+            /** Id */
+            id: number;
+            /** Item Path */
+            item_path: string;
+            /** Last Scheduled At */
+            last_scheduled_at: string | null;
+            last_scheduled_run: components["schemas"]["RunSummaryOut"] | null;
+            /** Linked Products */
+            linked_products: number;
+            /** Mapping */
+            mapping: {
+                [key: string]: string;
+            };
+            /** Name */
+            name: string;
+            /** Overwrite */
+            overwrite: string[];
+            /** Price Markup */
+            price_markup: string | null;
+            /** Price Round */
+            price_round: number;
+            /** Shape */
+            shape: string;
+            /** Size Matches */
+            size_matches: {
+                [key: string]: string;
+            };
+            /** Stock Mode */
+            stock_mode: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url */
+            url: string;
+            /** Variant Path */
+            variant_path: string;
+            /** Waiting New */
+            waiting_new: number;
+        };
+        /** ImportSourcePatch */
+        ImportSourcePatch: {
+            /** Category Matches */
+            category_matches?: {
+                [key: string]: components["schemas"]["CategoryMatch"];
+            } | null;
+            /** Colour Matches */
+            colour_matches?: {
+                [key: string]: number;
+            } | null;
+            /** Default Product Class */
+            default_product_class?: number | null;
+            /** Fetch Every Hours */
+            fetch_every_hours?: number | null;
+            /** Group Field */
+            group_field?: string | null;
+            /** Item Path */
+            item_path?: string | null;
+            /** Mapping */
+            mapping?: {
+                [key: string]: string;
+            } | null;
+            /** Name */
+            name?: string | null;
+            /** Overwrite */
+            overwrite?: string[] | null;
+            /** Price Markup */
+            price_markup?: number | string | null;
+            /** Price Round */
+            price_round?: number | null;
+            /** Shape */
+            shape?: string | null;
+            /** Size Matches */
+            size_matches?: {
+                [key: string]: string;
+            } | null;
+            /** Stock Mode */
+            stock_mode?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Variant Path */
+            variant_path?: string | null;
+        };
+        /** ImportStopRow */
+        ImportStopRow: {
+            /** Reasons */
+            reasons: string[];
+            /** Run Id */
+            run_id: number;
+            /** Source */
+            source: string;
+            /** Source Id */
+            source_id: number;
+            /** Status */
+            status: string;
+            /**
+             * Stopped At
+             * Format: date-time
+             */
+            stopped_at: string;
+            /** Trigger */
+            trigger: string;
+        };
+        /** ImportStops */
+        ImportStops: {
+            /** Count */
+            count: number;
+            /** Rows */
+            rows: components["schemas"]["ImportStopRow"][];
+        };
         /** Input */
         Input: {
             /**
@@ -5548,6 +6100,13 @@ export interface components {
              * @default 24
              */
             page_size: number;
+        };
+        /** InspectIn */
+        InspectIn: {
+            /** Item Path */
+            item_path?: string | null;
+            /** Variant Path */
+            variant_path?: string | null;
         };
         /** InviteIn */
         InviteIn: {
@@ -5900,6 +6459,13 @@ export interface components {
              * @enum {string}
              */
             target_type: "category" | "product" | "brand" | "collection" | "campaign_page" | "static_page";
+        };
+        /** MissingItemOut */
+        MissingItemOut: {
+            /** Code */
+            code: string;
+            /** Title */
+            title: string;
         };
         /** NameIn */
         NameIn: {
@@ -6300,6 +6866,15 @@ export interface components {
              */
             discount: string;
         };
+        /** OverwritableOut */
+        OverwritableOut: {
+            /** Default */
+            default: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
         /** PagedAdminReviewOut */
         PagedAdminReviewOut: {
             /** Items */
@@ -6522,11 +7097,103 @@ export interface components {
             /** Mobile Image */
             mobile_image: components["schemas"]["ImageSizeOut"][] | null;
         };
+        /** PlannedChangeOut */
+        PlannedChangeOut: {
+            /** Field */
+            field: string;
+            /** Label */
+            label: string;
+            /** New */
+            new: string | null;
+            /** Old */
+            old: string | null;
+            /** Variant */
+            variant: string | null;
+        };
+        /** PlannedItemOut */
+        PlannedItemOut: {
+            /** Brand */
+            brand: string | null;
+            /** Brand Is New */
+            brand_is_new: boolean;
+            /** Category */
+            category: string | null;
+            /** Changes */
+            changes: components["schemas"]["PlannedChangeOut"][];
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Description Cut */
+            description_cut: boolean;
+            /** Missing Variants */
+            missing_variants: string[];
+            /** New Variants */
+            new_variants: string[];
+            /** Photo Count */
+            photo_count: number;
+            /** Price */
+            price: string | null;
+            /** Product Class */
+            product_class: string | null;
+            /** Reasons */
+            reasons: string[];
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Variants */
+            variants: components["schemas"]["PlannedVariantOut"][];
+        };
+        /** PlannedVariantOut */
+        PlannedVariantOut: {
+            /** Barcode */
+            barcode: string | null;
+            /** Barcode Exists */
+            barcode_exists: boolean;
+            /** Code */
+            code: string;
+            /** Colour */
+            colour: string;
+            /** File Stock */
+            file_stock: number | null;
+            /** Photos */
+            photos: string[];
+            /** Price */
+            price: string | null;
+            /** Size */
+            size: string;
+            /** Stock Applies */
+            stock_applies: boolean;
+        };
         /**
          * Preset
          * @enum {string}
          */
         Preset: "today" | "7d" | "30d" | "this_month" | "last_month";
+        /** PreviewCounts */
+        PreviewCounts: {
+            /** Linked */
+            linked: number;
+            /** New */
+            new: number;
+            /** Skipped */
+            skipped: number;
+            /** Unchanged */
+            unchanged: number;
+            /** Update */
+            update: number;
+        };
+        /** PreviewOut */
+        PreviewOut: {
+            brake: components["schemas"]["BrakeOut"];
+            counts: components["schemas"]["PreviewCounts"];
+            /** Items */
+            items: components["schemas"]["PlannedItemOut"][];
+            /** Missing */
+            missing: components["schemas"]["MissingItemOut"][];
+            values: components["schemas"]["FileValuesOut"];
+        };
         /** ProductCardOut */
         ProductCardOut: {
             /** Campaign Percentage */
@@ -6558,11 +7225,13 @@ export interface components {
         };
         /** ProductClassIn */
         ProductClassIn: {
+            default_age_group?: components["schemas"]["AgeGroup"] | null;
             /**
              * Default Desi
              * @default 1
              */
             default_desi: number;
+            default_gender?: components["schemas"]["Gender"] | null;
             /** Default Kdv Rate */
             default_kdv_rate: number | string;
             /**
@@ -6577,8 +7246,10 @@ export interface components {
         };
         /** ProductClassOut */
         ProductClassOut: {
+            default_age_group: components["schemas"]["AgeGroup"] | null;
             /** Default Desi */
             default_desi: number;
+            default_gender: components["schemas"]["Gender"] | null;
             /**
              * Default Kdv Rate
              * @example 349.90
@@ -6599,8 +7270,10 @@ export interface components {
         };
         /** ProductClassPatch */
         ProductClassPatch: {
+            default_age_group?: components["schemas"]["AgeGroup"] | null;
             /** Default Desi */
             default_desi?: number | null;
+            default_gender?: components["schemas"]["Gender"] | null;
             /** Default Kdv Rate */
             default_kdv_rate?: number | string | null;
             /** Is Hygiene */
@@ -6649,6 +7322,7 @@ export interface components {
         };
         /** ProductIn */
         ProductIn: {
+            age_group?: components["schemas"]["AgeGroup"] | null;
             /** Brand Id */
             brand_id?: number | null;
             /** Category Id */
@@ -6662,6 +7336,7 @@ export interface components {
             description: string;
             /** Desi */
             desi?: number | null;
+            gender?: components["schemas"]["Gender"] | null;
             /** Kdv Rate */
             kdv_rate?: number | string | null;
             /** Low Stock Threshold */
@@ -6712,6 +7387,9 @@ export interface components {
         };
         /** ProductOut */
         ProductOut: {
+            age_group: components["schemas"]["AgeGroup"] | null;
+            /** Age Group Inherited */
+            age_group_inherited: boolean;
             /** Attribute Values */
             attribute_values: components["schemas"]["AttributeValueIO"][];
             brand: components["schemas"]["NamedOut"] | null;
@@ -6725,6 +7403,9 @@ export interface components {
             desi: number | null;
             /** Fit Note */
             fit_note: string;
+            gender: components["schemas"]["Gender"] | null;
+            /** Gender Inherited */
+            gender_inherited: boolean;
             /** Id */
             id: number;
             /**
@@ -6732,6 +7413,8 @@ export interface components {
              * @example 349.90
              */
             kdv_rate: string;
+            /** Keep Out Of Google */
+            keep_out_of_google: boolean;
             /** Low Stock Threshold */
             low_stock_threshold: number;
             /**
@@ -6762,6 +7445,7 @@ export interface components {
         };
         /** ProductPatch */
         ProductPatch: {
+            age_group?: components["schemas"]["AgeGroup"] | null;
             /** Brand Id */
             brand_id?: number | null;
             /** Category Id */
@@ -6774,8 +7458,11 @@ export interface components {
             desi?: number | null;
             /** Fit Note */
             fit_note?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
             /** Kdv Rate */
             kdv_rate?: number | string | null;
+            /** Keep Out Of Google */
+            keep_out_of_google?: boolean | null;
             /** Low Stock Threshold */
             low_stock_threshold?: number | null;
             /** Old Price */
@@ -7316,6 +8003,53 @@ export interface components {
              */
             body: string;
         };
+        /** RunResultOut */
+        RunResultOut: {
+            /** Code */
+            code: string;
+            /** Outcome */
+            outcome: string;
+            /** Photo Problems */
+            photo_problems?: string[];
+            /**
+             * Photos
+             * @default 0
+             */
+            photos: number;
+            /** Reason */
+            reason: string;
+            /** Title */
+            title: string;
+            /** Updated */
+            updated?: string[];
+        };
+        /**
+         * RunSummaryOut
+         * @description One run without its item list: how it started, how it ended, what waits.
+         */
+        RunSummaryOut: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Id */
+            id: number;
+            /** Reasons */
+            reasons: string[];
+            /** Status */
+            status: string;
+            /** Trigger */
+            trigger: string;
+            /** Waiting */
+            waiting: number;
+        };
         /** SalesParams */
         SalesParams: {
             /** Date From */
@@ -7672,6 +8406,19 @@ export interface components {
              */
             waiting: number;
         };
+        /** StoreFieldOut */
+        StoreFieldOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Level */
+            level: string;
+            /** Multiple */
+            multiple: boolean;
+            /** Required For */
+            required_for: string[];
+        };
         /** SupplierIn */
         SupplierIn: {
             /** Code */
@@ -7849,6 +8596,11 @@ export interface components {
         VariantOut: {
             /** Barcode */
             barcode: string | null;
+            /**
+             * Barcode Is Valid Gtin
+             * @description Null without a barcode. A barcode that is not a valid GTIN is kept, but the Product feed will not send it.
+             */
+            barcode_is_valid_gtin: boolean | null;
             colour: components["schemas"]["ColourOut"];
             /** Id */
             id: number;
@@ -7980,6 +8732,35 @@ export interface components {
              * @example 349.90
              */
             percentage: string;
+        };
+        /** XmlElementOut */
+        XmlElementOut: {
+            /** Count */
+            count: number;
+            /** Path */
+            path: string;
+        };
+        /** XmlFieldOut */
+        XmlFieldOut: {
+            /** Path */
+            path: string;
+            /** Repeated */
+            repeated: boolean;
+            /** Samples */
+            samples: string[];
+        };
+        /** XmlInspectionOut */
+        XmlInspectionOut: {
+            /** Elements */
+            elements: components["schemas"]["XmlElementOut"][];
+            /** Fields */
+            fields: components["schemas"]["XmlFieldOut"][];
+            /** Item Count */
+            item_count: number | null;
+            /** Variant Count */
+            variant_count: number | null;
+            /** Variant Fields */
+            variant_fields: components["schemas"]["XmlFieldOut"][];
         };
         /** ZoneOut */
         ZoneOut: {
@@ -10984,6 +11765,48 @@ export interface operations {
             };
         };
     };
+    catalog_search_google_categories: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleCategoryChoiceOut"][];
+                };
+            };
+        };
+    };
+    catalog_google_feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleFeedOut"];
+                };
+            };
+        };
+    };
     home_get: {
         parameters: {
             query?: never;
@@ -11368,6 +12191,354 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductImageOut"];
+                };
+            };
+        };
+    };
+    catalog_list_import_sources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSourceOut"][];
+                };
+            };
+        };
+    };
+    catalog_create_import_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportSourceIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSourceOut"];
+                };
+            };
+        };
+    };
+    catalog_import_source_fields: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreFieldOut"][];
+                };
+            };
+        };
+    };
+    catalog_inspect_xml: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * File
+                     * Format: binary
+                     */
+                    file: string;
+                    /** Item Path */
+                    item_path?: string | null;
+                    /** Variant Path */
+                    variant_path?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["XmlInspectionOut"];
+                };
+            };
+        };
+    };
+    catalog_import_source_overwritable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverwritableOut"][];
+                };
+            };
+        };
+    };
+    catalog_get_import_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSourceOut"];
+                };
+            };
+        };
+    };
+    catalog_delete_import_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    catalog_update_import_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportSourcePatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSourceOut"];
+                };
+            };
+        };
+    };
+    catalog_preview_import_fetch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+        };
+    };
+    catalog_start_import_run_fetch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** Codes */
+                    codes?: string[] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRunOut"];
+                };
+            };
+        };
+    };
+    catalog_preview_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * File
+                     * Format: binary
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+        };
+    };
+    catalog_list_import_runs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunSummaryOut"][];
+                };
+            };
+        };
+    };
+    catalog_start_import_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Codes */
+                    codes?: string[] | null;
+                    /**
+                     * File
+                     * Format: binary
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRunOut"];
+                };
+            };
+        };
+    };
+    catalog_get_import_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: number;
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRunOut"];
                 };
             };
         };

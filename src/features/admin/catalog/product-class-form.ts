@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { components } from "../../../../api/specs/openapi-admin";
 import { desiError } from "../shipping/desi";
+import { ageGroupSchema, genderSchema } from "./audience";
 
 type ProductClassOut = components["schemas"]["ProductClassOut"];
 
@@ -48,9 +49,24 @@ export const classFormSchema = z.object({
       const e = desiError(v);
       if (e) ctx.addIssue({ code: "custom", message: e });
     }),
+  default_gender: genderSchema,
+  default_age_group: ageGroupSchema,
 });
 
 export type ProductClassForm = z.infer<typeof classFormSchema>;
+
+/** The create and edit body. An empty gender or age group is null, which removes it. */
+export function toClassBody(v: ProductClassForm) {
+  return {
+    name: v.name,
+    size_scheme: v.size_scheme,
+    default_kdv_rate: v.default_kdv_rate,
+    is_hygiene: v.is_hygiene === "true",
+    default_desi: Number(v.default_desi),
+    default_gender: v.default_gender || null,
+    default_age_group: v.default_age_group || null,
+  };
+}
 
 /** The size scheme cannot change once the class has Products (the API refuses it too). */
 export function classLocks(row: ProductClassOut): Record<string, string> {

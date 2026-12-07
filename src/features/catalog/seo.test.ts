@@ -37,7 +37,27 @@ const product = {
       ],
     },
   ],
-  variants: [{ sku: "TS-1" }, { sku: "TS-2" }],
+  feed_group_id: "p1",
+  variants: [
+    {
+      sku: "TS-1",
+      gtin: "4006381333931",
+      colour: { id: 5, name: "Kırmızı" },
+      size: "M",
+      path: "/urun/pamuklu-tisort?colour=5&size=M",
+      price: "279.92",
+      in_stock: true,
+    },
+    {
+      sku: "TS-2",
+      gtin: null,
+      colour: { id: 6, name: "Mavi" },
+      size: "Tek Ebat",
+      path: "/urun/pamuklu-tisort?colour=6&size=Tek%20Ebat",
+      price: "349.90",
+      in_stock: false,
+    },
+  ],
 } as never;
 
 describe("metaDescription", () => {
@@ -52,34 +72,113 @@ describe("metaDescription", () => {
 });
 
 describe("productJsonLd", () => {
-  it("emits a TRY KDV-inclusive offer with availability from stock", () => {
-    const ld = productJsonLd(product, ORIGIN);
-    expect(ld["@type"]).toBe("Product");
-    expect(ld.sku).toBe("TS-1");
+  const group = () => productJsonLd(product, ORIGIN);
+  const variants = () => group().hasVariant as Record<string, unknown>[];
+  const offerUrl = (v: Record<string, unknown> | undefined) =>
+    (v?.offers as { url: string } | undefined)?.url;
+
+  it("is one ProductGroup, grouped as the feed groups it, with its Variants", () => {
+    const ld = group();
+    expect(ld["@type"]).toBe("ProductGroup");
+    expect(ld.name).toBe("Pamuklu Tişört");
+    expect(ld.productGroupID).toBe("p1");
+    expect(ld.variesBy).toEqual(["https://schema.org/color", "https://schema.org/size"]);
     expect(ld.brand).toEqual({ "@type": "Brand", name: "Aura" });
     expect(ld.image).toEqual([`${ORIGIN}/media/p-1200.webp`]);
-    expect(ld.offers).toMatchObject({
+    expect(ld).not.toHaveProperty("offers");
+    expect(variants()).toHaveLength(2);
+  });
+
+  it("gives each Variant its own SKU, link, colour and size", () => {
+    const [first, second] = variants();
+    expect(first).toMatchObject({
+      "@type": "Product",
+      name: "Pamuklu Tişört - Kırmızı, M",
+      sku: "TS-1",
+      color: "Kırmızı",
+      size: "M",
+    });
+    expect(offerUrl(first)).toBe(`${ORIGIN}/urun/pamuklu-tisort?colour=5&size=M`);
+    expect(second).toMatchObject({ sku: "TS-2", color: "Mavi", size: "Tek Ebat" });
+    expect(offerUrl(second)).toBe(`${ORIGIN}/urun/pamuklu-tisort?colour=6&size=Tek%20Ebat`);
+  });
+
+  it("gives each Variant its own price and availability, new condition, in TRY", () => {
+    const [first, second] = variants();
+    expect(first?.offers).toMatchObject({
       "@type": "Offer",
-      price: "349.90",
+      price: "279.92",
       priceCurrency: "TRY",
       availability: "https://schema.org/InStock",
-      url: `${ORIGIN}/urun/pamuklu-tisort`,
+      itemCondition: "https://schema.org/NewCondition",
+    });
+    expect(second?.offers).toMatchObject({
+      price: "349.90",
+      availability: "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
     });
   });
-  it("marks sold-out products OutOfStock", () => {
-    const ld = productJsonLd({ ...(product as object), sold_out: true } as never, ORIGIN);
-    expect((ld.offers as { availability: string }).availability).toBe(
-      "https://schema.org/OutOfStock",
-    );
+
+  it("sends a GTIN only for a Variant that has one", () => {
+    const [first, second] = variants();
+    expect(first?.gtin).toBe("4006381333931");
+    expect(second).not.toHaveProperty("gtin");
   });
+
+  it("leaves out valid-until and strikethrough prices, which are not verified", () => {
+    const text = JSON.stringify(group());
+    expect(text).not.toContain("priceValidUntil");
+    expect(text).not.toContain("priceSpecification");
+  });
+
+  it("shows a Variant its colour's photos, or the shared ones, or all", () => {
+    const photo = (id: number, colour_id: number | null) => ({
+      id,
+      alt: "",
+      colour_id,
+      is_primary: id === 1,
+      sizes: [{ url: `/media/${id}.webp`, width: 1200 }],
+    });
+    const ld = productJsonLd(
+      { ...(product as object), photos: [photo(1, null), photo(2, 5), photo(3, 9)] } as never,
+      ORIGIN,
+    );
+    const [red, blue] = ld.hasVariant as { image: string[] }[];
+    expect(red?.image).toEqual([`${ORIGIN}/media/2.webp`, `${ORIGIN}/media/1.webp`]);
+    expect(blue?.image).toEqual([`${ORIGIN}/media/1.webp`]);
+    const onlyOther = productJsonLd(
+      { ...(product as object), photos: [photo(3, 9)] } as never,
+      ORIGIN,
+    );
+    expect((onlyOther.hasVariant as { image: string[] }[])[0]?.image).toEqual([
+      `${ORIGIN}/media/3.webp`,
+    ]);
+  });
+
   it("omits absent optional fields", () => {
     const ld = productJsonLd(
-      { ...(product as object), brand: null, photos: [], image: null, variants: [] } as never,
+      { ...(product as object), brand: null, photos: [], image: null } as never,
       ORIGIN,
     );
     expect(ld).not.toHaveProperty("brand");
     expect(ld).not.toHaveProperty("image");
-    expect(ld).not.toHaveProperty("sku");
+    expect(ld.hasVariant as unknown[]).toHaveLength(2);
+    expect((ld.hasVariant as Record<string, unknown>[])[0]).not.toHaveProperty("image");
+  });
+});
+
+describe("productHead structured data", () => {
+  it("puts the ProductGroup in the head, escaped, with the bare URL as canonical", () => {
+    const tricky = { ...(product as object), title: "</script>Tişört" } as never;
+    const head = productHead(tricky, ORIGIN);
+    const [productScript] = head.scripts;
+    expect(productScript?.type).toBe("application/ld+json");
+    expect(productScript?.children).not.toContain("</script>");
+    const ld = JSON.parse(productScript?.children ?? "{}");
+    expect(ld["@type"]).toBe("ProductGroup");
+    expect(ld.name).toBe("</script>Tişört");
+    expect(ld.hasVariant).toHaveLength(2);
+    expect(head.links).toEqual([{ rel: "canonical", href: `${ORIGIN}/urun/pamuklu-tisort` }]);
   });
 });
 

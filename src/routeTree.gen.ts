@@ -25,6 +25,7 @@ import { Route as StorefrontSiparisTakipRouteImport } from './routes/_storefront
 import { Route as AdminAppRouteRouteImport } from './routes/admin/_app/route'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
+import { Route as FeedsGoogleDotxmlRouteImport } from './routes/feeds/google[.]xml'
 import { Route as StorefrontCustomerHesapRouteRouteImport } from './routes/_storefront/_customer/hesap/route'
 import { Route as StorefrontCollectionsSlugRouteImport } from './routes/_storefront/collections/$slug'
 import { Route as StorefrontHesapGirisRouteImport } from './routes/_storefront/hesap/giris'
@@ -46,6 +47,7 @@ import { Route as AdminAppBrandsRouteImport } from './routes/admin/_app/brands'
 import { Route as AdminAppCategoriesRouteImport } from './routes/admin/_app/categories'
 import { Route as AdminAppColoursRouteImport } from './routes/admin/_app/colours'
 import { Route as AdminAppExportRouteImport } from './routes/admin/_app/export'
+import { Route as AdminAppGoogleFeedRouteImport } from './routes/admin/_app/google-feed'
 import { Route as AdminAppHomepageRouteImport } from './routes/admin/_app/homepage'
 import { Route as AdminAppImportRouteImport } from './routes/admin/_app/import'
 import { Route as AdminAppMenusRouteImport } from './routes/admin/_app/menus'
@@ -82,6 +84,9 @@ import { Route as AdminAppContactIndexRouteImport } from './routes/admin/_app/co
 import { Route as AdminAppContactThreadIdRouteImport } from './routes/admin/_app/contact/$threadId'
 import { Route as AdminAppCustomersIndexRouteImport } from './routes/admin/_app/customers/index'
 import { Route as AdminAppCustomersIdRouteImport } from './routes/admin/_app/customers/$id'
+import { Route as AdminAppImportSourcesIndexRouteImport } from './routes/admin/_app/import-sources/index'
+import { Route as AdminAppImportSourcesSourceIdRouteImport } from './routes/admin/_app/import-sources/$sourceId'
+import { Route as AdminAppImportSourcesNewRouteImport } from './routes/admin/_app/import-sources/new'
 import { Route as AdminAppOrdersIndexRouteImport } from './routes/admin/_app/orders/index'
 import { Route as AdminAppOrdersNumberRouteImport } from './routes/admin/_app/orders/$number'
 import { Route as AdminAppPagesIndexRouteImport } from './routes/admin/_app/pages/index'
@@ -94,6 +99,7 @@ import { Route as AdminAppProductsProductIdRouteImport } from './routes/admin/_a
 import { Route as AdminAppProductsNewRouteImport } from './routes/admin/_app/products/new'
 import { Route as StorefrontCustomerHesapSiparislerIndexRouteImport } from './routes/_storefront/_customer/hesap/siparisler/index'
 import { Route as StorefrontCustomerHesapSiparislerNumberRouteImport } from './routes/_storefront/_customer/hesap/siparisler/$number'
+import { Route as AdminAppImportSourcesRunSourceIdRouteImport } from './routes/admin/_app/import-sources/run.$sourceId'
 import { Route as AdminAppProductClassesClassIdSizeGuideRouteImport } from './routes/admin/_app/product-classes/$classId_.size-guide'
 import { Route as AdminAppProductsProductIdPhotosRouteImport } from './routes/admin/_app/products/$productId_.photos'
 
@@ -172,6 +178,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
 const ApiSplatRoute = ApiSplatRouteImport.update({
   id: '/api/$',
   path: '/api/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedsGoogleDotxmlRoute = FeedsGoogleDotxmlRouteImport.update({
+  id: '/feeds/google.xml',
+  path: '/feeds/google.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StorefrontCustomerHesapRouteRoute =
@@ -284,6 +295,11 @@ const AdminAppColoursRoute = AdminAppColoursRouteImport.update({
 const AdminAppExportRoute = AdminAppExportRouteImport.update({
   id: '/export',
   path: '/export',
+  getParentRoute: () => AdminAppRouteRoute,
+} as any)
+const AdminAppGoogleFeedRoute = AdminAppGoogleFeedRouteImport.update({
+  id: '/google-feed',
+  path: '/google-feed',
   getParentRoute: () => AdminAppRouteRoute,
 } as any)
 const AdminAppHomepageRoute = AdminAppHomepageRouteImport.update({
@@ -481,6 +497,24 @@ const AdminAppCustomersIdRoute = AdminAppCustomersIdRouteImport.update({
   path: '/customers/$id',
   getParentRoute: () => AdminAppRouteRoute,
 } as any)
+const AdminAppImportSourcesIndexRoute =
+  AdminAppImportSourcesIndexRouteImport.update({
+    id: '/import-sources/',
+    path: '/import-sources/',
+    getParentRoute: () => AdminAppRouteRoute,
+  } as any)
+const AdminAppImportSourcesSourceIdRoute =
+  AdminAppImportSourcesSourceIdRouteImport.update({
+    id: '/import-sources/$sourceId',
+    path: '/import-sources/$sourceId',
+    getParentRoute: () => AdminAppRouteRoute,
+  } as any)
+const AdminAppImportSourcesNewRoute =
+  AdminAppImportSourcesNewRouteImport.update({
+    id: '/import-sources/new',
+    path: '/import-sources/new',
+    getParentRoute: () => AdminAppRouteRoute,
+  } as any)
 const AdminAppOrdersIndexRoute = AdminAppOrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
@@ -546,6 +580,12 @@ const StorefrontCustomerHesapSiparislerNumberRoute =
     path: '/siparisler/$number',
     getParentRoute: () => StorefrontCustomerHesapRouteRoute,
   } as any)
+const AdminAppImportSourcesRunSourceIdRoute =
+  AdminAppImportSourcesRunSourceIdRouteImport.update({
+    id: '/import-sources/run/$sourceId',
+    path: '/import-sources/run/$sourceId',
+    getParentRoute: () => AdminAppRouteRoute,
+  } as any)
 const AdminAppProductClassesClassIdSizeGuideRoute =
   AdminAppProductClassesClassIdSizeGuideRouteImport.update({
     id: '/product-classes/$classId_/size-guide',
@@ -573,6 +613,7 @@ export interface FileRoutesByFullPath {
   '/siparis-takip': typeof StorefrontSiparisTakipRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/$': typeof ApiSplatRoute
+  '/feeds/google.xml': typeof FeedsGoogleDotxmlRoute
   '/hesap': typeof StorefrontCustomerHesapRouteRouteWithChildren
   '/collections/$slug': typeof StorefrontCollectionsSlugRoute
   '/hesap/giris': typeof StorefrontHesapGirisRoute
@@ -591,6 +632,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AdminAppCategoriesRoute
   '/admin/colours': typeof AdminAppColoursRoute
   '/admin/export': typeof AdminAppExportRoute
+  '/admin/google-feed': typeof AdminAppGoogleFeedRoute
   '/admin/homepage': typeof AdminAppHomepageRoute
   '/admin/import': typeof AdminAppImportRoute
   '/admin/menus': typeof AdminAppMenusRoute
@@ -622,6 +664,8 @@ export interface FileRoutesByFullPath {
   '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
   '/admin/contact/$threadId': typeof AdminAppContactThreadIdRoute
   '/admin/customers/$id': typeof AdminAppCustomersIdRoute
+  '/admin/import-sources/$sourceId': typeof AdminAppImportSourcesSourceIdRoute
+  '/admin/import-sources/new': typeof AdminAppImportSourcesNewRoute
   '/admin/orders/$number': typeof AdminAppOrdersNumberRoute
   '/admin/pages/$page': typeof AdminAppPagesPageRoute
   '/admin/pages/new': typeof AdminAppPagesNewRoute
@@ -636,11 +680,13 @@ export interface FileRoutesByFullPath {
   '/admin/collections/': typeof AdminAppCollectionsIndexRoute
   '/admin/contact/': typeof AdminAppContactIndexRoute
   '/admin/customers/': typeof AdminAppCustomersIndexRoute
+  '/admin/import-sources/': typeof AdminAppImportSourcesIndexRoute
   '/admin/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/pages/': typeof AdminAppPagesIndexRoute
   '/admin/product-classes/': typeof AdminAppProductClassesIndexRoute
   '/admin/products/': typeof AdminAppProductsIndexRoute
   '/hesap/siparisler/$number': typeof StorefrontCustomerHesapSiparislerNumberRoute
+  '/admin/import-sources/run/$sourceId': typeof AdminAppImportSourcesRunSourceIdRoute
   '/admin/product-classes/$classId/size-guide': typeof AdminAppProductClassesClassIdSizeGuideRoute
   '/admin/products/$productId/photos': typeof AdminAppProductsProductIdPhotosRoute
   '/hesap/siparisler/': typeof StorefrontCustomerHesapSiparislerIndexRoute
@@ -659,6 +705,7 @@ export interface FileRoutesByTo {
   '/siparis-takip': typeof StorefrontSiparisTakipRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/$': typeof ApiSplatRoute
+  '/feeds/google.xml': typeof FeedsGoogleDotxmlRoute
   '/collections/$slug': typeof StorefrontCollectionsSlugRoute
   '/hesap/giris': typeof StorefrontHesapGirisRoute
   '/hesap/kayit': typeof StorefrontHesapKayitRoute
@@ -676,6 +723,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AdminAppCategoriesRoute
   '/admin/colours': typeof AdminAppColoursRoute
   '/admin/export': typeof AdminAppExportRoute
+  '/admin/google-feed': typeof AdminAppGoogleFeedRoute
   '/admin/homepage': typeof AdminAppHomepageRoute
   '/admin/import': typeof AdminAppImportRoute
   '/admin/menus': typeof AdminAppMenusRoute
@@ -706,6 +754,8 @@ export interface FileRoutesByTo {
   '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
   '/admin/contact/$threadId': typeof AdminAppContactThreadIdRoute
   '/admin/customers/$id': typeof AdminAppCustomersIdRoute
+  '/admin/import-sources/$sourceId': typeof AdminAppImportSourcesSourceIdRoute
+  '/admin/import-sources/new': typeof AdminAppImportSourcesNewRoute
   '/admin/orders/$number': typeof AdminAppOrdersNumberRoute
   '/admin/pages/$page': typeof AdminAppPagesPageRoute
   '/admin/pages/new': typeof AdminAppPagesNewRoute
@@ -720,11 +770,13 @@ export interface FileRoutesByTo {
   '/admin/collections': typeof AdminAppCollectionsIndexRoute
   '/admin/contact': typeof AdminAppContactIndexRoute
   '/admin/customers': typeof AdminAppCustomersIndexRoute
+  '/admin/import-sources': typeof AdminAppImportSourcesIndexRoute
   '/admin/orders': typeof AdminAppOrdersIndexRoute
   '/admin/pages': typeof AdminAppPagesIndexRoute
   '/admin/product-classes': typeof AdminAppProductClassesIndexRoute
   '/admin/products': typeof AdminAppProductsIndexRoute
   '/hesap/siparisler/$number': typeof StorefrontCustomerHesapSiparislerNumberRoute
+  '/admin/import-sources/run/$sourceId': typeof AdminAppImportSourcesRunSourceIdRoute
   '/admin/product-classes/$classId/size-guide': typeof AdminAppProductClassesClassIdSizeGuideRoute
   '/admin/products/$productId/photos': typeof AdminAppProductsProductIdPhotosRoute
   '/hesap/siparisler': typeof StorefrontCustomerHesapSiparislerIndexRoute
@@ -746,6 +798,7 @@ export interface FileRoutesById {
   '/_storefront/siparis-takip': typeof StorefrontSiparisTakipRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/$': typeof ApiSplatRoute
+  '/feeds/google.xml': typeof FeedsGoogleDotxmlRoute
   '/_storefront/': typeof StorefrontIndexRoute
   '/_storefront/_customer/hesap': typeof StorefrontCustomerHesapRouteRouteWithChildren
   '/_storefront/collections/$slug': typeof StorefrontCollectionsSlugRoute
@@ -765,6 +818,7 @@ export interface FileRoutesById {
   '/admin/_app/categories': typeof AdminAppCategoriesRoute
   '/admin/_app/colours': typeof AdminAppColoursRoute
   '/admin/_app/export': typeof AdminAppExportRoute
+  '/admin/_app/google-feed': typeof AdminAppGoogleFeedRoute
   '/admin/_app/homepage': typeof AdminAppHomepageRoute
   '/admin/_app/import': typeof AdminAppImportRoute
   '/admin/_app/menus': typeof AdminAppMenusRoute
@@ -796,6 +850,8 @@ export interface FileRoutesById {
   '/admin/_app/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
   '/admin/_app/contact/$threadId': typeof AdminAppContactThreadIdRoute
   '/admin/_app/customers/$id': typeof AdminAppCustomersIdRoute
+  '/admin/_app/import-sources/$sourceId': typeof AdminAppImportSourcesSourceIdRoute
+  '/admin/_app/import-sources/new': typeof AdminAppImportSourcesNewRoute
   '/admin/_app/orders/$number': typeof AdminAppOrdersNumberRoute
   '/admin/_app/pages/$page': typeof AdminAppPagesPageRoute
   '/admin/_app/pages/new': typeof AdminAppPagesNewRoute
@@ -810,11 +866,13 @@ export interface FileRoutesById {
   '/admin/_app/collections/': typeof AdminAppCollectionsIndexRoute
   '/admin/_app/contact/': typeof AdminAppContactIndexRoute
   '/admin/_app/customers/': typeof AdminAppCustomersIndexRoute
+  '/admin/_app/import-sources/': typeof AdminAppImportSourcesIndexRoute
   '/admin/_app/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/_app/pages/': typeof AdminAppPagesIndexRoute
   '/admin/_app/product-classes/': typeof AdminAppProductClassesIndexRoute
   '/admin/_app/products/': typeof AdminAppProductsIndexRoute
   '/_storefront/_customer/hesap/siparisler/$number': typeof StorefrontCustomerHesapSiparislerNumberRoute
+  '/admin/_app/import-sources/run/$sourceId': typeof AdminAppImportSourcesRunSourceIdRoute
   '/admin/_app/product-classes/$classId_/size-guide': typeof AdminAppProductClassesClassIdSizeGuideRoute
   '/admin/_app/products/$productId_/photos': typeof AdminAppProductsProductIdPhotosRoute
   '/_storefront/_customer/hesap/siparisler/': typeof StorefrontCustomerHesapSiparislerIndexRoute
@@ -835,6 +893,7 @@ export interface FileRouteTypes {
     | '/siparis-takip'
     | '/admin/login'
     | '/api/$'
+    | '/feeds/google.xml'
     | '/hesap'
     | '/collections/$slug'
     | '/hesap/giris'
@@ -853,6 +912,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/colours'
     | '/admin/export'
+    | '/admin/google-feed'
     | '/admin/homepage'
     | '/admin/import'
     | '/admin/menus'
@@ -884,6 +944,8 @@ export interface FileRouteTypes {
     | '/admin/collections/$collectionId'
     | '/admin/contact/$threadId'
     | '/admin/customers/$id'
+    | '/admin/import-sources/$sourceId'
+    | '/admin/import-sources/new'
     | '/admin/orders/$number'
     | '/admin/pages/$page'
     | '/admin/pages/new'
@@ -898,11 +960,13 @@ export interface FileRouteTypes {
     | '/admin/collections/'
     | '/admin/contact/'
     | '/admin/customers/'
+    | '/admin/import-sources/'
     | '/admin/orders/'
     | '/admin/pages/'
     | '/admin/product-classes/'
     | '/admin/products/'
     | '/hesap/siparisler/$number'
+    | '/admin/import-sources/run/$sourceId'
     | '/admin/product-classes/$classId/size-guide'
     | '/admin/products/$productId/photos'
     | '/hesap/siparisler/'
@@ -921,6 +985,7 @@ export interface FileRouteTypes {
     | '/siparis-takip'
     | '/admin/login'
     | '/api/$'
+    | '/feeds/google.xml'
     | '/collections/$slug'
     | '/hesap/giris'
     | '/hesap/kayit'
@@ -938,6 +1003,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/colours'
     | '/admin/export'
+    | '/admin/google-feed'
     | '/admin/homepage'
     | '/admin/import'
     | '/admin/menus'
@@ -968,6 +1034,8 @@ export interface FileRouteTypes {
     | '/admin/collections/$collectionId'
     | '/admin/contact/$threadId'
     | '/admin/customers/$id'
+    | '/admin/import-sources/$sourceId'
+    | '/admin/import-sources/new'
     | '/admin/orders/$number'
     | '/admin/pages/$page'
     | '/admin/pages/new'
@@ -982,11 +1050,13 @@ export interface FileRouteTypes {
     | '/admin/collections'
     | '/admin/contact'
     | '/admin/customers'
+    | '/admin/import-sources'
     | '/admin/orders'
     | '/admin/pages'
     | '/admin/product-classes'
     | '/admin/products'
     | '/hesap/siparisler/$number'
+    | '/admin/import-sources/run/$sourceId'
     | '/admin/product-classes/$classId/size-guide'
     | '/admin/products/$productId/photos'
     | '/hesap/siparisler'
@@ -1007,6 +1077,7 @@ export interface FileRouteTypes {
     | '/_storefront/siparis-takip'
     | '/admin/login'
     | '/api/$'
+    | '/feeds/google.xml'
     | '/_storefront/'
     | '/_storefront/_customer/hesap'
     | '/_storefront/collections/$slug'
@@ -1026,6 +1097,7 @@ export interface FileRouteTypes {
     | '/admin/_app/categories'
     | '/admin/_app/colours'
     | '/admin/_app/export'
+    | '/admin/_app/google-feed'
     | '/admin/_app/homepage'
     | '/admin/_app/import'
     | '/admin/_app/menus'
@@ -1057,6 +1129,8 @@ export interface FileRouteTypes {
     | '/admin/_app/collections/$collectionId'
     | '/admin/_app/contact/$threadId'
     | '/admin/_app/customers/$id'
+    | '/admin/_app/import-sources/$sourceId'
+    | '/admin/_app/import-sources/new'
     | '/admin/_app/orders/$number'
     | '/admin/_app/pages/$page'
     | '/admin/_app/pages/new'
@@ -1071,11 +1145,13 @@ export interface FileRouteTypes {
     | '/admin/_app/collections/'
     | '/admin/_app/contact/'
     | '/admin/_app/customers/'
+    | '/admin/_app/import-sources/'
     | '/admin/_app/orders/'
     | '/admin/_app/pages/'
     | '/admin/_app/product-classes/'
     | '/admin/_app/products/'
     | '/_storefront/_customer/hesap/siparisler/$number'
+    | '/admin/_app/import-sources/run/$sourceId'
     | '/admin/_app/product-classes/$classId_/size-guide'
     | '/admin/_app/products/$productId_/photos'
     | '/_storefront/_customer/hesap/siparisler/'
@@ -1087,6 +1163,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiSplatRoute: typeof ApiSplatRoute
+  FeedsGoogleDotxmlRoute: typeof FeedsGoogleDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1201,6 +1278,13 @@ declare module '@tanstack/react-router' {
       path: '/api/$'
       fullPath: '/api/$'
       preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feeds/google.xml': {
+      id: '/feeds/google.xml'
+      path: '/feeds/google.xml'
+      fullPath: '/feeds/google.xml'
+      preLoaderRoute: typeof FeedsGoogleDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_storefront/_customer/hesap': {
@@ -1348,6 +1432,13 @@ declare module '@tanstack/react-router' {
       path: '/export'
       fullPath: '/admin/export'
       preLoaderRoute: typeof AdminAppExportRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
+    '/admin/_app/google-feed': {
+      id: '/admin/_app/google-feed'
+      path: '/google-feed'
+      fullPath: '/admin/google-feed'
+      preLoaderRoute: typeof AdminAppGoogleFeedRouteImport
       parentRoute: typeof AdminAppRouteRoute
     }
     '/admin/_app/homepage': {
@@ -1602,6 +1693,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppCustomersIdRouteImport
       parentRoute: typeof AdminAppRouteRoute
     }
+    '/admin/_app/import-sources/': {
+      id: '/admin/_app/import-sources/'
+      path: '/import-sources'
+      fullPath: '/admin/import-sources/'
+      preLoaderRoute: typeof AdminAppImportSourcesIndexRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
+    '/admin/_app/import-sources/$sourceId': {
+      id: '/admin/_app/import-sources/$sourceId'
+      path: '/import-sources/$sourceId'
+      fullPath: '/admin/import-sources/$sourceId'
+      preLoaderRoute: typeof AdminAppImportSourcesSourceIdRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
+    '/admin/_app/import-sources/new': {
+      id: '/admin/_app/import-sources/new'
+      path: '/import-sources/new'
+      fullPath: '/admin/import-sources/new'
+      preLoaderRoute: typeof AdminAppImportSourcesNewRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
     '/admin/_app/orders/': {
       id: '/admin/_app/orders/'
       path: '/orders'
@@ -1685,6 +1797,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/hesap/siparisler/$number'
       preLoaderRoute: typeof StorefrontCustomerHesapSiparislerNumberRouteImport
       parentRoute: typeof StorefrontCustomerHesapRouteRoute
+    }
+    '/admin/_app/import-sources/run/$sourceId': {
+      id: '/admin/_app/import-sources/run/$sourceId'
+      path: '/import-sources/run/$sourceId'
+      fullPath: '/admin/import-sources/run/$sourceId'
+      preLoaderRoute: typeof AdminAppImportSourcesRunSourceIdRouteImport
+      parentRoute: typeof AdminAppRouteRoute
     }
     '/admin/_app/product-classes/$classId_/size-guide': {
       id: '/admin/_app/product-classes/$classId_/size-guide'
@@ -1810,6 +1929,7 @@ interface AdminAppRouteRouteChildren {
   AdminAppCategoriesRoute: typeof AdminAppCategoriesRoute
   AdminAppColoursRoute: typeof AdminAppColoursRoute
   AdminAppExportRoute: typeof AdminAppExportRoute
+  AdminAppGoogleFeedRoute: typeof AdminAppGoogleFeedRoute
   AdminAppHomepageRoute: typeof AdminAppHomepageRoute
   AdminAppImportRoute: typeof AdminAppImportRoute
   AdminAppMenusRoute: typeof AdminAppMenusRoute
@@ -1834,6 +1954,8 @@ interface AdminAppRouteRouteChildren {
   AdminAppCollectionsCollectionIdRoute: typeof AdminAppCollectionsCollectionIdRoute
   AdminAppContactThreadIdRoute: typeof AdminAppContactThreadIdRoute
   AdminAppCustomersIdRoute: typeof AdminAppCustomersIdRoute
+  AdminAppImportSourcesSourceIdRoute: typeof AdminAppImportSourcesSourceIdRoute
+  AdminAppImportSourcesNewRoute: typeof AdminAppImportSourcesNewRoute
   AdminAppOrdersNumberRoute: typeof AdminAppOrdersNumberRoute
   AdminAppPagesPageRoute: typeof AdminAppPagesPageRoute
   AdminAppPagesNewRoute: typeof AdminAppPagesNewRoute
@@ -1846,10 +1968,12 @@ interface AdminAppRouteRouteChildren {
   AdminAppCollectionsIndexRoute: typeof AdminAppCollectionsIndexRoute
   AdminAppContactIndexRoute: typeof AdminAppContactIndexRoute
   AdminAppCustomersIndexRoute: typeof AdminAppCustomersIndexRoute
+  AdminAppImportSourcesIndexRoute: typeof AdminAppImportSourcesIndexRoute
   AdminAppOrdersIndexRoute: typeof AdminAppOrdersIndexRoute
   AdminAppPagesIndexRoute: typeof AdminAppPagesIndexRoute
   AdminAppProductClassesIndexRoute: typeof AdminAppProductClassesIndexRoute
   AdminAppProductsIndexRoute: typeof AdminAppProductsIndexRoute
+  AdminAppImportSourcesRunSourceIdRoute: typeof AdminAppImportSourcesRunSourceIdRoute
   AdminAppProductClassesClassIdSizeGuideRoute: typeof AdminAppProductClassesClassIdSizeGuideRoute
   AdminAppProductsProductIdPhotosRoute: typeof AdminAppProductsProductIdPhotosRoute
 }
@@ -1863,6 +1987,7 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppCategoriesRoute: AdminAppCategoriesRoute,
   AdminAppColoursRoute: AdminAppColoursRoute,
   AdminAppExportRoute: AdminAppExportRoute,
+  AdminAppGoogleFeedRoute: AdminAppGoogleFeedRoute,
   AdminAppHomepageRoute: AdminAppHomepageRoute,
   AdminAppImportRoute: AdminAppImportRoute,
   AdminAppMenusRoute: AdminAppMenusRoute,
@@ -1888,6 +2013,8 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppCollectionsCollectionIdRoute: AdminAppCollectionsCollectionIdRoute,
   AdminAppContactThreadIdRoute: AdminAppContactThreadIdRoute,
   AdminAppCustomersIdRoute: AdminAppCustomersIdRoute,
+  AdminAppImportSourcesSourceIdRoute: AdminAppImportSourcesSourceIdRoute,
+  AdminAppImportSourcesNewRoute: AdminAppImportSourcesNewRoute,
   AdminAppOrdersNumberRoute: AdminAppOrdersNumberRoute,
   AdminAppPagesPageRoute: AdminAppPagesPageRoute,
   AdminAppPagesNewRoute: AdminAppPagesNewRoute,
@@ -1900,10 +2027,12 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppCollectionsIndexRoute: AdminAppCollectionsIndexRoute,
   AdminAppContactIndexRoute: AdminAppContactIndexRoute,
   AdminAppCustomersIndexRoute: AdminAppCustomersIndexRoute,
+  AdminAppImportSourcesIndexRoute: AdminAppImportSourcesIndexRoute,
   AdminAppOrdersIndexRoute: AdminAppOrdersIndexRoute,
   AdminAppPagesIndexRoute: AdminAppPagesIndexRoute,
   AdminAppProductClassesIndexRoute: AdminAppProductClassesIndexRoute,
   AdminAppProductsIndexRoute: AdminAppProductsIndexRoute,
+  AdminAppImportSourcesRunSourceIdRoute: AdminAppImportSourcesRunSourceIdRoute,
   AdminAppProductClassesClassIdSizeGuideRoute:
     AdminAppProductClassesClassIdSizeGuideRoute,
   AdminAppProductsProductIdPhotosRoute: AdminAppProductsProductIdPhotosRoute,
@@ -1933,6 +2062,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiSplatRoute: ApiSplatRoute,
+  FeedsGoogleDotxmlRoute: FeedsGoogleDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { adminApi } from "@/lib/api/clients";
 import { can, type Me } from "@/lib/api/me";
 import type { components } from "../../../../api/specs/openapi-admin";
+import { AGE_GROUP_OPTIONS, GENDER_OPTIONS } from "./audience";
 import { useReferenceBatch } from "./components/reference-batch";
 import { type ListPaging, ReferenceScreen } from "./components/reference-screen";
 import {
@@ -12,6 +13,7 @@ import {
   classLocks,
   type ProductClassForm,
   schemeLabel,
+  toClassBody,
 } from "./product-class-form";
 import { keys, productClassesQuery } from "./queries";
 
@@ -28,13 +30,7 @@ export function ProductClassesScreen({ me, ...paging }: { me: Me } & ListPaging)
     );
   const save = useMutation({
     mutationFn: async ({ values, id }: { values: ProductClassForm; id?: number }) => {
-      const body = {
-        name: values.name,
-        size_scheme: values.size_scheme,
-        default_kdv_rate: values.default_kdv_rate,
-        is_hygiene: values.is_hygiene === "true",
-        default_desi: Number(values.default_desi),
-      };
+      const body = toClassBody(values);
       return id === undefined
         ? adminApi.POST("/api/admin/product-classes", { body })
         : adminApi.PATCH("/api/admin/product-classes/{class_id}", {
@@ -114,6 +110,20 @@ export function ProductClassesScreen({ me, ...paging }: { me: Me } & ListPaging)
           ],
         },
         { name: "default_desi", label: "Varsayılan desi" },
+        {
+          name: "default_gender",
+          label: "Varsayılan cinsiyet",
+          kind: "select",
+          hint: "Kendi seçimi olmayan ürünler bunu kullanır.",
+          options: [{ value: "", label: "Belirtilmedi" }, ...GENDER_OPTIONS],
+        },
+        {
+          name: "default_age_group",
+          label: "Varsayılan yaş grubu",
+          kind: "select",
+          hint: "Kendi seçimi olmayan ürünler bunu kullanır.",
+          options: [{ value: "", label: "Belirtilmedi" }, ...AGE_GROUP_OPTIONS],
+        },
       ]}
       schema={classFormSchema as z.ZodType<Record<string, string>, Record<string, string>>}
       defaults={(r) => ({
@@ -122,6 +132,8 @@ export function ProductClassesScreen({ me, ...paging }: { me: Me } & ListPaging)
         default_kdv_rate: r ? String(Number(r.default_kdv_rate)) : "20",
         is_hygiene: String(r?.is_hygiene ?? false),
         default_desi: String(r?.default_desi ?? 1),
+        default_gender: r?.default_gender ?? "",
+        default_age_group: r?.default_age_group ?? "",
       })}
       save={(values, row) => save({ values: values as ProductClassForm, id: row?.id })}
       rowActions={(r) => {

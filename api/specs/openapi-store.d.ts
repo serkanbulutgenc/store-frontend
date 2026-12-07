@@ -1745,10 +1745,20 @@ export interface components {
             /** Available */
             available: number;
             colour: components["schemas"]["SwatchOut"];
+            /**
+             * Gtin
+             * @description The barcode, when a Product feed would send it as a GTIN.
+             */
+            gtin: string | null;
             /** Id */
             id: number;
             /** In Stock */
             in_stock: boolean;
+            /**
+             * Path
+             * @description The product page with this colour and size chosen.
+             */
+            path: string;
             /**
              * Price
              * @example 349.90
@@ -1865,6 +1875,11 @@ export interface components {
             colours: components["schemas"]["SwatchOut"][];
             /** Description */
             description: string;
+            /**
+             * Feed Group Id
+             * @description The Product's grouping of Variants in the Product feed.
+             */
+            feed_group_id: string;
             /** Fit Note */
             fit_note: string;
             /** Has Size Guide */

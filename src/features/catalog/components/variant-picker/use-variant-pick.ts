@@ -4,11 +4,12 @@ import { toast } from "sonner";
 import { useAddToBasket } from "@/features/basket/queries";
 import {
   canAddToBasket,
-  defaultColourId,
+  initialSelection,
   photosForColour,
   resolveSelection,
   stockLabel,
 } from "../../product-options";
+import type { ProductSearch } from "../../product-search";
 import type { ProductDetail } from "../../queries";
 
 /** Add to the basket and say so, or say why it failed. */
@@ -35,9 +36,11 @@ export function useAddWithToast() {
 }
 
 /** Colour, size and quantity selection for one product, plus adding the picked variant. */
-export function useVariantPick(product: ProductDetail) {
-  const [colourId, setColourId] = useState(() => defaultColourId(product.variants));
-  const [size, setSize] = useState<string | null>(null);
+export function useVariantPick(product: ProductDetail, initial: ProductSearch = {}) {
+  const [colourId, setColourId] = useState(
+    () => initialSelection(product.variants, initial).colourId,
+  );
+  const [size, setSize] = useState(() => initialSelection(product.variants, initial).size);
   const [quantity, setQuantity] = useState(1);
   const add = useAddWithToast();
 

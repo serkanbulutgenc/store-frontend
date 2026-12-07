@@ -35,6 +35,9 @@ const product = {
   description: "",
   size_guide: "",
   fit_note: "",
+  gender: "" as const,
+  age_group: "" as const,
+  keep_out_of_google: false,
 };
 
 describe("productFormSchema", () => {
@@ -70,6 +73,8 @@ describe("toProductBody", () => {
       old_price: null,
       low_stock_threshold: null,
       desi: null,
+      gender: null,
+      age_group: null,
       description: "",
     });
   });

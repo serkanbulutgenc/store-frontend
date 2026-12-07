@@ -19,6 +19,7 @@ import { reviewsQuery } from "@/features/reviews/queries";
 import { NotifyMe } from "@/features/stock-alerts/components/notify-me";
 import { cn } from "@/lib/utils";
 import { addLabel } from "../product-options";
+import type { ProductSearch } from "../product-search";
 import type { ProductCard, ProductDetail } from "../queries";
 import { recordViewed } from "../recently-viewed";
 import { BrandLogo } from "./brand-logo";
@@ -96,11 +97,14 @@ function ProductTabs({
 export function ProductPage({
   product,
   similar,
+  initial,
 }: {
   product: ProductDetail;
   similar: ProductCard[];
+  /** The colour and size a Variant link named, if any. */
+  initial?: ProductSearch;
 }) {
-  const pick = useVariantPick(product);
+  const pick = useVariantPick(product, initial);
   useEffect(() => recordViewed(product.slug), [product.slug]);
   const { colourId, sizes, size: activeSize, variant, needsSize } = pick;
   // The picked tab belongs to one Product: moving to another starts at the first tab.
@@ -174,12 +178,22 @@ export function ProductPage({
             </div>
           </div>
           <div className="text-xl">
-            <Price
-              price={product.price}
-              oldPrice={product.old_price}
-              shelfPrice={product.shelf_price}
-              campaignPercentage={product.campaign_percentage}
-            />
+            {variant && variant.price !== product.price ? (
+              // A Variant with its own price: the Product's old price would not describe it.
+              <Price
+                price={variant.price}
+                oldPrice={null}
+                shelfPrice={variant.shelf_price}
+                campaignPercentage={product.campaign_percentage}
+              />
+            ) : (
+              <Price
+                price={product.price}
+                oldPrice={product.old_price}
+                shelfPrice={product.shelf_price}
+                campaignPercentage={product.campaign_percentage}
+              />
+            )}
             <p className="text-sm text-muted-foreground">KDV dahil</p>
           </div>
           {product.sold_out && (
