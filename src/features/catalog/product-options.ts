@@ -76,12 +76,14 @@ export function defaultColourId(variants: OptVariant[]): number | null {
  */
 export function initialSelection(
   variants: OptVariant[],
-  wanted: { colour?: number; size?: string },
+  wanted: { colour?: number; size?: string | number },
 ): { colourId: number | null; size: string | null } {
   const known = variants.some((v) => v.colour.id === wanted.colour);
   const colourId = known && wanted.colour !== undefined ? wanted.colour : defaultColourId(variants);
-  const hasSize = variants.some((v) => v.colour.id === colourId && v.size === wanted.size);
-  return { colourId, size: hasSize && wanted.size !== undefined ? wanted.size : null };
+  // A numbered size arrives from the address as a number.
+  const size = wanted.size === undefined ? null : String(wanted.size);
+  const hasSize = variants.some((v) => v.colour.id === colourId && v.size === size);
+  return { colourId, size: hasSize ? size : null };
 }
 
 export function canAddToBasket(variant: OptVariant | undefined): boolean {

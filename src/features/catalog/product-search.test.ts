@@ -1,5 +1,28 @@
+import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import { createRequestHandler } from "@tanstack/react-router/ssr/server";
 import { describe, expect, it } from "vitest";
 import { productSearchSchema } from "./product-search";
+
+/** Opens an address as the server does, with the router's own parser and address rewriting. */
+async function open(address: string) {
+  const root = createRootRoute();
+  const route = createRoute({
+    getParentRoute: () => root,
+    path: "/urun/$slug",
+    validateSearch: productSearchSchema,
+  });
+  let size: string | undefined;
+  const handle = createRequestHandler({
+    request: new Request(`http://shop.test${address}`),
+    createRouter: () => createRouter({ routeTree: root.addChildren([route]), isServer: true }),
+  });
+  const response = await handle(({ router }) => {
+    const search = router.state.matches.at(-1)?.search as { size?: unknown };
+    size = search.size === undefined ? undefined : String(search.size);
+    return new Response();
+  });
+  return { status: response.status, location: response.headers.get("Location"), size };
+}
 
 describe("productSearchSchema", () => {
   it("reads the colour and size a Variant link carries", () => {
@@ -28,5 +51,29 @@ describe("productSearchSchema", () => {
       expect(result.data?.colour).toBeUndefined();
       expect(result.data?.size).toBeUndefined();
     }
+  });
+});
+
+describe("a Variant link opened on the server", () => {
+  it("keeps a numbered size, without redirecting", async () => {
+    expect(await open("/urun/elbise?colour=20&size=38")).toEqual({
+      status: 200,
+      location: null,
+      size: "38",
+    });
+  });
+});
+
+describe("a Variant link with a size that is not a number", () => {
+  it.each([
+    ["M", "M"],
+    ["75B", "75B"],
+    ["Tek+Ebat", "Tek Ebat"],
+  ])("keeps size=%s, without redirecting", async (written, size) => {
+    expect(await open(`/urun/elbise?colour=20&size=${written}`)).toEqual({
+      status: 200,
+      location: null,
+      size,
+    });
   });
 });
