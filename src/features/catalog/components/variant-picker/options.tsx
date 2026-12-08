@@ -38,12 +38,13 @@ export function ColourChips({
               )}
               style={{ backgroundColor: c.hex_code }}
             >
-              {/* A sold-out colour stays choosable: faded, with a line that shows on any hue. */}
+              {/* A sold-out colour stays choosable and keeps its true hue: only a line crosses it,
+                  edged so that it shows on a dark one too. */}
               {c.sold_out && (
                 <span
                   data-crossed-out
                   aria-hidden="true"
-                  className="absolute inset-0 grid place-items-center rounded-full bg-background/40"
+                  className="absolute inset-0 grid place-items-center"
                 >
                   <span className="h-0.5 w-9 -rotate-45 bg-foreground ring-1 ring-background" />
                 </span>
@@ -83,7 +84,9 @@ export function SizeChips({
               s.size === size
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card",
-              !s.inStock && "text-muted-foreground line-through",
+              !s.inStock && "line-through",
+              // Muted only on the light chip: on the picked, dark one it cannot be read.
+              !s.inStock && s.size !== size && "text-muted-foreground",
             )}
           >
             {s.size}
