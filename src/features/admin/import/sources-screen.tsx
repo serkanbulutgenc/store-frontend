@@ -86,7 +86,7 @@ export function SourcesScreen() {
                 <TableCell>{SHAPE_LABEL[s.shape] ?? s.shape}</TableCell>
                 <TableCell className="font-mono text-xs">{s.item_path}</TableCell>
                 <TableCell>{hostOf(s.url ?? "") || "—"}</TableCell>
-                <TableCell>{scheduleLabel(s.fetch_every_hours)}</TableCell>
+                <TableCell>{scheduleLabel(s.fetch_every_minutes)}</TableCell>
                 <TableCell>
                   {s.last_scheduled_run ? <LastScheduled run={s.last_scheduled_run} /> : "—"}
                 </TableCell>

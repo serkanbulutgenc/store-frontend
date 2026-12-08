@@ -18,12 +18,14 @@ import {
   type ImportSource,
   itemCandidates,
   missingRequired,
+  PERIOD_STEPS,
   ROUNDINGS,
   type Shape,
   type SourceForm,
   type StockMode,
   type StoreField,
   sampleText,
+  scheduleLabel,
   toBody,
   toForm,
   variantCandidates,
@@ -208,26 +210,11 @@ function EditorForm({
 
       <AddressField value={form.url} onChange={(url) => update({ url })} />
 
-      <div className="space-y-1">
-        <label htmlFor="source-schedule" className="block font-medium">
-          Otomatik getirme aralığı (saat)
-        </label>
-        <Input
-          id="source-schedule"
-          inputMode="numeric"
-          maxLength={3}
-          className="max-w-32"
-          placeholder="Kapalı"
-          value={form.url.trim() ? form.fetch_every_hours : ""}
-          disabled={!form.url.trim()}
-          onChange={(e) => update({ fetch_every_hours: e.target.value.replace(/\D/g, "") })}
-        />
-        <p className="text-muted-foreground">
-          Adres girilince yazılabilir. 1 ile 168 saat arası; boş bırakılırsa kapalıdır; 24
-          yazarsanız günde bir getirilir. Otomatik getirme yalnızca var olan ürünleri günceller;
-          yeni ürünler siz inceleyene kadar bekler. Güvenlik freni burada da geçerlidir.
-        </p>
-      </div>
+      <ScheduleField
+        value={form.url.trim() ? form.fetch_every_minutes : null}
+        disabled={!form.url.trim()}
+        onChange={(fetch_every_minutes) => update({ fetch_every_minutes })}
+      />
 
       <div className="space-y-1">
         <label htmlFor="source-shape" className="block font-medium">
@@ -457,3 +444,44 @@ export function SourceEditor({
 }
 
 export { ApiError };
+
+/** How often the address is fetched on its own: a slider over `PERIOD_STEPS`. */
+function ScheduleField({
+  value,
+  disabled,
+  onChange,
+}: {
+  value: number | null;
+  disabled: boolean;
+  onChange: (minutes: number | null) => void;
+}) {
+  const position = Math.max(0, PERIOD_STEPS.indexOf(value as (typeof PERIOD_STEPS)[number]));
+  return (
+    <div className="space-y-1">
+      <label htmlFor="source-schedule" className="block font-medium">
+        Otomatik getirme aralığı
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          id="source-schedule"
+          type="range"
+          min={0}
+          max={PERIOD_STEPS.length - 1}
+          step={1}
+          className="h-11 w-full max-w-sm accent-primary disabled:opacity-50"
+          value={position}
+          aria-valuetext={scheduleLabel(value)}
+          disabled={disabled}
+          onChange={(e) => onChange(PERIOD_STEPS[Number(e.target.value)] ?? null)}
+        />
+        <span aria-hidden="true">{scheduleLabel(value)}</span>
+      </div>
+      <p className="text-muted-foreground">
+        Adres girilince ayarlanabilir. En sola çekerseniz kapalıdır; en sık 5 dakikada bir, en
+        seyrek 48 saatte bir getirilir. Her seferinde dosyanın tamamı indirilir; çok sık getirmeyi
+        tedarikçiniz engelleyebilir. Otomatik getirme yalnızca var olan ürünleri günceller; yeni
+        ürünler siz inceleyene kadar bekler. Güvenlik freni burada da geçerlidir.
+      </p>
+    </div>
+  );
+}

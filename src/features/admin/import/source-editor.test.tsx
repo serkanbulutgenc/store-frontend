@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -223,34 +223,49 @@ describe("the address", () => {
     expect(body.url).toBe(TOKEN_URL);
   });
 
-  it("takes a period only once there is an address, off by default", async () => {
+  const slider = () => screen.getByLabelText("Otomatik getirme aralığı") as HTMLInputElement;
+  // jsdom does not move a range input with the keyboard, so set its position directly.
+  const slideTo = (position: number) =>
+    fireEvent.change(slider(), { target: { value: String(position) } });
+
+  it("offers a period only once there is an address, off by default", async () => {
     const { user } = await show();
-    const input = screen.getByLabelText("Otomatik getirme aralığı (saat)") as HTMLInputElement;
-    expect(input.disabled).toBe(true);
-    expect(input.value).toBe("");
+    expect(slider().type).toBe("range");
+    expect(slider().disabled).toBe(true);
+    expect(slider().getAttribute("aria-valuetext")).toBe("Kapalı");
     await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
-    expect(input.disabled).toBe(false);
-    await user.type(input, "6a.");
-    expect(input.value).toBe("6");
+    expect(slider().disabled).toBe(false);
   });
 
-  it("saves the typed period", async () => {
+  it("runs from off through five minutes to two days", async () => {
     const { user } = await show();
     await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
-    await user.type(screen.getByLabelText("Otomatik getirme aralığı (saat)"), "12");
+    expect([slider().min, slider().max, slider().step]).toEqual(["0", "16", "1"]);
+    slideTo(1);
+    expect(slider().getAttribute("aria-valuetext")).toBe("5 dakikada bir");
+    expect(screen.getByText("5 dakikada bir")).toBeTruthy();
+    slideTo(16);
+    expect(slider().getAttribute("aria-valuetext")).toBe("48 saatte bir");
+  });
+
+  it("saves the chosen period in minutes", async () => {
+    const { user } = await show();
+    await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
+    slideTo(3);
     await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
     const body = await submitBody(user);
-    expect(body.fetch_every_hours).toBe(12);
+    expect(body.fetch_every_minutes).toBe(15);
   });
 
-  it("is saved off when the address was cleared after typing one", async () => {
+  it("is saved off when the address was cleared after choosing a period", async () => {
     const { user } = await show();
     await user.type(screen.getByLabelText("Adres"), TOKEN_URL);
-    await user.type(screen.getByLabelText("Otomatik getirme aralığı (saat)"), "12");
+    slideTo(3);
     await user.clear(screen.getByLabelText("Adres"));
+    expect(slider().getAttribute("aria-valuetext")).toBe("Kapalı");
     await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
     const body = await submitBody(user);
-    expect(body.fetch_every_hours).toBeNull();
+    expect(body.fetch_every_minutes).toBeNull();
   });
 
   it("comes back masked when a saved source is edited", async () => {
@@ -375,7 +390,7 @@ describe("a new source", () => {
       default_product_class: null,
       overwrite: ["cost_price", "stock"],
       url: "",
-      fetch_every_hours: null,
+      fetch_every_minutes: null,
     });
   });
 

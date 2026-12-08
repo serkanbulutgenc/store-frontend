@@ -5854,8 +5854,8 @@ export interface components {
             };
             /** Default Product Class */
             default_product_class?: number | null;
-            /** Fetch Every Hours */
-            fetch_every_hours?: number | null;
+            /** Fetch Every Minutes */
+            fetch_every_minutes?: number | null;
             /**
              * Group Field
              * @default
@@ -5912,8 +5912,8 @@ export interface components {
             };
             /** Default Product Class */
             default_product_class?: number | null;
-            /** Fetch Every Hours */
-            fetch_every_hours: number | null;
+            /** Fetch Every Minutes */
+            fetch_every_minutes: number | null;
             /** Group Field */
             group_field: string;
             /** Id */
@@ -5969,8 +5969,8 @@ export interface components {
             } | null;
             /** Default Product Class */
             default_product_class?: number | null;
-            /** Fetch Every Hours */
-            fetch_every_hours?: number | null;
+            /** Fetch Every Minutes */
+            fetch_every_minutes?: number | null;
             /** Group Field */
             group_field?: string | null;
             /** Item Path */
