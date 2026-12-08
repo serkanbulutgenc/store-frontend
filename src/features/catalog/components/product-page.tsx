@@ -79,7 +79,8 @@ function ProductTabs({
           <p className="text-muted-foreground">Ürün özelliği yok.</p>
         )}
       </TabsContent>
-      <TabsContent value="description" className="pt-4">
+      {/* Stays mounted so search engines get the whole Description in the server's HTML. */}
+      <TabsContent value="description" forceMount className="pt-4 data-[state=inactive]:hidden">
         {product.description ? (
           <ProductDescription source={product.description} />
         ) : (
