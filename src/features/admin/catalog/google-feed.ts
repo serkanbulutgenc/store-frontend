@@ -10,6 +10,7 @@ const REASONS: Record<string, string> = {
 };
 
 const FLAGS: Record<string, string> = {
+  missing_barcode: "Barkod yok",
   invalid_barcode: "Geçerli GTIN değil",
   barcode_not_sent: "Barkod Google'a gönderilmiyor",
   small_image: "Fotoğraf 500 pikselden küçük",

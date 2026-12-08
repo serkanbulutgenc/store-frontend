@@ -11,7 +11,7 @@ import { type ListPaging, ReferenceScreen } from "./components/reference-screen"
 import { brandsQuery, type ColourOut, coloursQuery, keys, type NamedOut } from "./queries";
 
 const name = z.string().trim().min(1, "Ad gerekli.");
-const nameOnly = z.object({ name });
+const brandSchema = z.object({ name, own_brand: z.string() });
 
 const BATCH_DELETE = {
   label: "Sil",
@@ -39,13 +39,16 @@ function useSave<V, R = unknown>(fn: (v: V) => Promise<R>) {
 
 export function BrandsScreen({ me, ...paging }: { me: Me } & ListPaging) {
   const { data } = useSuspenseQuery(brandsQuery);
-  const save = useSave(async ({ values, row }: { values: { name: string }; row?: NamedOut }) =>
-    row
-      ? adminApi.PATCH("/api/admin/brands/{brand_id}", {
-          params: { path: { brand_id: row.id } },
-          body: values,
-        })
-      : adminApi.POST("/api/admin/brands", { body: values }),
+  const save = useSave(
+    async ({ values, row }: { values: Record<string, string>; row?: NamedOut }) => {
+      const body = { name: values.name as string, own_brand: values.own_brand === "true" };
+      return row
+        ? adminApi.PATCH("/api/admin/brands/{brand_id}", {
+            params: { path: { brand_id: row.id } },
+            body,
+          })
+        : adminApi.POST("/api/admin/brands", { body });
+    },
   );
   const remove = useSave(async (id: number) =>
     adminApi.DELETE("/api/admin/brands/{brand_id}", { params: { path: { brand_id: id } } }),
@@ -90,11 +93,19 @@ export function BrandsScreen({ me, ...paging }: { me: Me } & ListPaging) {
           ),
         },
       ]}
-      fields={[{ name: "name", label: "Ad" }]}
-      schema={nameOnly}
-      defaults={(r) => ({ name: r?.name ?? "" })}
+      fields={[
+        { name: "name", label: "Ad" },
+        {
+          name: "own_brand",
+          label: "Kendi markamız",
+          kind: "switch",
+          hint: "Bu markanın barkodu olmayan varyantları için Google ekranında uyarı gösterilmez.",
+        },
+      ]}
+      schema={brandSchema}
+      defaults={(r) => ({ name: r?.name ?? "", own_brand: String(r?.own_brand ?? false) })}
       save={async (values, row) => {
-        const saved = await save({ values: values as { name: string }, row });
+        const saved = await save({ values, row });
         return { id: row?.id ?? (saved as { data?: { id: number } }).data?.id };
       }}
       image={{
