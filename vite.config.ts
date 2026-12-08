@@ -11,7 +11,7 @@ export default defineConfig({
     tsconfigPaths(),
     tailwindcss(),
     tanstackStart(),
-    nitro({ plugins: ["./server/plugins/sentry.ts"] }),
+    nitro({ plugins: ["./server/plugins/env.ts", "./server/plugins/sentry.ts"] }),
     viteReact(),
   ],
 });
