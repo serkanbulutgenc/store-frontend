@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ProductSearch } from "../product-search";
 import type { ProductDetail } from "../queries";
 import { ProductPage } from "./product-page";
 import { renderInStorefront } from "./render-in-storefront";
@@ -72,8 +73,13 @@ const product = {
   ],
 } as unknown as ProductDetail;
 
-const page = (initial: { colour?: number; size?: string }) =>
-  renderInStorefront(<ProductPage product={product} similar={[]} initial={initial} />);
+const numbered = {
+  ...product,
+  variants: [variant(5, BLACK, "36", 4, "100.00"), variant(6, BLACK, "38", 4, "120.00")],
+} as ProductDetail;
+
+const page = (initial: ProductSearch, shown = product) =>
+  renderInStorefront(<ProductPage product={shown} similar={[]} initial={initial} />);
 
 const pressed = (html: string, label: string) =>
   new RegExp(
@@ -100,6 +106,13 @@ describe("Product page opened from a Variant link", () => {
     expect(sizePressed(html, "S")).toBe(true);
     expect(html).toContain("Tükendi");
     expect(html).not.toContain("Sepete ekle");
+  });
+
+  it("selects a numbered size, which the router delivers as a number", () => {
+    const html = page({ colour: 10, size: 38 }, numbered);
+    expect(sizePressed(html, "38")).toBe(true);
+    expect(html).toContain("120,00");
+    expect(html).toContain("Sepete ekle");
   });
 
   it("opens with the default choice when the link is outdated", () => {
