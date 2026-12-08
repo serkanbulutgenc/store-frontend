@@ -196,14 +196,16 @@ describe("breadcrumbs", () => {
       { "@type": "ListItem", position: 2, name: "Tişört", item: `${ORIGIN}/urun/t` },
     ]);
   });
-  it("finds a category's trail in the tree", () => {
-    const tree = [
-      { name: "Giyim", slug: "giyim", children: [{ name: "Tişört", slug: "tisort" }] },
-      { name: "Ev", slug: "ev", children: [] },
-    ] as never;
-    expect(categoryTrail(tree, "tisort").map((c) => c.slug)).toEqual(["giyim", "tisort"]);
-    expect(categoryTrail(tree, "ev").map((c) => c.slug)).toEqual(["ev"]);
-    expect(categoryTrail(tree, "yok")).toEqual([]);
+  it.each([
+    ["third", ["kadin", "giyim"]],
+    ["fifth", ["kadin", "giyim", "ust-giyim", "tisort"]],
+  ])("runs from the root down to a %s-level Category", (_, above) => {
+    const trail = categoryTrail({
+      name: "Basic",
+      slug: "basic",
+      breadcrumbs: above.map((slug) => ({ name: slug, slug })),
+    });
+    expect(trail.map((c) => c.slug)).toEqual([...above, "basic"]);
   });
 });
 
