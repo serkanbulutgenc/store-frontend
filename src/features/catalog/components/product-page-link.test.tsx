@@ -184,3 +184,17 @@ describe("Which colour a Product with a sold-out one opens on", () => {
     expect(pressed(page({}, redSoldOut), "Siyah")).toBe(true);
   });
 });
+
+describe("A picked sold-out size", () => {
+  it("stays struck through and readable on the dark chip", () => {
+    const html = page({ colour: 20, size: "M" }, redSoldOut);
+    const chip = [
+      ...new DOMParser()
+        .parseFromString(html, "text/html")
+        .querySelectorAll('button[aria-pressed="true"]'),
+    ].find((b) => b.textContent?.startsWith("M"));
+    expect(chip?.classList).toContain("line-through");
+    expect(chip?.classList).toContain("text-primary-foreground");
+    expect(chip?.classList).not.toContain("text-muted-foreground");
+  });
+});
