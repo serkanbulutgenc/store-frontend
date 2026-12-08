@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
-import { NotifyMe } from "@/features/stock-alerts/components/notify-me";
+import { NotifyHint, NotifyMe } from "@/features/stock-alerts/components/notify-me";
 import { addLabel } from "../../product-options";
 import { type ProductDetail, productQuery } from "../../queries";
 import { Price } from "../product-card";
@@ -98,12 +98,13 @@ export function VariantPickerContent({
             disabled={!pick.canAdd || pick.pending}
             onClick={() => variant && pick.addVariant(variant.id, onClose)}
           >
-            {addLabel(variant, pick.needsSize)}
+            {addLabel(variant, pick.needsSize, pick.colourSoldOut)}
           </Button>
         </div>
         {variant && !variant.in_stock && (
           <NotifyMe productSlug={product.slug} variantId={variant.id} />
         )}
+        {pick.colourSoldOut && !variant && <NotifyHint />}
       </div>
       {product.is_hygiene && <HygieneNotice />}
       <Link

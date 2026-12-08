@@ -121,3 +121,66 @@ describe("Product page opened from a Variant link", () => {
     expect(html).toContain("Beden seçin");
   });
 });
+
+const redSoldOut = {
+  ...product,
+  colours: [
+    { ...RED, sold_out: true },
+    { ...BLACK, sold_out: false },
+  ],
+  variants: [
+    variant(3, RED, "S", 0, "120.00"),
+    variant(4, RED, "M", 0, "120.00"),
+    variant(1, BLACK, "S", 4, "100.00"),
+    variant(2, BLACK, "M", 4, "100.00"),
+  ],
+} as ProductDetail;
+
+/** The colour button with this accessible name, as it stands in the server's HTML. */
+const swatch = (html: string, label: string) =>
+  new DOMParser().parseFromString(html, "text/html").querySelector(`button[aria-label="${label}"]`);
+
+describe("Product page of a Product with a sold-out colour", () => {
+  it("crosses that colour out and names it as sold out, still choosable", () => {
+    const html = page({}, redSoldOut);
+    const red = swatch(html, "Kırmızı (tükendi)");
+    expect(red?.querySelector("[data-crossed-out]")).toBeTruthy();
+    expect(red?.hasAttribute("disabled")).toBe(false);
+    expect(swatch(html, "Siyah")?.querySelector("[data-crossed-out]")).toBeNull();
+  });
+});
+
+describe("Colour heading", () => {
+  it("says the chosen colour is sold out", () => {
+    expect(page({ colour: 20 }, redSoldOut)).toContain("Renk: Kırmızı (tükendi)</legend>");
+    expect(page({ colour: 10 }, redSoldOut)).toContain("Renk: Siyah</legend>");
+  });
+});
+
+const addButton = (html: string) =>
+  [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("button")].find((b) =>
+    ["Tükendi", "Beden seçin", "Sepete ekle"].includes(b.textContent ?? ""),
+  );
+
+describe("A sold-out colour with no size chosen", () => {
+  it("says Tükendi on the button instead of asking for a size", () => {
+    const sold = addButton(page({ colour: 20 }, redSoldOut));
+    expect(sold?.textContent).toBe("Tükendi");
+    expect(sold?.hasAttribute("disabled")).toBe(true);
+    expect(addButton(page({ colour: 10 }, redSoldOut))?.textContent).toBe("Beden seçin");
+  });
+});
+
+describe("Which colour a Product with a sold-out one opens on", () => {
+  it("opens on the sold-out colour a Variant link names, with its size", () => {
+    const html = page({ colour: 20, size: "M" }, redSoldOut);
+    expect(pressed(html, "Kırmızı \\(tükendi\\)")).toBe(true);
+    expect(sizePressed(html, "M")).toBe(true);
+    expect(html).toContain("120,00");
+  });
+
+  it("starts on a colour with stock when the link names none", () => {
+    // Red is listed first, so only the stock rule can pick Black.
+    expect(pressed(page({}, redSoldOut), "Siyah")).toBe(true);
+  });
+});
