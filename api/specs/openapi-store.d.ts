@@ -1719,6 +1719,20 @@ export interface components {
              */
             voucher_code?: string | null;
         };
+        /** PageColourOut */
+        PageColourOut: {
+            /** Hex Code */
+            hex_code: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Sold Out
+             * @description No size of this colour can be bought.
+             */
+            sold_out: boolean;
+        };
         /** PagePhotoOut */
         PagePhotoOut: {
             /** Alt */
@@ -1871,8 +1885,11 @@ export interface components {
             breadcrumbs: components["schemas"]["CrumbOut"][];
             /** Campaign Percentage */
             campaign_percentage: string | null;
-            /** Colours */
-            colours: components["schemas"]["SwatchOut"][];
+            /**
+             * Colours
+             * @description Every colour of the Product; a card lists only those in stock.
+             */
+            colours: components["schemas"]["PageColourOut"][];
             /** Description */
             description: string;
             /**

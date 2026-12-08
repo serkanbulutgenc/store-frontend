@@ -49,6 +49,7 @@ export function useVariantPick(product: ProductDetail, initial: ProductSearch = 
     size: activeSize,
     variant,
     needsSize,
+    colourSoldOut,
   } = resolveSelection(product.variants, colourId, size);
 
   return {
@@ -58,6 +59,7 @@ export function useVariantPick(product: ProductDetail, initial: ProductSearch = 
     setSize,
     sizes,
     needsSize,
+    colourSoldOut,
     variant,
     label: stockLabel(variant),
     canAdd: canAddToBasket(variant),

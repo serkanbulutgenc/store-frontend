@@ -50,7 +50,7 @@ export function soleVariant<T extends OptVariant>(
 /**
  * What the customer has picked for a colour. A one-size colour resolves to its only variant with
  * no size chosen; a size the colour does not have is dropped; `needsSize` is true while sizes
- * exist but none is resolved.
+ * exist but none is resolved; `colourSoldOut` is true when no size of the colour can be bought.
  */
 export function resolveSelection<T extends OptVariant>(
   variants: T[],
@@ -61,7 +61,13 @@ export function resolveSelection<T extends OptVariant>(
   const sole = soleVariant(variants, colourId);
   const chosen = sole ? sole.size : sizes.some((s) => s.size === size) ? size : null;
   const variant = sole ?? findVariant(variants, colourId, chosen);
-  return { sizes, size: chosen, variant, needsSize: sizes.length > 0 && !variant };
+  return {
+    sizes,
+    size: chosen,
+    variant,
+    needsSize: sizes.length > 0 && !variant,
+    colourSoldOut: sizes.length > 0 && sizes.every((s) => !s.inStock),
+  };
 }
 
 export function defaultColourId(variants: OptVariant[]): number | null {
@@ -102,7 +108,11 @@ export function singleVariant<T extends OptVariant>(variants: T[]): T | undefine
 }
 
 /** What the add-to-basket button says for the current selection. */
-export function addLabel(variant: OptVariant | undefined, needsSize: boolean): string {
-  if (variant && !variant.in_stock) return "Tükendi";
+export function addLabel(
+  variant: OptVariant | undefined,
+  needsSize: boolean,
+  colourSoldOut = false,
+): string {
+  if (colourSoldOut || (variant && !variant.in_stock)) return "Tükendi";
   return needsSize ? "Beden seçin" : "Sepete ekle";
 }

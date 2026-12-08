@@ -16,25 +16,41 @@ export function ColourChips({
   onSelect: (colourId: number) => void;
 }) {
   const colour = colours.find((c) => c.id === colourId);
+  const named = (c: ProductDetail["colours"][number]) =>
+    c.sold_out ? `${c.name} (tükendi)` : c.name;
   return (
     <fieldset className="border-0 p-0">
-      <legend className="mb-2 font-medium">Renk{colour ? `: ${colour.name}` : ""}</legend>
+      <legend className="mb-2 font-medium">Renk{colour ? `: ${named(colour)}` : ""}</legend>
       <div className="flex flex-wrap gap-2">
-        {colours.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            title={c.name}
-            aria-label={c.name}
-            aria-pressed={c.id === colourId}
-            onClick={() => onSelect(c.id)}
-            className={cn(
-              "size-9 rounded-full border-2 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring",
-              c.id === colourId ? "border-primary ring-2 ring-primary/30" : "border-border",
-            )}
-            style={{ backgroundColor: c.hex_code }}
-          />
-        ))}
+        {colours.map((c) => {
+          const name = named(c);
+          return (
+            <button
+              key={c.id}
+              type="button"
+              title={name}
+              aria-label={name}
+              aria-pressed={c.id === colourId}
+              onClick={() => onSelect(c.id)}
+              className={cn(
+                "relative size-9 rounded-full border-2 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring",
+                c.id === colourId ? "border-primary ring-2 ring-primary/30" : "border-border",
+              )}
+              style={{ backgroundColor: c.hex_code }}
+            >
+              {/* A sold-out colour stays choosable: faded, with a line that shows on any hue. */}
+              {c.sold_out && (
+                <span
+                  data-crossed-out
+                  aria-hidden="true"
+                  className="absolute inset-0 grid place-items-center rounded-full bg-background/40"
+                >
+                  <span className="h-0.5 w-9 -rotate-45 bg-foreground ring-1 ring-background" />
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
     </fieldset>
   );
