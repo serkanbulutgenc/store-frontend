@@ -9,7 +9,6 @@ import {
   imagesQuery,
   productClassesQuery,
   productQuery,
-  suppliersQuery,
 } from "@/features/admin/catalog/queries";
 import { requirePermission } from "@/features/admin/guard";
 import { ApiError } from "@/lib/api/errors";
@@ -34,7 +33,6 @@ export const Route = createFileRoute("/admin/_app/products/$productId")({
         qc.query(brandsQuery),
         qc.query(productClassesQuery),
         qc.query(coloursQuery),
-        can(context.me, "manage_suppliers") ? qc.query(suppliersQuery) : undefined,
         can(context.me, "manage_products") ? qc.query(imagesQuery(id)) : undefined,
       ]);
     } catch (e) {

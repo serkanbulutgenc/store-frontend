@@ -7,6 +7,7 @@ import {
   missingRequired,
   type SourceForm,
   sampleText,
+  scheduleLabel,
   toBody,
   toForm,
   variantCandidates,
@@ -33,7 +34,7 @@ const nested: SourceForm = {
   default_product_class: null,
   overwrite: ["cost_price", "stock"],
   url: "",
-  fetch_every_hours: "",
+  fetch_every_minutes: null,
 };
 
 describe("toBody", () => {
@@ -51,7 +52,7 @@ describe("toBody", () => {
       default_product_class: null,
       overwrite: ["cost_price", "stock"],
       url: "",
-      fetch_every_hours: null,
+      fetch_every_minutes: null,
     });
   });
 
@@ -195,15 +196,29 @@ describe("sampleText", () => {
 describe("the fetch period in the body", () => {
   const FEED = "https://sup.example/f.xml";
 
-  it("is sent as a number with an address", () => {
-    expect(toBody({ ...nested, url: FEED, fetch_every_hours: "6" }).fetch_every_hours).toBe(6);
+  it("is sent in minutes with an address", () => {
+    expect(toBody({ ...nested, url: FEED, fetch_every_minutes: 15 }).fetch_every_minutes).toBe(15);
   });
 
-  it("is off when left empty", () => {
-    expect(toBody({ ...nested, url: FEED, fetch_every_hours: "" }).fetch_every_hours).toBeNull();
+  it("is off when the slider is at the start", () => {
+    const body = toBody({ ...nested, url: FEED, fetch_every_minutes: null });
+    expect(body.fetch_every_minutes).toBeNull();
   });
 
-  it("is off without an address, whatever was typed", () => {
-    expect(toBody({ ...nested, url: " ", fetch_every_hours: "24" }).fetch_every_hours).toBeNull();
+  it("is off without an address, whatever was chosen", () => {
+    expect(toBody({ ...nested, url: " ", fetch_every_minutes: 60 }).fetch_every_minutes).toBeNull();
+  });
+});
+
+describe("the fetch period in words", () => {
+  it.each([
+    [null, "Kapalı"],
+    [5, "5 dakikada bir"],
+    [45, "45 dakikada bir"],
+    [60, "Saatte bir"],
+    [360, "6 saatte bir"],
+    [2880, "48 saatte bir"],
+  ])("%s reads %s", (minutes, words) => {
+    expect(scheduleLabel(minutes)).toBe(words);
   });
 });

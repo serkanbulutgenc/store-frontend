@@ -33,7 +33,7 @@ const source = (id: number, name: string, shape: string, url = "") => ({
   group_field: "",
   mapping: {},
   url,
-  fetch_every_hours: null,
+  fetch_every_minutes: null,
   linked_products: 0,
   last_scheduled_run: null,
   waiting_new: 0,
@@ -93,7 +93,7 @@ describe("XML sources list", () => {
     await show([
       {
         ...source(3, "Tedarikçi A", "nested", "https://sup.example/f.xml"),
-        fetch_every_hours: 6,
+        fetch_every_minutes: 360,
         last_scheduled_run: { id: 9, status: "stopped", created_at: "2026-12-07T04:05:00Z" },
       },
       source(4, "Tedarikçi B", "flat"),

@@ -20,12 +20,36 @@ export type SourceForm = {
   default_product_class: number | null;
   overwrite: string[]; // what a re-import may overwrite
   url: string; // where "fetch now" reads the file; it may carry a token
-  fetch_every_hours: string; // "" means off; needs an address
+  fetch_every_minutes: number | null; // null means off; needs an address
 };
 
-/** How the list says how often a source is fetched. */
-export const scheduleLabel = (hours: number | null) =>
-  hours === null ? "Kapalı" : hours === 1 ? "Saatte bir" : `${hours} saatte bir`;
+/** The slider's positions: off, then the periods the API takes, in minutes. */
+export const PERIOD_STEPS = [
+  null,
+  5,
+  10,
+  15,
+  30,
+  45,
+  60,
+  120,
+  180,
+  240,
+  360,
+  480,
+  720,
+  1080,
+  1440,
+  2160,
+  2880,
+] as const;
+
+/** How often a source is fetched, in words (the list and the slider). */
+export const scheduleLabel = (minutes: number | null) => {
+  if (minutes === null) return "Kapalı";
+  if (minutes < 60) return `${minutes} dakikada bir`;
+  return minutes === 60 ? "Saatte bir" : `${minutes / 60} saatte bir`;
+};
 
 export type StockMode = "theirs" | "mine";
 export const ROUNDINGS = [1, 5, 10] as const;
@@ -43,7 +67,7 @@ export const emptyForm = (): SourceForm => ({
   default_product_class: null,
   overwrite: [],
   url: "",
-  fetch_every_hours: "",
+  fetch_every_minutes: null,
 });
 
 export const toForm = (s: ImportSource): SourceForm => ({
@@ -59,7 +83,7 @@ export const toForm = (s: ImportSource): SourceForm => ({
   default_product_class: s.default_product_class ?? null,
   overwrite: [...s.overwrite],
   url: s.url ?? "",
-  fetch_every_hours: s.fetch_every_hours?.toString() ?? "",
+  fetch_every_minutes: s.fetch_every_minutes,
 });
 
 /** The API body: only what belongs to the chosen shape, blank mappings dropped. */
@@ -82,9 +106,8 @@ export function toBody(form: SourceForm) {
     default_product_class: form.default_product_class,
     overwrite: form.overwrite,
     url: form.url.trim(),
-    // Without an address nothing can be fetched, so the schedule is off whatever was typed.
-    fetch_every_hours:
-      form.url.trim() && form.fetch_every_hours ? Number(form.fetch_every_hours) : null,
+    // Without an address nothing can be fetched, so the schedule is off whatever was chosen.
+    fetch_every_minutes: form.url.trim() ? form.fetch_every_minutes : null,
   };
 }
 
