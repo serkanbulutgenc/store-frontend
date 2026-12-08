@@ -19,8 +19,8 @@ const card: ProductCard = {
   image: null,
 };
 
-const red = { id: 10, name: "Kırmızı", hex_code: "#cc0000" };
-const blue = { id: 20, name: "Mavi", hex_code: "#0000cc" };
+const red = { id: 10, name: "Kırmızı", hex_code: "#cc0000", sold_out: false };
+const blue = { id: 20, name: "Mavi", hex_code: "#0000cc", sold_out: false };
 const variant = (id: number, colour: typeof red, size: string, available: number) => ({
   id,
   colour,

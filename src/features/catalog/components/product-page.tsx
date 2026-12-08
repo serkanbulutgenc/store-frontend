@@ -16,7 +16,7 @@ import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { StarsInline } from "@/features/reviews/components/stars";
 import { formatAverage } from "@/features/reviews/format";
 import { reviewsQuery } from "@/features/reviews/queries";
-import { NotifyMe } from "@/features/stock-alerts/components/notify-me";
+import { NotifyHint, NotifyMe } from "@/features/stock-alerts/components/notify-me";
 import { cn } from "@/lib/utils";
 import { addLabel } from "../product-options";
 import type { ProductSearch } from "../product-search";
@@ -79,7 +79,8 @@ function ProductTabs({
           <p className="text-muted-foreground">Ürün özelliği yok.</p>
         )}
       </TabsContent>
-      <TabsContent value="description" className="pt-4">
+      {/* Stays mounted so search engines get the whole Description in the server's HTML. */}
+      <TabsContent value="description" forceMount className="pt-4 data-[state=inactive]:hidden">
         {product.description ? (
           <ProductDescription source={product.description} />
         ) : (
@@ -106,7 +107,7 @@ export function ProductPage({
 }) {
   const pick = useVariantPick(product, initial);
   useEffect(() => recordViewed(product.slug), [product.slug]);
-  const { colourId, sizes, size: activeSize, variant, needsSize } = pick;
+  const { colourId, sizes, size: activeSize, variant, needsSize, colourSoldOut } = pick;
   // The picked tab belongs to one Product: moving to another starts at the first tab.
   const [picked, setPicked] = useState({ slug: product.slug, tab: "attributes" });
   const tab = picked.slug === product.slug ? picked.tab : "attributes";
@@ -219,7 +220,7 @@ export function ProductPage({
                 onClick={() => variant && pick.addVariant(variant.id)}
               >
                 <ShoppingBag className="size-5" aria-hidden="true" />
-                {addLabel(variant, needsSize)}
+                {addLabel(variant, needsSize, colourSoldOut)}
               </Button>
               <HeartButton
                 productId={product.id}
@@ -229,6 +230,7 @@ export function ProductPage({
             {variant && !variant.in_stock && (
               <NotifyMe productSlug={product.slug} variantId={variant.id} />
             )}
+            {colourSoldOut && !variant && <NotifyHint />}
           </div>
 
           <p className="flex items-start gap-2 rounded-md bg-rose-soft px-3 py-2 text-sm">

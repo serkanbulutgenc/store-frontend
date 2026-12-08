@@ -22,6 +22,13 @@ export function NotifyMe({ productSlug, variantId }: { productSlug: string; vari
   return <NotifyForm key={variantId} productSlug={productSlug} variantId={variantId} />;
 }
 
+/** For a sold-out colour with no size picked: an alert is for one size. */
+export function NotifyHint() {
+  const { data: settings } = useQuery(settingsQuery);
+  if (!settings?.stock_alerts_enabled) return null;
+  return <p className="text-sm text-muted-foreground">Haber almak için beden seçin</p>;
+}
+
 function NotifyForm({ productSlug, variantId }: { productSlug: string; variantId: number }) {
   const id = useId();
   const { data: account } = useQuery(accountQuery);

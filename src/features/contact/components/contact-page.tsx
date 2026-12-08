@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { settingsQuery } from "@/features/basket/queries";
 import { contactCategoriesQuery, useSubmitContact } from "../queries";
 import {
   type ContactErrors,
@@ -16,6 +17,7 @@ import {
   SUCCESS_TITLE,
   submitProblem,
 } from "../rules";
+import { SellerContact } from "./seller-contact";
 
 const EMPTY: ContactValues = {
   categoryId: null,
@@ -214,6 +216,7 @@ export function ContactForm({
 
 export function ContactPage() {
   const { data: categories = [] } = useQuery(contactCategoriesQuery());
+  const { data: settings } = useQuery(settingsQuery);
   const [sent, setSent] = useState(false);
   return (
     <main className="mx-auto max-w-xl space-y-6 px-4 py-8">
@@ -228,6 +231,7 @@ export function ContactPage() {
           <ContactForm categories={categories} onSent={() => setSent(true)} />
         </>
       )}
+      {settings && <SellerContact seller={settings.seller} />}
     </main>
   );
 }
