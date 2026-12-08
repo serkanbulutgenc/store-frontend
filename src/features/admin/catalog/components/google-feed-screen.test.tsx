@@ -115,6 +115,7 @@ describe("Google feed screen", () => {
         left_out: false,
         reasons: [],
         flags: [
+          { code: "missing_barcode", skus: ["ETK-4"] },
           { code: "invalid_barcode", skus: ["ETK-1", "ETK-2"] },
           { code: "barcode_not_sent", skus: ["ETK-3"] },
           { code: "small_image", skus: [] },
@@ -123,6 +124,7 @@ describe("Google feed screen", () => {
     ]);
     const etek = row("Etek");
     expect(etek.getByText("Akışta, uyarı var")).toBeTruthy();
+    expect(etek.getByText("Barkod yok: ETK-4")).toBeTruthy();
     expect(etek.getByText("Geçerli GTIN değil: ETK-1, ETK-2")).toBeTruthy();
     expect(etek.getByText("Barkod Google'a gönderilmiyor: ETK-3")).toBeTruthy();
     expect(etek.getByText("Fotoğraf 500 pikselden küçük")).toBeTruthy();

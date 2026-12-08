@@ -11,13 +11,14 @@ import { columnHelper, DataTable, type RowAction } from "../../data-table/data-t
 import type { PageSearch } from "../../data-table/search";
 import type { RowSelection } from "../../data-table/selection";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
-import { bind, Field, FormActions, FormMessage } from "../../forms/field";
+import { bind, Field, FormActions, FormMessage, SwitchField } from "../../forms/field";
 import { ColourField } from "./colour-field";
 
 export type FieldDef = {
   name: string;
   label: string;
-  kind?: "text" | "select" | "colour";
+  /** A "switch" is a checkbox; its value is "true" or "false", like every value here. */
+  kind?: "text" | "select" | "colour" | "switch";
   options?: { value: string; label: string }[];
   hint?: string;
   /** Only shown when creating (the API cannot change it afterwards). */
@@ -210,23 +211,36 @@ function RefForm<Row extends { id: number; name: string }>({
         .filter((f) => !(f.createOnly && row) && !(f.editOnly && !row))
         .map((def, i) => (
           <form.Field key={def.name} name={def.name}>
-            {(f) => (
-              <Field field={f} label={def.label} hint={locked[def.name] ?? def.hint}>
-                {def.kind === "select" ? (
-                  <Select {...bind(f)} autoFocus={i === 0} disabled={def.name in locked}>
-                    {def.options?.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </Select>
-                ) : def.kind === "colour" ? (
-                  <ColourField bound={bind(f)} disabled={def.name in locked} />
-                ) : (
-                  <Input autoFocus={i === 0} {...bind(f)} disabled={def.name in locked} />
-                )}
-              </Field>
-            )}
+            {(f) =>
+              def.kind === "switch" ? (
+                <SwitchField
+                  field={{
+                    name: def.name,
+                    state: { value: f.state.value === "true", meta: f.state.meta },
+                    handleChange: (on) => f.handleChange(String(on)),
+                    handleBlur: f.handleBlur,
+                  }}
+                  label={def.label}
+                  hint={def.hint}
+                />
+              ) : (
+                <Field field={f} label={def.label} hint={locked[def.name] ?? def.hint}>
+                  {def.kind === "select" ? (
+                    <Select {...bind(f)} autoFocus={i === 0} disabled={def.name in locked}>
+                      {def.options?.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </Select>
+                  ) : def.kind === "colour" ? (
+                    <ColourField bound={bind(f)} disabled={def.name in locked} />
+                  ) : (
+                    <Input autoFocus={i === 0} {...bind(f)} disabled={def.name in locked} />
+                  )}
+                </Field>
+              )
+            }
           </form.Field>
         ))}
       {image && (
