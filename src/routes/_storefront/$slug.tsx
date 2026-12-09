@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Markdown } from "@/features/static-pages/markdown";
 import { staticPageQuery } from "@/features/static-pages/queries";
+import { staticPageHead } from "@/features/static-pages/seo";
 
 // Static pages live at the root. Every other route is ranked above this one, and the backend
 // refuses their names as page URLs: add a new top-level route to its reserved list too.
@@ -12,8 +13,8 @@ export const Route = createFileRoute("/_storefront/$slug")({
       throw redirect({ to: "/$slug", params: { slug: page.slug }, statusCode: 301 });
     return page;
   },
-  head: ({ loaderData }) =>
-    loaderData ? { meta: [{ title: `${loaderData.title} | Auraa Giyim` }] } : {},
+  head: ({ loaderData, match }) =>
+    loaderData ? staticPageHead(loaderData, match.context.siteOrigin) : {},
   component: function StaticPageRoute() {
     const page = Route.useLoaderData();
     return (

@@ -39,12 +39,11 @@ export const Route = createFileRoute("/_storefront/kategori/$slug")({
       throw e;
     }
     const categories = await context.queryClient.query(categoriesQuery);
-    const trail = categoryTrail(categories, params.slug);
     const banners = await context.queryClient
       .query(bannersQuery(params.slug))
       .then((b) => b.category_top)
       .catch(() => []);
-    return { categories, trail, category, title: category.name, seed, banners };
+    return { categories, category, title: category.name, seed, banners };
   },
   head: ({ loaderData, match, params }) =>
     loaderData
@@ -54,7 +53,7 @@ export const Route = createFileRoute("/_storefront/kategori/$slug")({
           search: match.search,
           kind: "category",
           origin: match.context.siteOrigin,
-          trail: loaderData.trail,
+          trail: categoryTrail(loaderData.category),
           seoTitle: loaderData.category.seo_title,
           seoDescription: loaderData.category.seo_description,
         })
