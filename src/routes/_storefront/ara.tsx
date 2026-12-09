@@ -4,6 +4,7 @@ import {
   listKey,
   loaderPageNumbers,
   loaderSearch,
+  locationPage,
   pastLastPage,
 } from "@/features/catalog/browse-search";
 import { ListingPending, ListingRoute } from "@/features/catalog/components/listing-route";
@@ -15,10 +16,10 @@ export const Route = createFileRoute("/_storefront/ara")({
   pendingComponent: ListingPending,
   pendingMs: 100,
   loaderDeps: ({ search }) => loaderSearch(search),
-  loader: async ({ context, deps }) => {
+  loader: async ({ context, deps, location }) => {
     const [categories, ...pages] = await Promise.all([
       context.queryClient.query(categoriesQuery),
-      ...loaderPageNumbers(deps.page).map((page) =>
+      ...loaderPageNumbers(locationPage(location.search)).map((page) =>
         context.queryClient.query(productsPageQuery(deps, { page })),
       ),
     ]);

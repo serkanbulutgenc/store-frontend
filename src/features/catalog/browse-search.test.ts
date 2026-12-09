@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   browseSearchSchema,
   effectiveSort,
+  loaderSearch,
+  locationPage,
   MAX_PAGE_PARAM,
   pageRange,
   pastLastPage,
@@ -102,6 +104,21 @@ describe("page numbers", () => {
   it("preloads only the page in the URL on the server", () => {
     expect(ssrPageNumbers(30)).toEqual([30]);
     expect(ssrPageNumbers(undefined)).toEqual([1]);
+  });
+});
+
+describe("loader keys", () => {
+  // The key goes to the browser with the server's loader data: if the browser computed another
+  // one for `?page=2`, it would run the loader again with no seed (React error 418).
+  it("leaves the page out, so the server and the browser agree on any page", () => {
+    expect(loaderSearch(browseSearchSchema.parse({ page: 2, sort: "price_asc" }))).toEqual(
+      loaderSearch(browseSearchSchema.parse({ sort: "price_asc" })),
+    );
+  });
+  it("reads the page from the location's raw search", () => {
+    expect(locationPage({ page: 3 })).toBe(3);
+    expect(locationPage({ page: "junk" })).toBeUndefined();
+    expect(locationPage(undefined)).toBeUndefined();
   });
 });
 

@@ -5,6 +5,7 @@ import {
   listKey,
   loaderPageNumbers,
   loaderSearch,
+  locationPage,
   pastLastPage,
 } from "@/features/catalog/browse-search";
 import { ListingPending, ListingRoute } from "@/features/catalog/components/listing-route";
@@ -18,13 +19,13 @@ export const Route = createFileRoute("/_storefront/kategori/$slug")({
   pendingComponent: ListingPending,
   pendingMs: 100,
   loaderDeps: ({ search }) => loaderSearch(search),
-  loader: async ({ context, params, deps }) => {
+  loader: async ({ context, params, deps, location }) => {
     // The Category first: a hidden or unknown one is a 404 before any listing request.
     const category: CategoryPage = await context.queryClient.query(categoryPageQuery(params.slug));
     let seed: SeedPages | null = null;
     try {
       const pages = await Promise.all(
-        loaderPageNumbers(deps.page).map((page) =>
+        loaderPageNumbers(locationPage(location.search)).map((page) =>
           context.queryClient.query(productsPageQuery(deps, { category: params.slug, page })),
         ),
       );
