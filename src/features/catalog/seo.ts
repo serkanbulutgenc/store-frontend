@@ -2,7 +2,7 @@ import type { PublicSettings } from "@/features/basket/queries";
 import { ratingSummary } from "@/features/reviews/format";
 import type { BrowseSearch } from "./browse-search";
 import { descriptionExcerpt } from "./description-excerpt";
-import type { CategoryNode, ProductDetail } from "./queries";
+import type { CategoryPage, ProductDetail } from "./queries";
 
 export const STORE_NAME = "Auraa Giyim";
 const DESCRIPTION_LENGTH = 155;
@@ -103,17 +103,11 @@ export function breadcrumbJsonLd(
   };
 }
 
-/** Root-to-leaf path to a category slug, or [] when it is not in the tree. */
+/** Root-to-leaf path to a Category, at any depth. The menu tree stops short of the deepest. */
 export function categoryTrail(
-  tree: CategoryNode[],
-  slug: string,
+  category: Pick<CategoryPage, "name" | "slug" | "breadcrumbs">,
 ): { name: string; slug: string }[] {
-  for (const top of tree) {
-    if (top.slug === slug) return [top];
-    const child = top.children.find((c) => c.slug === slug);
-    if (child) return [top, child];
-  }
-  return [];
+  return [...category.breadcrumbs, { name: category.name, slug: category.slug }];
 }
 
 /** Store settings do not exist yet (ticket 20); until then the name is a constant. */
