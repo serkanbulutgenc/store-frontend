@@ -62,7 +62,7 @@ describe("first row of product cards", () => {
       <ProductListing
         search={search}
         categories={[]}
-        seed={{ key: listKey(search, undefined), pages: [page] }}
+        seed={{ key: listKey(search, undefined), from: 1, pages: [page] }}
         onSearchChange={() => {}}
       />,
     );
