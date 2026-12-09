@@ -95,6 +95,10 @@ export function toListQuery(s: BrowseSearch, opts: { category?: string; page: nu
   return q;
 }
 
+/** The page in a location's search, which the loader gets unvalidated (`loaderSearch` drops it from the deps). */
+export const locationPage = (search: unknown): number | undefined =>
+  browseSearchSchema.parse(search ?? {}).page;
+
 /** The pages `from` to `to`, `to` bounded so a URL cannot ask for millions of them. */
 export function pageRange(from: number, to: number): number[] {
   const last = Math.min(Math.max(to, from), MAX_PAGE_PARAM);
@@ -147,8 +151,10 @@ export const listKey = (s: BrowseSearch, category?: string): string =>
   JSON.stringify(toListQuery(s, { category, page: 1 }));
 
 /**
- * For `loaderDeps`. The server loads the page in the URL; in the browser a scroll bumps the
- * page and must not re-run the loader, which awaits no page there.
+ * For `loaderDeps`. The page is left out on the server too: the loader's key is part of the
+ * state the server hands the browser, so a key that differs there makes the browser run the
+ * loader again with no seed and render skeletons over the server's cards (React error 418).
+ * A scroll bumps the page and must not re-run the loader either, which awaits no page in the
+ * browser. The loader reads the page from the location (`location.search.page`).
  */
-export const loaderSearch = (s: BrowseSearch): BrowseSearch =>
-  typeof window === "undefined" ? s : { ...s, page: undefined };
+export const loaderSearch = (s: BrowseSearch): BrowseSearch => ({ ...s, page: undefined });
