@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HeartButton } from "@/features/favorites/components/heart-button";
 import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { StarsInline } from "@/features/reviews/components/stars";
-import { formatAverage } from "@/features/reviews/format";
+import { formatAverage, ratingSummary } from "@/features/reviews/format";
 import { reviewsQuery } from "@/features/reviews/queries";
 import { NotifyHint, NotifyMe } from "@/features/stock-alerts/components/notify-me";
 import { cn } from "@/lib/utils";
@@ -106,6 +106,7 @@ export function ProductPage({
   initial?: ProductSearch;
 }) {
   const pick = useVariantPick(product, initial);
+  const rating = ratingSummary(product);
   useEffect(() => recordViewed(product.slug), [product.slug]);
   const { colourId, sizes, size: activeSize, variant, needsSize, colourSoldOut } = pick;
   // The picked tab belongs to one Product: moving to another starts at the first tab.
@@ -164,13 +165,11 @@ export function ProductPage({
                 onClick={showReviews}
                 className="mt-1 inline-flex items-center gap-2 text-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
-                {product.rating_average !== null && product.rating_count > 0 ? (
+                {rating ? (
                   <>
-                    <StarsInline stars={Math.round(product.rating_average)} />
-                    <span className="font-medium">{formatAverage(product.rating_average)}</span>
-                    <span className="text-muted-foreground">
-                      · {product.rating_count} değerlendirme
-                    </span>
+                    <StarsInline stars={Math.round(rating.average)} />
+                    <span className="font-medium">{formatAverage(rating.average)}</span>
+                    <span className="text-muted-foreground">· {rating.count} değerlendirme</span>
                   </>
                 ) : (
                   <span className="text-muted-foreground">Henüz değerlendirme yok</span>
