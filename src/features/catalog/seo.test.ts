@@ -3,6 +3,7 @@ import {
   breadcrumbJsonLd,
   categoryTrail,
   collectionHead,
+  homeHead,
   isIndexableListing,
   jsonLdScript,
   listingCanonical,
@@ -196,14 +197,16 @@ describe("breadcrumbs", () => {
       { "@type": "ListItem", position: 2, name: "Tişört", item: `${ORIGIN}/urun/t` },
     ]);
   });
-  it("finds a category's trail in the tree", () => {
-    const tree = [
-      { name: "Giyim", slug: "giyim", children: [{ name: "Tişört", slug: "tisort" }] },
-      { name: "Ev", slug: "ev", children: [] },
-    ] as never;
-    expect(categoryTrail(tree, "tisort").map((c) => c.slug)).toEqual(["giyim", "tisort"]);
-    expect(categoryTrail(tree, "ev").map((c) => c.slug)).toEqual(["ev"]);
-    expect(categoryTrail(tree, "yok")).toEqual([]);
+  it.each([
+    ["third", ["kadin", "giyim"]],
+    ["fifth", ["kadin", "giyim", "ust-giyim", "tisort"]],
+  ])("runs from the root down to a %s-level Category", (_, above) => {
+    const trail = categoryTrail({
+      name: "Basic",
+      slug: "basic",
+      breadcrumbs: above.map((slug) => ({ name: slug, slug })),
+    });
+    expect(trail.map((c) => c.slug)).toEqual([...above, "basic"]);
   });
 });
 
@@ -361,5 +364,101 @@ describe("collectionHead", () => {
   it("has no social image without a cover image", () => {
     const head = collectionHead({ ...collection, image: null }, ORIGIN);
     expect(head.meta.some((m) => m.property === "og:image")).toBe(false);
+  });
+});
+
+const seller = {
+  name: "Aura Tekstil",
+  tax_number: "123",
+  address: "Çarşı Cd. 1, Kadıköy",
+  email: "destek@aura.example",
+  phone: "+90 216 000 00 00",
+  return_carrier: "Yurtiçi",
+  complaint_contact: "x",
+};
+type OrgLd = {
+  logo: string;
+  contactPoint: Record<string, unknown>;
+  address: unknown;
+  hasMerchantReturnPolicy: unknown;
+};
+const orgLd = (s = seller, returnsPath: string | null = "/iade-ve-cayma") =>
+  organizationJsonLd("Auraa Giyim", ORIGIN, { seller: s, returnsPath }) as unknown as OrgLd;
+
+describe("organizationJsonLd store details", () => {
+  it("has the logo as an absolute address", () => {
+    expect(orgLd().logo).toBe(`${ORIGIN}/auraa-logo.svg`);
+  });
+  it("has the contact details from Store settings", () => {
+    expect(orgLd().contactPoint).toEqual({
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: "+90 216 000 00 00",
+      email: "destek@aura.example",
+    });
+    expect(orgLd().address).toEqual({
+      "@type": "PostalAddress",
+      streetAddress: "Çarşı Cd. 1, Kadıköy",
+    });
+  });
+  it("leaves out a contact detail the Owner has not entered", () => {
+    const ld = orgLd({ ...seller, phone: "", address: "" });
+    expect(ld.contactPoint).toEqual(expect.not.objectContaining({ telephone: expect.anything() }));
+    expect(ld.contactPoint.email).toBe("destek@aura.example");
+    expect(ld).not.toHaveProperty("address");
+    expect(orgLd({ ...seller, phone: "", email: "" })).not.toHaveProperty("contactPoint");
+  });
+  it("points the return policy at the Required returns page and writes no period", () => {
+    const policy = orgLd().hasMerchantReturnPolicy;
+    expect(policy).toMatchObject({
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "TR",
+      merchantReturnLink: `${ORIGIN}/iade-ve-cayma`,
+    });
+    expect(JSON.stringify(policy)).not.toMatch(/Days|Window/i);
+  });
+  it("has no return policy when the returns page is not known", () => {
+    expect(orgLd(seller, null)).not.toHaveProperty("hasMerchantReturnPolicy");
+  });
+  it("sends no shipping details", () => {
+    expect(JSON.stringify(orgLd())).not.toMatch(/shipping/i);
+    expect(JSON.stringify(productJsonLd(product, ORIGIN))).not.toMatch(/shipping/i);
+  });
+});
+
+describe("homeHead store details", () => {
+  it("carries the Organization with the details it was given", () => {
+    const head = homeHead(ORIGIN, { seller, returnsPath: "/iade-ve-cayma" });
+    const ld = JSON.parse(String(head.scripts?.[0]?.children));
+    expect(ld.contactPoint.email).toBe("destek@aura.example");
+    expect(ld.hasMerchantReturnPolicy.merchantReturnLink).toBe(`${ORIGIN}/iade-ve-cayma`);
+  });
+  it("still renders when Store settings could not be loaded", () => {
+    const ld = JSON.parse(String(homeHead(ORIGIN).scripts?.[0]?.children));
+    expect(ld).toMatchObject({ "@type": "Organization", name: "Auraa Giyim" });
+    expect(ld).not.toHaveProperty("contactPoint");
+  });
+});
+
+describe("productJsonLd ratings", () => {
+  const rated = (average: number | null, count: number) =>
+    productJsonLd(
+      { ...(product as object), rating_average: average, rating_count: count } as never,
+      ORIGIN,
+    );
+  it("carries the average and count the product page shows", () => {
+    expect(rated(4.5, 12).aggregateRating).toEqual({
+      "@type": "AggregateRating",
+      ratingValue: 4.5,
+      ratingCount: 12,
+    });
+  });
+  it("carries a rating from star-only ratings too", () => {
+    expect(rated(5, 1).aggregateRating).toMatchObject({ ratingValue: 5, ratingCount: 1 });
+  });
+  it("carries none for a Product without ratings", () => {
+    expect(rated(null, 0)).not.toHaveProperty("aggregateRating");
+    expect(rated(4, 0)).not.toHaveProperty("aggregateRating");
+    expect(rated(null, 3)).not.toHaveProperty("aggregateRating");
   });
 });

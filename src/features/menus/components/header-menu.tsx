@@ -88,7 +88,12 @@ export function DesktopHeaderMenu({ items }: { items: MenuNode[] }) {
                 >
                   {item.label}
                 </NavigationMenu.Trigger>
-                <NavigationMenu.Content className="absolute inset-x-0 top-full z-20 max-h-[70vh] overflow-y-auto border-y border-border bg-card shadow-md">
+                {/* Mounted while closed so every link is in the server HTML for crawlers; a
+                    closed panel is display:none, so it is neither seen nor tabbed to. */}
+                <NavigationMenu.Content
+                  forceMount
+                  className="absolute inset-x-0 top-full z-20 max-h-[70vh] overflow-y-auto border-y border-border bg-card shadow-md data-[state=closed]:hidden"
+                >
                   <div className="mx-auto max-w-page px-4 py-6">
                     {menuLink(item).kind !== "heading" && (
                       <PanelAnchor

@@ -143,7 +143,7 @@ export const sizeGuideQuery = (slug: string) =>
  * The browser has no query cache at hydration, so without them its first render would be a
  * skeleton and would not match the server's HTML.
  */
-export type SeedPages = { key: string; pages: ProductPage[] };
+export type SeedPages = { key: string; from: number; pages: ProductPage[] };
 
 export const collectionPageQuery = (slug: string) =>
   queryOptions({

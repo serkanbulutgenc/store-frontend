@@ -23,9 +23,6 @@ export const SORT_LABELS: Record<Sort, string> = {
 /** Sanity bound for a hand-typed `?page=`; the listing also clamps to the last real page. */
 export const MAX_PAGE_PARAM = 500;
 
-/** The server renders (and the loader preloads) at most this many pages; the rest load on the client. */
-export const SSR_PAGES = 3;
-
 /** One value or a list, from a URL that may have been typed by hand. */
 const list = <T extends z.ZodType>(item: T) =>
   z
@@ -98,27 +95,36 @@ export function toListQuery(s: BrowseSearch, opts: { category?: string; page: nu
   return q;
 }
 
-/** `page=3` in the URL means pages 1 to 3 are on screen; `max` limits how many are listed. */
-export function pageNumbers(page: number | undefined, max = MAX_PAGE_PARAM): number[] {
-  const n = Math.min(Math.max(page ?? 1, 1), max);
-  return Array.from({ length: n }, (_, i) => i + 1);
+/** The pages `from` to `to`, `to` bounded so a URL cannot ask for millions of them. */
+export function pageRange(from: number, to: number): number[] {
+  const last = Math.min(Math.max(to, from), MAX_PAGE_PARAM);
+  return Array.from({ length: last - from + 1 }, (_, i) => from + i);
 }
 
-/** The pages the loader awaits: a deep `?page=30` only preloads the first few. */
-export const ssrPageNumbers = (page: number | undefined) => pageNumbers(page, SSR_PAGES);
+/** The page a loader awaits on the server: `?page=N` is page N alone, so a crawler gets any page. */
+export const ssrPageNumbers = (page: number | undefined) => [Math.max(page ?? 1, 1)];
 
-/**
- * The pages a loader awaits. The server preloads a few so the HTML is complete; the browser
- * awaits none, so a filter, sort or scroll shows skeleton cards instead of holding the old screen.
- */
+/** The browser awaits no page, so a filter, sort or scroll shows skeleton cards instead of holding the old screen. */
 export const loaderPageNumbers = (page: number | undefined) =>
   typeof window === "undefined" ? ssrPageNumbers(page) : [];
 
-/** For `loaderDeps`: a bump beyond the preloaded pages must not re-run the loader. */
-export const loaderSearch = (s: BrowseSearch): BrowseSearch => ({
-  ...s,
-  page: Math.min(s.page ?? 1, SSR_PAGES),
-});
+/** A page after the last one is a 404. Page 1 never is: an empty listing says so and stays a 200. */
+export function pastLastPage(p: { page: number; total: number; page_size: number }): boolean {
+  return p.page > 1 && (p.page - 1) * p.page_size >= p.total;
+}
+
+/**
+ * Where the list on screen starts. Opening `?page=N` shows page N alone; scrolling bumps the
+ * page in the URL and the list grows from the same start, so Back from a Product finds it
+ * again. The `runs` map lives in memory: a reload or a crawler starts at N. Another filter
+ * set, or a page before the start (the previous link), starts a new run.
+ */
+export function runStart(runs: Map<string, number>, key: string, page: number): number {
+  const start = runs.get(key);
+  if (start !== undefined && start <= page) return start;
+  runs.set(key, page);
+  return page;
+}
 
 /** Applies a filter change: the page resets and values equal to the default are removed. */
 export function withFilters(current: BrowseSearch, patch: Partial<BrowseSearch>): BrowseSearch {
@@ -139,3 +145,10 @@ export function toggleValue<T>(values: readonly T[] | undefined, value: T): T[] 
 /** Identifies the filter/sort set of a listing, whatever page of it is shown. */
 export const listKey = (s: BrowseSearch, category?: string): string =>
   JSON.stringify(toListQuery(s, { category, page: 1 }));
+
+/**
+ * For `loaderDeps`. The server loads the page in the URL; in the browser a scroll bumps the
+ * page and must not re-run the loader, which awaits no page there.
+ */
+export const loaderSearch = (s: BrowseSearch): BrowseSearch =>
+  typeof window === "undefined" ? s : { ...s, page: undefined };
