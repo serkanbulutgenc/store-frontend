@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   ChevronRight,
@@ -15,7 +14,7 @@ import { HeartButton } from "@/features/favorites/components/heart-button";
 import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { StarsInline } from "@/features/reviews/components/stars";
 import { formatAverage, ratingSummary } from "@/features/reviews/format";
-import { reviewsQuery } from "@/features/reviews/queries";
+import { useReviews } from "@/features/reviews/queries";
 import { NotifyHint, NotifyMe } from "@/features/stock-alerts/components/notify-me";
 import { cn } from "@/lib/utils";
 import { addLabel } from "../product-options";
@@ -44,7 +43,7 @@ function ProductTabs({
   tab: string;
   onTabChange: (tab: string) => void;
 }) {
-  const { data: reviews } = useQuery(reviewsQuery(product.slug, 1));
+  const reviews = useReviews(product.slug, 1);
   return (
     <Tabs id="yorumlar" value={tab} onValueChange={onTabChange} className="mt-12 scroll-mt-6">
       {/* Two columns on a phone, one full-width row from `md` up. */}

@@ -1,4 +1,11 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useHydrated } from "@tanstack/react-router";
 import { storeApi } from "@/lib/api/clients";
 import type { components } from "../../../api/specs/openapi-store";
 
@@ -19,6 +26,16 @@ export const reviewsQuery = (slug: string, page: number) =>
         })
       ).data as ReviewPage,
   });
+
+/**
+ * One page of a Product's reviews, or undefined until the browser has hydrated. The server never
+ * has them, and another component can fetch them before this one hydrates: a first render that
+ * shows them then differs from the server's HTML.
+ */
+export function useReviews(slug: string, page: number) {
+  const { data } = useQuery(reviewsQuery(slug, page));
+  return useHydrated() ? data : undefined;
+}
 
 export const myReviewQuery = (slug: string) =>
   queryOptions({

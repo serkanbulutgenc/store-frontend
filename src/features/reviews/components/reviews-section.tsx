@@ -13,8 +13,8 @@ import { BODY_MAX, reviewStatusLabel } from "../format";
 import {
   type MyReviewState,
   myReviewQuery,
-  reviewsQuery,
   useDeleteReview,
+  useReviews,
   useSaveReview,
 } from "../queries";
 import { convertShortcodes } from "../shortcodes";
@@ -177,7 +177,7 @@ function WriteReview({ slug, productId }: { slug: string; productId: number }) {
 
 export function ReviewsSection({ slug, productId }: { slug: string; productId: number }) {
   const [page, setPage] = useState(1);
-  const { data } = useQuery(reviewsQuery(slug, page));
+  const data = useReviews(slug, page);
   const pages = data ? Math.max(1, Math.ceil(data.count / data.page_size)) : 1;
   return (
     <section className="max-w-3xl space-y-4" aria-labelledby="reviews">
