@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   browseSearchSchema,
   listKey,
   loaderPageNumbers,
   loaderSearch,
+  pastLastPage,
 } from "@/features/catalog/browse-search";
 import { ListingPending, ListingRoute } from "@/features/catalog/components/listing-route";
 import { categoriesQuery, productsPageQuery, type SeedPages } from "@/features/catalog/queries";
@@ -21,7 +22,9 @@ export const Route = createFileRoute("/_storefront/ara")({
         context.queryClient.query(productsPageQuery(deps, { page })),
       ),
     ]);
-    const seed: SeedPages | null = pages.length ? { key: listKey(deps), pages } : null;
+    const [head] = pages;
+    if (head && pastLastPage(head)) throw notFound();
+    const seed: SeedPages | null = head ? { key: listKey(deps), from: head.page, pages } : null;
     return { categories, seed };
   },
   head: ({ match }) =>
