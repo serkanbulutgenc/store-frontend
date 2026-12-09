@@ -15,7 +15,7 @@ import {
 } from "../browse-search";
 import { type CategoryNode, productsPageQuery, type SeedPages } from "../queries";
 import { FilterPanel } from "./filter-panel";
-import { ProductGrid, ProductGridSkeleton } from "./product-card";
+import { FIRST_ROW, ProductGrid, ProductGridSkeleton } from "./product-card";
 
 /**
  * Category and search results with infinite scroll. `search.page = N` shows pages 1 to N, so
@@ -137,7 +137,7 @@ export function ProductListing({
         ) : items.length === 0 ? (
           <EmptyResults search={search} categories={categories} />
         ) : (
-          <ProductGrid products={items} />
+          <ProductGrid products={items} eagerCount={FIRST_ROW} />
         )}
         <p className="sr-only" aria-live="polite">
           {items.length} / {first.total} ürün gösteriliyor

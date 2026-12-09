@@ -1,5 +1,5 @@
 import type { CollectionPage as Collection } from "../queries";
-import { ProductGrid } from "./product-card";
+import { FIRST_ROW, ProductGrid } from "./product-card";
 import { ProductImage } from "./product-image";
 
 /** A published Collection: its copy and Products in the Owner's order. Sold-out Products
@@ -21,7 +21,7 @@ export function CollectionView({ collection }: { collection: Collection }) {
           {collection.description}
         </p>
       )}
-      <ProductGrid products={collection.items} dimSoldOut />
+      <ProductGrid products={collection.items} dimSoldOut eagerCount={FIRST_ROW} />
     </main>
   );
 }
