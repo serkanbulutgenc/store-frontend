@@ -221,8 +221,8 @@ const BLOCK_LINE = /^(?:\s|>|[-*+]\s|\d{1,9}[.)]\s)*:{2,}\p{L}/mu;
 export const hasContentBlock = (markdown: string) => BLOCK_LINE.test(markdown);
 
 /** Page text as plain words, for places that cannot show it formatted: SEO. */
-export function pageExcerpt(markdown: string): string {
-  return words(parser.parse(withoutBom(markdown)))
-    .replace(/\s+/g, " ")
-    .trim();
+export function pageExcerpt(markdown: string, { skipOpeningHeading = false } = {}): string {
+  const tree = parser.parse(withoutBom(markdown));
+  if (skipOpeningHeading && tree.children[0]?.type === "heading") tree.children.shift();
+  return words(tree).replace(/\s+/g, " ").trim();
 }
