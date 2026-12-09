@@ -1,4 +1,11 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useHydrated } from "@tanstack/react-router";
 import { storeApi } from "@/lib/api/clients";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "../../../api/specs/openapi-store";
@@ -23,6 +30,16 @@ export const accountQuery = queryOptions({
     }
   },
 });
+
+/**
+ * The signed-in Customer as a component's first render may show it. Until the browser has
+ * hydrated it is still pending: the server never knows the Customer, and another component can
+ * have fetched them first, so a first render that already shows them differs from the server's HTML.
+ */
+export function useAccount() {
+  const { data, isPending } = useQuery(accountQuery);
+  return useHydrated() ? { data, isPending } : { data: undefined, isPending: true };
+}
 
 export const addressesQuery = queryOptions({
   queryKey: [...ACCOUNT_KEY, "addresses"],

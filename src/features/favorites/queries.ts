@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { toast } from "sonner";
-import { ACCOUNT_KEY, accountQuery } from "@/features/account/queries";
+import { ACCOUNT_KEY, useAccount } from "@/features/account/queries";
 import type { ProductCard } from "@/features/catalog/queries";
 import { storeApi } from "@/lib/api/clients";
 
@@ -14,7 +14,7 @@ export const favoritesQuery = queryOptions({
 
 /** The signed-in Shopper's hearted Product ids (at most 200); empty for a guest. */
 export function useFavoriteIds() {
-  const { data: account, isPending: accountPending } = useQuery(accountQuery);
+  const { data: account, isPending: accountPending } = useAccount();
   const { data, isSuccess } = useQuery({ ...favoritesQuery, enabled: Boolean(account) });
   const ids = useMemo(() => new Set((data ?? []).map((p) => p.id)), [data]);
   // `ready` is false while we cannot yet tell a guest from a Shopper whose hearts are loading.

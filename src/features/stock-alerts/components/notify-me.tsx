@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { accountQuery } from "@/features/account/queries";
+import { useAccount } from "@/features/account/queries";
 import { settingsQuery } from "@/features/basket/queries";
 import { RequiredPageLink } from "@/features/static-pages/components/required-page-link";
 import { subscribeProblem } from "../messages";
@@ -31,7 +31,7 @@ export function NotifyHint() {
 
 function NotifyForm({ productSlug, variantId }: { productSlug: string; variantId: number }) {
   const id = useId();
-  const { data: account } = useQuery(accountQuery);
+  const { data: account } = useAccount();
   const subscribe = useSubscribeStockAlert(productSlug);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
