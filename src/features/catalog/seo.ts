@@ -1,3 +1,5 @@
+import type { PublicSettings } from "@/features/basket/queries";
+import { ratingSummary } from "@/features/reviews/format";
 import type { BrowseSearch } from "./browse-search";
 import { descriptionExcerpt } from "./description-excerpt";
 import type { CategoryNode, ProductDetail } from "./queries";
@@ -42,6 +44,7 @@ export function productJsonLd(product: ProductDetail, origin: string): Record<st
   const images = (product.photos.length ? product.photos : product.image ? [product.image] : [])
     .map((p) => largestUrl(p, origin))
     .filter((u): u is string => Boolean(u));
+  const rating = ratingSummary(product);
   return {
     "@context": "https://schema.org",
     "@type": "ProductGroup",
@@ -51,6 +54,15 @@ export function productJsonLd(product: ProductDetail, origin: string): Record<st
     variesBy: ["https://schema.org/color", "https://schema.org/size"],
     ...(images.length ? { image: images } : {}),
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand.name } } : {}),
+    ...(rating
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: rating.average,
+            ratingCount: rating.count,
+          },
+        }
+      : {}),
     hasVariant: product.variants.map((v) => {
       const own = variantImages([...product.photos], v.colour.id, origin);
       const url = absoluteUrl(origin, v.path);
@@ -105,8 +117,40 @@ export function categoryTrail(
 }
 
 /** Store settings do not exist yet (ticket 20); until then the name is a constant. */
-export function organizationJsonLd(name: string, origin: string): Record<string, unknown> {
-  return { "@context": "https://schema.org", "@type": "Organization", name, url: origin };
+export function organizationJsonLd(
+  name: string,
+  origin: string,
+  details: { seller?: PublicSettings["seller"]; returnsPath?: string | null } = {},
+): Record<string, unknown> {
+  const { seller, returnsPath } = details;
+  const contact = {
+    ...(seller?.phone ? { telephone: seller.phone } : {}),
+    ...(seller?.email ? { email: seller.email } : {}),
+  };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name,
+    url: origin,
+    logo: absoluteUrl(origin, "/auraa-logo.svg"),
+    ...(Object.keys(contact).length
+      ? { contactPoint: { "@type": "ContactPoint", contactType: "customer service", ...contact } }
+      : {}),
+    ...(seller?.address
+      ? { address: { "@type": "PostalAddress", streetAddress: seller.address } }
+      : {}),
+    // The return period is the Owner's text on the Required returns page, never written here.
+    ...(returnsPath
+      ? {
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "TR",
+            returnPolicyCategory: "https://schema.org/MerchantReturnUnspecified",
+            merchantReturnLink: absoluteUrl(origin, returnsPath),
+          },
+        }
+      : {}),
+  };
 }
 
 /** Plain and paged category views are indexable; anything filtered, sorted or searched is not. */
@@ -274,7 +318,10 @@ export function collectionHead(
   };
 }
 
-export function homeHead(origin: string): HeadResult {
+export function homeHead(
+  origin: string,
+  details?: { seller?: PublicSettings["seller"]; returnsPath?: string | null },
+): HeadResult {
   const description = `${STORE_NAME}: yeni gelen ürünler ve kategoriler.`;
   return {
     meta: [
@@ -283,6 +330,6 @@ export function homeHead(origin: string): HeadResult {
       ...openGraph({ title: STORE_NAME, description, url: origin, type: "website" }),
     ],
     links: [{ rel: "canonical", href: origin }],
-    scripts: [jsonLdScript(organizationJsonLd(STORE_NAME, origin))],
+    scripts: [jsonLdScript(organizationJsonLd(STORE_NAME, origin, details))],
   };
 }
