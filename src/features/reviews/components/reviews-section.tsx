@@ -6,15 +6,15 @@ import { toast } from "sonner";
 import { MarkdownText } from "@/components/markdown-text";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { accountQuery } from "@/features/account/queries";
+import { useAccount } from "@/features/account/queries";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { BODY_MAX, reviewStatusLabel } from "../format";
 import {
   type MyReviewState,
   myReviewQuery,
-  reviewsQuery,
   useDeleteReview,
+  useReviews,
   useSaveReview,
 } from "../queries";
 import { convertShortcodes } from "../shortcodes";
@@ -142,7 +142,7 @@ function ReviewForm({
 
 function WriteReview({ slug, productId }: { slug: string; productId: number }) {
   const router = useRouter();
-  const { data: account, isPending } = useQuery(accountQuery);
+  const { data: account, isPending } = useAccount();
   const { data: state, isError } = useQuery({ ...myReviewQuery(slug), enabled: Boolean(account) });
   if (isPending) return null;
   if (!account)
@@ -177,7 +177,7 @@ function WriteReview({ slug, productId }: { slug: string; productId: number }) {
 
 export function ReviewsSection({ slug, productId }: { slug: string; productId: number }) {
   const [page, setPage] = useState(1);
-  const { data } = useQuery(reviewsQuery(slug, page));
+  const data = useReviews(slug, page);
   const pages = data ? Math.max(1, Math.ceil(data.count / data.page_size)) : 1;
   return (
     <section className="max-w-3xl space-y-4" aria-labelledby="reviews">

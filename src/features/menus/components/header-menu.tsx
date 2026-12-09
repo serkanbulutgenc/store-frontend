@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, ImageIcon, Menu } from "lucide-react";
 import { NavigationMenu } from "radix-ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Sheet,
   SheetContent,
@@ -67,6 +67,12 @@ function PanelAnchor({
 /** Desktop (lg and up): top-level items in a bar; each with children opens a panel of cards
  * (image and label) with their own children listed beneath. */
 export function DesktopHeaderMenu({ items }: { items: MenuNode[] }) {
+  // Panels are mounted while closed only for the server HTML and the render that hydrates it,
+  // so every link is there for crawlers. Left mounted, each closed panel is a Radix dismiss
+  // layer, a press inside the open panel counts as outside the others, and the panel closes on
+  // mouse-down, before the click lands.
+  const [crawlable, setCrawlable] = useState(true);
+  useEffect(() => setCrawlable(false), []);
   return (
     <NavigationMenu.Root
       aria-label="Kategoriler"
@@ -88,7 +94,11 @@ export function DesktopHeaderMenu({ items }: { items: MenuNode[] }) {
                 >
                   {item.label}
                 </NavigationMenu.Trigger>
-                <NavigationMenu.Content className="absolute inset-x-0 top-full z-20 max-h-[70vh] overflow-y-auto border-y border-border bg-card shadow-md">
+                {/* A closed panel is display:none, so it is neither seen nor tabbed to. */}
+                <NavigationMenu.Content
+                  forceMount={crawlable || undefined}
+                  className="absolute inset-x-0 top-full z-20 max-h-[70vh] overflow-y-auto border-y border-border bg-card shadow-md data-[state=closed]:hidden"
+                >
                   <div className="mx-auto max-w-page px-4 py-6">
                     {menuLink(item).kind !== "heading" && (
                       <PanelAnchor

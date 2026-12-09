@@ -87,6 +87,7 @@ describe("Google feed screen", () => {
           "no_description",
           "no_gender",
           "no_age_group",
+          "zero_price",
         ],
         flags: [],
       },
@@ -100,6 +101,7 @@ describe("Google feed screen", () => {
       "Açıklama yok",
       "Cinsiyet yok",
       "Yaş grubu yok",
+      "Fiyat sıfır",
     ])
       expect(elbise.getByText(reason)).toBeTruthy();
     expect(elbise.getByRole("link", { name: "Elbise" }).getAttribute("href")).toBe(
@@ -115,6 +117,8 @@ describe("Google feed screen", () => {
         left_out: false,
         reasons: [],
         flags: [
+          { code: "zero_price", skus: ["ETK-5"] },
+          { code: "missing_barcode", skus: ["ETK-4"] },
           { code: "invalid_barcode", skus: ["ETK-1", "ETK-2"] },
           { code: "barcode_not_sent", skus: ["ETK-3"] },
           { code: "small_image", skus: [] },
@@ -123,6 +127,8 @@ describe("Google feed screen", () => {
     ]);
     const etek = row("Etek");
     expect(etek.getByText("Akışta, uyarı var")).toBeTruthy();
+    expect(etek.getByText("Fiyat sıfır, akışa girmedi: ETK-5")).toBeTruthy();
+    expect(etek.getByText("Barkod yok: ETK-4")).toBeTruthy();
     expect(etek.getByText("Geçerli GTIN değil: ETK-1, ETK-2")).toBeTruthy();
     expect(etek.getByText("Barkod Google'a gönderilmiyor: ETK-3")).toBeTruthy();
     expect(etek.getByText("Fotoğraf 500 pikselden küçük")).toBeTruthy();

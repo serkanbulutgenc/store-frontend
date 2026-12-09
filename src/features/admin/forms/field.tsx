@@ -45,13 +45,21 @@ export function Field({
   );
 }
 
+/** What `SwitchField` reads from a form field. */
+type SwitchBinding = {
+  name: string;
+  state: { value: unknown; meta: { errors: unknown[] } };
+  handleChange: (on: boolean) => void;
+  handleBlur: () => void;
+};
+
 /** A boolean setting as a labelled checkbox; the hint stays visible because it is a warning. */
 export function SwitchField({
   field,
   label,
   hint,
 }: {
-  field: AnyFieldApi;
+  field: SwitchBinding;
   label: string;
   hint?: string;
 }) {

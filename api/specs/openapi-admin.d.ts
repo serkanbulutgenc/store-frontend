@@ -4538,6 +4538,16 @@ export interface components {
             /** Tripped */
             tripped: boolean;
         };
+        /** BrandIn */
+        BrandIn: {
+            /** Name */
+            name: string;
+            /**
+             * Own Brand
+             * @default false
+             */
+            own_brand: boolean;
+        };
         /** BrandOut */
         BrandOut: {
             /** Id */
@@ -4552,6 +4562,15 @@ export interface components {
             menu_item_count: number;
             /** Name */
             name: string;
+            /** Own Brand */
+            own_brand: boolean;
+        };
+        /** BrandPatch */
+        BrandPatch: {
+            /** Name */
+            name?: string | null;
+            /** Own Brand */
+            own_brand?: boolean | null;
         };
         /** BulkColourActiveIn */
         BulkColourActiveIn: {
@@ -6405,16 +6424,6 @@ export interface components {
             code: string;
             /** Title */
             title: string;
-        };
-        /** NameIn */
-        NameIn: {
-            /** Name */
-            name: string;
-        };
-        /** NamePatch */
-        NamePatch: {
-            /** Name */
-            name?: string | null;
         };
         /** NamedOut */
         NamedOut: {
@@ -9669,7 +9678,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NameIn"];
+                "application/json": components["schemas"]["BrandIn"];
             };
         };
         responses: {
@@ -9679,7 +9688,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NamedOut"];
+                    "application/json": components["schemas"]["BrandOut"];
                 };
             };
         };
@@ -9739,7 +9748,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NamePatch"];
+                "application/json": components["schemas"]["BrandPatch"];
             };
         };
         responses: {
@@ -9749,7 +9758,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NamedOut"];
+                    "application/json": components["schemas"]["BrandOut"];
                 };
             };
         };

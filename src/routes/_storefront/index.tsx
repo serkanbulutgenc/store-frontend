@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import type { PublicSettings } from "@/features/basket/queries";
 import { homeHead } from "@/features/catalog/seo";
 import { HomepageSections } from "@/features/homepage/components/homepage-sections";
 import { PreviewBanner } from "@/features/homepage/components/preview-banner";
@@ -18,8 +19,12 @@ export const Route = createFileRoute("/_storefront/")({
     }
     return { sections: await context.queryClient.query(homepageQuery), preview: false };
   },
-  head: ({ match, loaderData }) => {
-    const head = homeHead(match.context.siteOrigin);
+  head: ({ match, matches, loaderData }) => {
+    // The layout's loader has the Store settings and the returns page address.
+    const layout = (matches as { routeId: string; loaderData?: unknown }[]).find(
+      (m) => m.routeId === "/_storefront",
+    )?.loaderData as { seller?: PublicSettings["seller"]; returnsPath?: string | null } | undefined;
+    const head = homeHead(match.context.siteOrigin, layout);
     return loaderData?.preview
       ? { ...head, meta: [...(head.meta ?? []), { name: "robots", content: "noindex, nofollow" }] }
       : head;

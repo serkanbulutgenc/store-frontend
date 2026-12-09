@@ -8,20 +8,26 @@ import {
   type BrowseSearch,
   effectiveSort,
   listKey,
-  pageNumbers,
+  pageRange,
+  runStart,
   SORT_LABELS,
   type Sort,
   withFilters,
 } from "../browse-search";
 import { type CategoryNode, productsPageQuery, type SeedPages } from "../queries";
 import { FilterPanel } from "./filter-panel";
-import { ProductGrid, ProductGridSkeleton } from "./product-card";
+import { FIRST_ROW, ProductGrid, ProductGridSkeleton } from "./product-card";
+
+/** Where each list on screen started, per filter set; see `runStart`. Browser only. */
+const runs = new Map<string, number>();
 
 /**
- * Category and search results with infinite scroll. `search.page = N` shows pages 1 to N, so
- * the state survives reload and back. Scrolling near the end bumps N in the URL (replacing
- * the history entry, so Back leaves the list). The "Daha fazla göster" link is the same bump
- * as a real `rel="next"` anchor: crawlers, keyboards and no-JS readers can follow it.
+ * Category and search results with infinite scroll. Opening `?page=N` shows page N alone, with
+ * `rel="prev"` and `rel="next"` anchors, so every page has its own address. Scrolling near the
+ * end bumps N in the URL (replacing the history entry, so Back leaves the list) and the list
+ * grows from the page it started on; Back from a Product finds it again. The "Daha fazla
+ * göster" link is the same bump as a real anchor: crawlers, keyboards and no-JS readers can
+ * follow it.
  */
 export function ProductListing({
   search,
@@ -41,20 +47,25 @@ export function ProductListing({
   // shows skeleton cards until the new page 1 lands.
   // `seed` holds the pages the server rendered, so hydration shows the same HTML; it only
   // applies to the filter set it was loaded for.
-  const seeded = seed && seed.key === listKey(search, category) ? seed.pages : undefined;
+  const key = listKey(search, category);
+  const page = search.page ?? 1;
+  // The server's list is memory-free: it is never shared between requests.
+  const from = typeof window === "undefined" ? page : runStart(runs, key, page);
+  const seeded = seed && seed.key === key ? seed : undefined;
+  const seededPage = (p: number) => seeded?.pages[p - seeded.from];
   const query = useQuery({
-    ...productsPageQuery(search, { category, page: 1 }),
-    initialData: seeded?.[0],
+    ...productsPageQuery(search, { category, page: from }),
+    initialData: seededPage(from),
   });
   if (query.isError) throw query.error;
   const loading = query.data === undefined || query.isPlaceholderData;
   const first = query.data;
   const lastPage = first && !loading ? Math.max(Math.ceil(first.total / first.page_size), 1) : 1;
-  const pages = pageNumbers(search.page).filter((p) => p <= lastPage);
+  const pages = pageRange(from, page).filter((p) => p <= Math.max(lastPage, from));
   const more = useQueries({
-    queries: pages.slice(1).map((page, i) => ({
-      ...productsPageQuery(search, { category, page }),
-      initialData: seeded?.[i + 1],
+    queries: pages.slice(1).map((p) => ({
+      ...productsPageQuery(search, { category, page: p }),
+      initialData: seededPage(p),
     })),
   });
   // Only the unbroken run of loaded pages is shown, so a slow page 3 never leaves a gap.
@@ -64,14 +75,15 @@ export function ProductListing({
     loaded.push(r.data);
   }
   const items = loaded.flatMap((p) => p.items);
-  const hasMore = !loading && loaded.length < lastPage;
+  const hasMore = !loading && from + loaded.length - 1 < lastPage;
   const failed = more.find((r) => r.isError);
   const fetching = more.some((r) => r.isFetching);
   const sort = effectiveSort(search);
   const sorts: Sort[] = search.q
     ? ["relevance", "newest", "price_asc", "price_desc", "name_asc", "rating_desc"]
     : ["newest", "price_asc", "price_desc", "name_asc", "rating_desc"];
-  const nextPage = loaded.length + 1;
+  const nextPage = from + loaded.length;
+  const shownFrom = (from - 1) * (first?.page_size ?? 0) + 1;
   const loadNext = () =>
     onSearchChange({ ...search, page: nextPage }, { keepScroll: true, replace: true });
 
@@ -132,15 +144,29 @@ export function ProductListing({
             </Select>
           </div>
         </div>
+        {from > 1 && !loading && (
+          <p className="mb-4 text-center">
+            <Button variant="outline" asChild>
+              <Link
+                to="."
+                // Shared by two routes, so the router cannot type the search against one of them.
+                search={{ ...search, page: from > 2 ? from - 1 : undefined } as never}
+                rel="prev"
+              >
+                Önceki sayfa
+              </Link>
+            </Button>
+          </p>
+        )}
         {loading ? (
           <ProductGridSkeleton count={PAGE_SKELETONS} />
         ) : items.length === 0 ? (
           <EmptyResults search={search} categories={categories} />
         ) : (
-          <ProductGrid products={items} />
+          <ProductGrid products={items} eagerCount={FIRST_ROW} />
         )}
         <p className="sr-only" aria-live="polite">
-          {items.length} / {first.total} ürün gösteriliyor
+          {shownFrom}-{shownFrom + items.length - 1} / {first.total} ürün gösteriliyor
         </p>
         {fetching && <ProductGridSkeleton className="mt-6" />}
         {hasMore && (

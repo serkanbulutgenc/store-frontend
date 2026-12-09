@@ -1,9 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   browseSearchSchema,
   listKey,
   loaderPageNumbers,
   loaderSearch,
+  locationPage,
+  pastLastPage,
 } from "@/features/catalog/browse-search";
 import { ListingPending, ListingRoute } from "@/features/catalog/components/listing-route";
 import { categoriesQuery, productsPageQuery, type SeedPages } from "@/features/catalog/queries";
@@ -14,14 +16,16 @@ export const Route = createFileRoute("/_storefront/ara")({
   pendingComponent: ListingPending,
   pendingMs: 100,
   loaderDeps: ({ search }) => loaderSearch(search),
-  loader: async ({ context, deps }) => {
+  loader: async ({ context, deps, location }) => {
     const [categories, ...pages] = await Promise.all([
       context.queryClient.query(categoriesQuery),
-      ...loaderPageNumbers(deps.page).map((page) =>
+      ...loaderPageNumbers(locationPage(location.search)).map((page) =>
         context.queryClient.query(productsPageQuery(deps, { page })),
       ),
     ]);
-    const seed: SeedPages | null = pages.length ? { key: listKey(deps), pages } : null;
+    const [head] = pages;
+    if (head && pastLastPage(head)) throw notFound();
+    const seed: SeedPages | null = head ? { key: listKey(deps), from: head.page, pages } : null;
     return { categories, seed };
   },
   head: ({ match }) =>

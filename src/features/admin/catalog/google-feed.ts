@@ -7,9 +7,12 @@ const REASONS: Record<string, string> = {
   no_description: "Açıklama yok",
   no_gender: "Cinsiyet yok",
   no_age_group: "Yaş grubu yok",
+  zero_price: "Fiyat sıfır",
 };
 
 const FLAGS: Record<string, string> = {
+  zero_price: "Fiyat sıfır, akışa girmedi",
+  missing_barcode: "Barkod yok",
   invalid_barcode: "Geçerli GTIN değil",
   barcode_not_sent: "Barkod Google'a gönderilmiyor",
   small_image: "Fotoğraf 500 pikselden küçük",

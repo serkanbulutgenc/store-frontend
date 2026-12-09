@@ -87,11 +87,14 @@ export function ProductCard({
   dimSoldOut,
   className,
   badge,
+  eager,
 }: {
   product: Card;
   dimSoldOut?: boolean;
   className?: string;
   badge?: ReactNode;
+  /** The photo loads at once: for a card in the first row, which is on screen at load. */
+  eager?: boolean;
 }) {
   // The cell stretches to its row; the card fills it, so cards side by side are equally tall.
   return (
@@ -109,6 +112,7 @@ export function ProductCard({
             <ProductImage
               image={product.image}
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+              eager={eager}
               className="transition-transform group-hover:scale-[1.02]"
             />
             {product.sold_out && (
@@ -169,11 +173,24 @@ export function ProductGridSkeleton({
   );
 }
 
-export function ProductGrid({ products, dimSoldOut }: { products: Card[]; dimSoldOut?: boolean }) {
+/** The widest row of the grid (`lg:grid-cols-4`): a page's first row, whatever the breakpoint. */
+export const FIRST_ROW = 4;
+
+/** `eagerCount` loads that many photos at once; a page whose grid starts on screen passes
+ * `FIRST_ROW`. Carousels and the rest stay lazy. */
+export function ProductGrid({
+  products,
+  dimSoldOut,
+  eagerCount = 0,
+}: {
+  products: Card[];
+  dimSoldOut?: boolean;
+  eagerCount?: number;
+}) {
   return (
     <ul className={GRID}>
-      {products.map((p) => (
-        <ProductCard key={p.id} product={p} dimSoldOut={dimSoldOut} />
+      {products.map((p, i) => (
+        <ProductCard key={p.id} product={p} dimSoldOut={dimSoldOut} eager={i < eagerCount} />
       ))}
     </ul>
   );

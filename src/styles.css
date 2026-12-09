@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Self-hosted: Vite bundles the font files, so the shop never asks Google Fonts. */
+@import "@fontsource-variable/dm-sans/index.css";
+@import "@fontsource-variable/bodoni-moda/opsz.css";
 
 /* Semantic tokens are resolved per layout branch via [data-theme]. */
 @theme inline {
@@ -28,7 +31,7 @@
   --color-sale-soft: var(--sale-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
-  --font-display: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --font-display: "Bodoni Moda Variable", Georgia, "Times New Roman", serif;
   --radius-md: var(--radius);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -66,8 +69,8 @@
   --success: #2d6a3e;
   --success-soft: #dcebdf;
   --line-strong: #78837f;
-  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --font-body: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bodoni Moda Variable", Georgia, "Times New Roman", serif;
   font-family: var(--font-body);
   font-size: 16px;
 }

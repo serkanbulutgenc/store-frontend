@@ -5,6 +5,8 @@ import {
   listKey,
   loaderPageNumbers,
   loaderSearch,
+  locationPage,
+  pastLastPage,
 } from "@/features/catalog/browse-search";
 import { ListingPending, ListingRoute } from "@/features/catalog/components/listing-route";
 import type { CategoryPage, SeedPages } from "@/features/catalog/queries";
@@ -17,28 +19,32 @@ export const Route = createFileRoute("/_storefront/kategori/$slug")({
   pendingComponent: ListingPending,
   pendingMs: 100,
   loaderDeps: ({ search }) => loaderSearch(search),
-  loader: async ({ context, params, deps }) => {
+  loader: async ({ context, params, deps, location }) => {
     // The Category first: a hidden or unknown one is a 404 before any listing request.
     const category: CategoryPage = await context.queryClient.query(categoryPageQuery(params.slug));
     let seed: SeedPages | null = null;
     try {
       const pages = await Promise.all(
-        loaderPageNumbers(deps.page).map((page) =>
+        loaderPageNumbers(locationPage(location.search)).map((page) =>
           context.queryClient.query(productsPageQuery(deps, { category: params.slug, page })),
         ),
       );
-      if (pages.length) seed = { key: listKey(deps, params.slug), pages };
+      const [head] = pages;
+      if (head) {
+        // The API answers an empty 200 past the end; the Shopper and the crawler get a 404.
+        if (pastLastPage(head)) throw notFound();
+        seed = { key: listKey(deps, params.slug), from: head.page, pages };
+      }
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) throw notFound();
       throw e;
     }
     const categories = await context.queryClient.query(categoriesQuery);
-    const trail = categoryTrail(categories, params.slug);
     const banners = await context.queryClient
       .query(bannersQuery(params.slug))
       .then((b) => b.category_top)
       .catch(() => []);
-    return { categories, trail, category, title: category.name, seed, banners };
+    return { categories, category, title: category.name, seed, banners };
   },
   head: ({ loaderData, match, params }) =>
     loaderData
@@ -48,7 +54,7 @@ export const Route = createFileRoute("/_storefront/kategori/$slug")({
           search: match.search,
           kind: "category",
           origin: match.context.siteOrigin,
-          trail: loaderData.trail,
+          trail: categoryTrail(loaderData.category),
           seoTitle: loaderData.category.seo_title,
           seoDescription: loaderData.category.seo_description,
         })
