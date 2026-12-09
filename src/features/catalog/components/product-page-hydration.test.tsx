@@ -11,6 +11,7 @@ import { act } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { accountQuery } from "@/features/account/queries";
 import { reviewsQuery } from "@/features/reviews/queries";
 import type { ProductDetail } from "../queries";
 import { ProductPage } from "./product-page";
@@ -64,8 +65,9 @@ const page = (client: QueryClient) => (
 );
 
 describe("Product page hydration", () => {
-  it("matches the server's HTML when the reviews arrive before the tabs hydrate", async () => {
-    // The server has no reviews. In the browser another component can have fetched them first.
+  it("matches the server's HTML when the browser already holds the reviews and the account", async () => {
+    // The server knows neither. In the browser another component (the header, say) can have
+    // fetched them before this page hydrates.
     const html = renderToString(page(new QueryClient()));
     const warm = new QueryClient();
     warm.setQueryData(reviewsQuery("elbise", 1).queryKey, {
@@ -75,6 +77,8 @@ describe("Product page hydration", () => {
       average: 4.5,
       items: [],
     });
+
+    warm.setQueryData(accountQuery.queryKey, null);
 
     const box = document.createElement("div");
     box.innerHTML = html;
