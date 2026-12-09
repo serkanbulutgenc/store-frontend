@@ -16,7 +16,7 @@ import {
 } from "../browse-search";
 import { type CategoryNode, productsPageQuery, type SeedPages } from "../queries";
 import { FilterPanel } from "./filter-panel";
-import { ProductGrid, ProductGridSkeleton } from "./product-card";
+import { FIRST_ROW, ProductGrid, ProductGridSkeleton } from "./product-card";
 
 /** Where each list on screen started, per filter set; see `runStart`. Browser only. */
 const runs = new Map<string, number>();
@@ -163,7 +163,7 @@ export function ProductListing({
         ) : items.length === 0 ? (
           <EmptyResults search={search} categories={categories} />
         ) : (
-          <ProductGrid products={items} />
+          <ProductGrid products={items} eagerCount={FIRST_ROW} />
         )}
         <p className="sr-only" aria-live="polite">
           {shownFrom}-{shownFrom + items.length - 1} / {first.total} ürün gösteriliyor

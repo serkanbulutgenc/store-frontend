@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ProductGrid } from "@/features/catalog/components/product-card";
+import { FIRST_ROW, ProductGrid } from "@/features/catalog/components/product-card";
 import { ProductImage } from "@/features/catalog/components/product-image";
 import { Markdown } from "@/features/static-pages/markdown";
 import { formatDate } from "@/lib/format";
@@ -81,7 +81,9 @@ export function CampaignPageView({ page }: { page: CampaignPage }) {
           <Markdown kind="campaign" source={page.description} />
         </div>
       )}
-      {page.items.length > 0 && <ProductGrid products={page.items} dimSoldOut />}
+      {page.items.length > 0 && (
+        <ProductGrid products={page.items} dimSoldOut eagerCount={FIRST_ROW} />
+      )}
     </main>
   );
 }
