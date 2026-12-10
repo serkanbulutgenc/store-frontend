@@ -24,6 +24,7 @@ import { Route as StorefrontSiparisOnayiRouteImport } from './routes/_storefront
 import { Route as StorefrontSiparisTakipRouteImport } from './routes/_storefront/siparis-takip'
 import { Route as AdminAppRouteRouteImport } from './routes/admin/_app/route'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminSetupPrototypeRouteImport } from './routes/admin/setup-prototype'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as FeedsGoogleDotxmlRouteImport } from './routes/feeds/google[.]xml'
 import { Route as StorefrontCustomerHesapRouteRouteImport } from './routes/_storefront/_customer/hesap/route'
@@ -172,6 +173,11 @@ const AdminAppRouteRoute = AdminAppRouteRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminSetupPrototypeRoute = AdminSetupPrototypeRouteImport.update({
+  id: '/setup-prototype',
+  path: '/setup-prototype',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
@@ -606,6 +612,7 @@ export interface FileRoutesByFullPath {
   '/siparis-onayi': typeof StorefrontSiparisOnayiRoute
   '/siparis-takip': typeof StorefrontSiparisTakipRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/setup-prototype': typeof AdminSetupPrototypeRoute
   '/api/$': typeof ApiSplatRoute
   '/feeds/google.xml': typeof FeedsGoogleDotxmlRoute
   '/hesap': typeof StorefrontCustomerHesapRouteRouteWithChildren
@@ -697,6 +704,7 @@ export interface FileRoutesByTo {
   '/siparis-onayi': typeof StorefrontSiparisOnayiRoute
   '/siparis-takip': typeof StorefrontSiparisTakipRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/setup-prototype': typeof AdminSetupPrototypeRoute
   '/api/$': typeof ApiSplatRoute
   '/feeds/google.xml': typeof FeedsGoogleDotxmlRoute
   '/collections/$slug': typeof StorefrontCollectionsSlugRoute
@@ -789,6 +797,7 @@ export interface FileRoutesById {
   '/_storefront/siparis-onayi': typeof StorefrontSiparisOnayiRoute
   '/_storefront/siparis-takip': typeof StorefrontSiparisTakipRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/setup-prototype': typeof AdminSetupPrototypeRoute
   '/api/$': typeof ApiSplatRoute
   '/feeds/google.xml': typeof FeedsGoogleDotxmlRoute
   '/_storefront/': typeof StorefrontIndexRoute
@@ -883,6 +892,7 @@ export interface FileRouteTypes {
     | '/siparis-onayi'
     | '/siparis-takip'
     | '/admin/login'
+    | '/admin/setup-prototype'
     | '/api/$'
     | '/feeds/google.xml'
     | '/hesap'
@@ -974,6 +984,7 @@ export interface FileRouteTypes {
     | '/siparis-onayi'
     | '/siparis-takip'
     | '/admin/login'
+    | '/admin/setup-prototype'
     | '/api/$'
     | '/feeds/google.xml'
     | '/collections/$slug'
@@ -1065,6 +1076,7 @@ export interface FileRouteTypes {
     | '/_storefront/siparis-onayi'
     | '/_storefront/siparis-takip'
     | '/admin/login'
+    | '/admin/setup-prototype'
     | '/api/$'
     | '/feeds/google.xml'
     | '/_storefront/'
@@ -1259,6 +1271,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/setup-prototype': {
+      id: '/admin/setup-prototype'
+      path: '/setup-prototype'
+      fullPath: '/admin/setup-prototype'
+      preLoaderRoute: typeof AdminSetupPrototypeRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/api/$': {
@@ -2024,11 +2043,13 @@ const AdminAppRouteRouteWithChildren = AdminAppRouteRoute._addFileChildren(
 interface AdminRouteRouteChildren {
   AdminAppRouteRoute: typeof AdminAppRouteRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminSetupPrototypeRoute: typeof AdminSetupPrototypeRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminAppRouteRoute: AdminAppRouteRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
+  AdminSetupPrototypeRoute: AdminSetupPrototypeRoute,
 }
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
