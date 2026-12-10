@@ -410,12 +410,12 @@ describe("organizationJsonLd store details", () => {
   });
   it("points the return policy at the Required returns page and writes no period", () => {
     const policy = orgLd().hasMerchantReturnPolicy;
-    expect(policy).toMatchObject({
+    // Google takes the link alone, or a country with one of its own categories; the shop
+    // states none, so only the link is sent.
+    expect(policy).toEqual({
       "@type": "MerchantReturnPolicy",
-      applicableCountry: "TR",
       merchantReturnLink: `${ORIGIN}/iade-ve-cayma`,
     });
-    expect(JSON.stringify(policy)).not.toMatch(/Days|Window/i);
   });
   it("has no return policy when the returns page is not known", () => {
     expect(orgLd(seller, null)).not.toHaveProperty("hasMerchantReturnPolicy");
