@@ -110,7 +110,7 @@ export function categoryTrail(
   return [...category.breadcrumbs, { name: category.name, slug: category.slug }];
 }
 
-/** Store settings do not exist yet (ticket 20); until then the name is a constant. */
+/** The shop as an Organization: its contact details are Store settings, its name a constant. */
 export function organizationJsonLd(
   name: string,
   origin: string,
@@ -134,12 +134,11 @@ export function organizationJsonLd(
       ? { address: { "@type": "PostalAddress", streetAddress: seller.address } }
       : {}),
     // The return period is the Owner's text on the Required returns page, never written here.
+    // Google accepts the link alone; a country would need one of its return categories too.
     ...(returnsPath
       ? {
           hasMerchantReturnPolicy: {
             "@type": "MerchantReturnPolicy",
-            applicableCountry: "TR",
-            returnPolicyCategory: "https://schema.org/MerchantReturnUnspecified",
             merchantReturnLink: absoluteUrl(origin, returnsPath),
           },
         }
