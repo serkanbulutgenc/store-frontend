@@ -6291,6 +6291,8 @@ export interface components {
             name: string;
             /** Permissions */
             permissions: string[];
+            /** Release */
+            release: string | null;
             /** Role */
             role: ("owner" | "staff") | null;
         };
