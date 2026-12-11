@@ -14,6 +14,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import type { Me } from "@/lib/api/me";
+import { ReleaseLine } from "./release-line";
 
 function initials(me: Me): string {
   const source = (me.name || me.email).trim();
@@ -27,6 +28,7 @@ export function UserMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const { isMobile, setOpenMobile } = useSidebar();
   return (
     <SidebarFooter>
+      <ReleaseLine release={me.release} />
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
