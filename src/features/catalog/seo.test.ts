@@ -31,6 +31,7 @@ const product = {
       id: 1,
       alt: "Ön",
       colour_id: null,
+      option_value_id: null,
       is_primary: true,
       sizes: [
         { url: "/media/p-400.webp", width: 400 },
@@ -39,13 +40,36 @@ const product = {
     },
   ],
   feed_group_id: "p1",
+  options: [
+    {
+      id: 1,
+      name: "Renk",
+      meaning: "colour",
+      changes_photos: true,
+      values: [
+        { id: 5, name: "Kırmızı", hex_code: "#cc0000", sold_out: false },
+        { id: 6, name: "Mavi", hex_code: "#0000cc", sold_out: false },
+      ],
+    },
+    {
+      id: 2,
+      name: "Beden",
+      meaning: "size",
+      changes_photos: false,
+      values: [
+        { id: 7, name: "M", hex_code: null, sold_out: false },
+        { id: 8, name: "L", hex_code: null, sold_out: true },
+      ],
+    },
+  ],
   variants: [
     {
       sku: "TS-1",
       gtin: "4006381333931",
       colour: { id: 5, name: "Kırmızı" },
       size: "M",
-      path: "/urun/pamuklu-tisort?colour=5&size=M",
+      option_value_ids: [5, 7],
+      path: "/urun/pamuklu-tisort?o1=5&o2=7",
       price: "279.92",
       in_stock: true,
     },
@@ -53,8 +77,9 @@ const product = {
       sku: "TS-2",
       gtin: null,
       colour: { id: 6, name: "Mavi" },
-      size: "Tek Ebat",
-      path: "/urun/pamuklu-tisort?colour=6&size=Tek%20Ebat",
+      size: "L",
+      option_value_ids: [6, 8],
+      path: "/urun/pamuklu-tisort?o1=6&o2=8",
       price: "349.90",
       in_stock: false,
     },
@@ -90,6 +115,38 @@ describe("productJsonLd", () => {
     expect(variants()).toHaveLength(2);
   });
 
+  it("names every Option's value in a Variant's name, and varies by the meanings it has", () => {
+    const solo = productJsonLd(
+      {
+        ...(product as object),
+        options: [
+          {
+            id: 3,
+            name: "Kumaş",
+            meaning: "",
+            changes_photos: false,
+            values: [{ id: 9, name: "Keten", hex_code: null, sold_out: false }],
+          },
+        ],
+        variants: [
+          {
+            sku: "K-1",
+            gtin: null,
+            colour: { id: 5, name: "x" },
+            size: "x",
+            option_value_ids: [9],
+            path: "/urun/k?o3=9",
+            price: "1.00",
+            in_stock: true,
+          },
+        ],
+      } as never,
+      ORIGIN,
+    );
+    expect(solo.variesBy).toEqual([]);
+    expect((solo.hasVariant as { name: string }[])[0]?.name).toBe("Pamuklu Tişört - Keten");
+  });
+
   it("gives each Variant its own SKU, link, colour and size", () => {
     const [first, second] = variants();
     expect(first).toMatchObject({
@@ -99,9 +156,9 @@ describe("productJsonLd", () => {
       color: "Kırmızı",
       size: "M",
     });
-    expect(offerUrl(first)).toBe(`${ORIGIN}/urun/pamuklu-tisort?colour=5&size=M`);
-    expect(second).toMatchObject({ sku: "TS-2", color: "Mavi", size: "Tek Ebat" });
-    expect(offerUrl(second)).toBe(`${ORIGIN}/urun/pamuklu-tisort?colour=6&size=Tek%20Ebat`);
+    expect(offerUrl(first)).toBe(`${ORIGIN}/urun/pamuklu-tisort?o1=5&o2=7`);
+    expect(second).toMatchObject({ sku: "TS-2", color: "Mavi", size: "L" });
+    expect(offerUrl(second)).toBe(`${ORIGIN}/urun/pamuklu-tisort?o1=6&o2=8`);
   });
 
   it("gives each Variant its own price and availability, new condition, in TRY", () => {
@@ -137,6 +194,7 @@ describe("productJsonLd", () => {
       id,
       alt: "",
       colour_id,
+      option_value_id: colour_id,
       is_primary: id === 1,
       sizes: [{ url: `/media/${id}.webp`, width: 1200 }],
     });

@@ -9,8 +9,7 @@ import { addLabel } from "../../product-options";
 import { type ProductDetail, productQuery } from "../../queries";
 import { Price } from "../product-card";
 import { ProductImage } from "../product-image";
-import { SizePickerExtras } from "../size-guide";
-import { ColourChips, HygieneNotice, QuantityStepper, SizeChips } from "./options";
+import { HygieneNotice, OptionPickers, QuantityStepper } from "./options";
 import { useVariantPick } from "./use-variant-pick";
 
 /** A bottom sheet on phones, a centred dialog from `md` up. */
@@ -83,9 +82,7 @@ export function VariantPickerContent({
           <p className="text-sm text-muted-foreground">KDV dahil</p>
         </div>
       </div>
-      <ColourChips colours={product.colours} colourId={pick.colourId} onSelect={pick.setColourId} />
-      <SizeChips sizes={pick.sizes} size={pick.size} onSelect={pick.setSize} />
-      <SizePickerExtras product={product} />
+      <OptionPickers product={product} pick={pick} />
       <div className="space-y-2">
         <p aria-live="polite" className="min-h-6 font-medium text-primary">
           {pick.label}
@@ -98,13 +95,13 @@ export function VariantPickerContent({
             disabled={!pick.canAdd || pick.pending}
             onClick={() => variant && pick.addVariant(variant.id, onClose)}
           >
-            {addLabel(variant, pick.needsSize, pick.colourSoldOut)}
+            {addLabel(variant, pick.missing, pick.soldOut)}
           </Button>
         </div>
         {variant && !variant.in_stock && (
           <NotifyMe productSlug={product.slug} variantId={variant.id} />
         )}
-        {pick.colourSoldOut && !variant && <NotifyHint />}
+        {pick.soldOut && !variant && <NotifyHint />}
       </div>
       {product.is_hygiene && <HygieneNotice />}
       <Link

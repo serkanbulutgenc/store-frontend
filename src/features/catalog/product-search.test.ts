@@ -54,7 +54,23 @@ describe("productSearchSchema", () => {
   });
 });
 
+describe("Option parameters", () => {
+  it("reads one o<option id> parameter per Option, as numbers", () => {
+    expect(productSearchSchema.parse({ o3: "11", o12: 44 })).toEqual({ o3: 11, o12: 44 });
+  });
+
+  it("drops what is not a positive whole number, and every other key", () => {
+    expect(
+      productSearchSchema.parse({ o3: "abc", o4: "-1", o5: "7", option: "9", o: "1", utm: "x" }),
+    ).toEqual({ o5: 7 });
+  });
+});
+
 describe("a Variant link opened on the server", () => {
+  it("keeps Option parameters, without redirecting", async () => {
+    expect(await open("/urun/elbise?o3=11&o4=15")).toMatchObject({ status: 200, location: null });
+  });
+
   it("keeps a numbered size, without redirecting", async () => {
     expect(await open("/urun/elbise?colour=20&size=38")).toEqual({
       status: 200,

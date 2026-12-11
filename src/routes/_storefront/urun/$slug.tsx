@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_storefront/urun/$slug")({
     const search = Route.useSearch();
     return (
       <ProductPage
-        key={`${product.id}:${search.colour}:${search.size}`}
+        key={`${product.id}:${JSON.stringify(search)}`}
         product={product}
         similar={similar}
         initial={search}

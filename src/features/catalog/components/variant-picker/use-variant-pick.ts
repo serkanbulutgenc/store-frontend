@@ -3,13 +3,15 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useAddToBasket } from "@/features/basket/queries";
 import {
-  canAddToBasket,
-  initialSelection,
-  photosForColour,
-  resolveSelection,
-  stockLabel,
-} from "../../product-options";
-import type { ProductSearch } from "../../product-search";
+  initialPicks,
+  photosForPicks,
+  selectValue,
+  settle,
+  soldOutGiven,
+  valuesFor,
+} from "../../option-picks";
+import { canAddToBasket, stockLabel } from "../../product-options";
+import { linkedValues, type ProductSearch } from "../../product-search";
 import type { ProductDetail } from "../../queries";
 
 /** Add to the basket and say so, or say why it failed. */
@@ -35,35 +37,33 @@ export function useAddWithToast() {
   return { pending: add.isPending, addVariant };
 }
 
-/** Colour, size and quantity selection for one product, plus adding the picked variant. */
+/** One choice per Option, the quantity, and adding the picked Variant. */
 export function useVariantPick(product: ProductDetail, initial: ProductSearch = {}) {
-  const [colourId, setColourId] = useState(
-    () => initialSelection(product.variants, initial).colourId,
+  const { options, variants } = product;
+  const [picks, setPicks] = useState(
+    () =>
+      initialPicks(options, variants, { values: linkedValues(initial), size: initial.size }).picks,
   );
-  const [size, setSize] = useState(() => initialSelection(product.variants, initial).size);
   const [quantity, setQuantity] = useState(1);
   const add = useAddWithToast();
 
-  const {
-    sizes,
-    size: activeSize,
-    variant,
-    needsSize,
-    colourSoldOut,
-  } = resolveSelection(product.variants, colourId, size);
+  const settled = settle(options, variants, picks);
+  const { variant, missing } = settled;
 
   return {
-    colourId,
-    setColourId,
-    size: activeSize,
-    setSize,
-    sizes,
-    needsSize,
-    colourSoldOut,
+    options,
+    picks: settled.picks,
+    /** The values each Option offers given the choices before it, sold-out ones marked. */
+    offered: options.map((_, i) => valuesFor(options, variants, settled.picks, i)),
+    select: (index: number, valueId: number) =>
+      setPicks(selectValue(options, variants, settled.picks, index, valueId).picks),
+    /** The first Option still to choose. */
+    missing,
+    soldOut: soldOutGiven(options, variants, settled.picks),
     variant,
     label: stockLabel(variant),
     canAdd: canAddToBasket(variant),
-    photos: photosForColour(product.photos, colourId),
+    photos: photosForPicks(product.photos, options, settled.picks),
     quantity,
     setQuantity,
     pending: add.pending,
