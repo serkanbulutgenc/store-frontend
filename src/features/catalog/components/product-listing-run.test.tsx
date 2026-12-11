@@ -9,6 +9,7 @@ const facets = {
   sizes: [],
   brands: [],
   attributes: [],
+  variant_options: [],
   price: { min: null, max: null },
 };
 const pageOf = (page: number) => ({

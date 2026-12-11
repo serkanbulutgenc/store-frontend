@@ -186,6 +186,7 @@ export function isIndexableListing(s: BrowseSearch, kind: "category" | "search")
     s.size?.length ||
     s.brand?.length ||
     s.option?.length ||
+    s.option_value?.length ||
     s.price_min !== undefined ||
     s.price_max !== undefined ||
     s.in_stock !== undefined ||

@@ -9,7 +9,14 @@ const nothing = {
   total: 0,
   page: 1,
   page_size: 24,
-  facets: { colours: [], sizes: [], brands: [], attributes: [], price: { min: null, max: null } },
+  facets: {
+    colours: [],
+    sizes: [],
+    brands: [],
+    attributes: [],
+    variant_options: [],
+    price: { min: null, max: null },
+  },
 };
 
 const card = (n: number) => ({
