@@ -7,6 +7,8 @@ export type Me = {
   permissions: string[];
   mfa_required: boolean;
   mfa_enrolled: boolean;
+  /** The Release the store runs: null for Staff, and when the server names none. */
+  release?: string | null;
 };
 
 /** UI-only check; the API enforces every permission. `null` means signed out. */
