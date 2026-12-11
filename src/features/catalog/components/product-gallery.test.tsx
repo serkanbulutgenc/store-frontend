@@ -10,7 +10,7 @@ import {
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { photosForColour } from "../product-options";
+import { photosForPicks } from "../option-picks";
 import type { ProductDetail } from "../queries";
 import { ProductGallery } from "./product-gallery";
 
@@ -38,14 +38,16 @@ vi.mock("embla-carousel-react", async (original) => {
 
 type Photo = ProductDetail["photos"][number];
 
-const photo = (id: number, colour_id: number | null = null): Photo => ({
+const photo = (id: number, option_value_id: number | null = null): Photo => ({
   id,
-  colour_id,
+  colour_id: option_value_id,
+  option_value_id,
   is_primary: false,
   alt: `Resim ${id}`,
   sizes: [400, 800, 1600].map((width) => ({ width, url: `/media/p${id}-${width}.webp` })),
 });
 const THREE = [photo(1), photo(2), photo(3)];
+const PHOTO_OPTION = { id: 1, name: "Renk", meaning: "colour", changes_photos: true, values: [] };
 
 // jsdom has neither modal dialogs nor the observers the carousel watches with.
 beforeEach(() => {
@@ -208,7 +210,7 @@ describe("Photo viewer", () => {
   it("lists only the selected Colour's Photos, or the shared ones when it has none", async () => {
     const all = [photo(1, 10), photo(2, 20), photo(3, 20), photo(4)];
     const listed = async (colourId: number) => {
-      const { user } = await show(photosForColour(all, colourId));
+      const { user } = await show(photosForPicks(all, [PHOTO_OPTION], { 1: colourId }));
       await user.click(opener());
       const alts = within(viewer())
         .getAllByRole("img")

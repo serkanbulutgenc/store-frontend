@@ -1640,6 +1640,23 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** OptionValueOut */
+        OptionValueOut: {
+            /**
+             * Hex Code
+             * @description The swatch; colour Options only.
+             */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Sold Out
+             * @description No Variant with this value can be bought.
+             */
+            sold_out: boolean;
+        };
         /** OrderAddressOut */
         OrderAddressOut: {
             /** Full Name */
@@ -1733,6 +1750,25 @@ export interface components {
              */
             sold_out: boolean;
         };
+        /** PageOptionOut */
+        PageOptionOut: {
+            /** Changes Photos */
+            changes_photos: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /**
+             * Values
+             * @description The values this Product's Variants use, in the Option's order.
+             */
+            values: components["schemas"]["OptionValueOut"][];
+        };
         /** PagePhotoOut */
         PagePhotoOut: {
             /** Alt */
@@ -1743,6 +1779,11 @@ export interface components {
             id: number;
             /** Is Primary */
             is_primary: boolean;
+            /**
+             * Option Value Id
+             * @description The Photo-changing Option's value this Photo shows; none: all.
+             */
+            option_value_id: number | null;
             /** Sizes */
             sizes: components["schemas"]["ImageSizeOut"][];
         };
@@ -1768,6 +1809,11 @@ export interface components {
             id: number;
             /** In Stock */
             in_stock: boolean;
+            /**
+             * Option Value Ids
+             * @description The Variant's value of each Option, in the class's Option order.
+             */
+            option_value_ids: number[];
             /**
              * Path
              * @description The product page with this colour and size chosen.
@@ -1908,6 +1954,8 @@ export interface components {
             is_hygiene: boolean;
             /** Old Price */
             old_price: string | null;
+            /** Options */
+            options: components["schemas"]["PageOptionOut"][];
             /** Photos */
             photos: components["schemas"]["PagePhotoOut"][];
             /**

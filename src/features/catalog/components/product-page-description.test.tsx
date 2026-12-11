@@ -30,6 +30,7 @@ const product = {
   rating_average: null,
   rating_count: 0,
   colours: [],
+  options: [],
   breadcrumbs: [],
   attributes: [],
   description,
