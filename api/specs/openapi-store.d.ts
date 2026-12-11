@@ -1506,6 +1506,11 @@ export interface components {
             price: components["schemas"]["PriceFacet"];
             /** Sizes */
             sizes: components["schemas"]["SizeFacet"][];
+            /**
+             * Variant Options
+             * @description One filter per Option the results use, in the class's order.
+             */
+            variant_options: components["schemas"]["VariantOptionFacet"][];
         };
         /** HomeCategoryOut */
         HomeCategoryOut: {
@@ -2006,6 +2011,11 @@ export interface components {
              */
             option?: number[];
             /**
+             * Option Value
+             * @description Variant Option value ids: any of one Option's, all Options, met by one Variant. `colour` and `size` still filter.
+             */
+            option_value?: number[];
+            /**
              * Page
              * @default 1
              */
@@ -2493,6 +2503,39 @@ export interface components {
              * @description The Voucher this Order used, if any.
              */
             voucher_code?: string | null;
+        };
+        /** VariantOptionFacet */
+        VariantOptionFacet: {
+            /** Id */
+            id: number;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Values */
+            values: components["schemas"]["VariantOptionValueFacet"][];
+        };
+        /** VariantOptionValueFacet */
+        VariantOptionValueFacet: {
+            /** Count */
+            count: number;
+            /**
+             * Hex Code
+             * @description The swatch; colour Options only.
+             */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Selected
+             * @description Chosen by `option_value`, or by an old `colour` or `size` link.
+             */
+            selected: boolean;
         };
         /** VoucherIn */
         VoucherIn: {
@@ -3329,6 +3372,8 @@ export interface operations {
                 brand?: number[];
                 /** @description Attribute option ids: any of one attribute's, all attributes. */
                 option?: number[];
+                /** @description Variant Option value ids: any of one Option's, all Options, met by one Variant. `colour` and `size` still filter. */
+                option_value?: number[];
                 price_min?: number | string | null;
                 price_max?: number | string | null;
                 in_stock?: boolean;
