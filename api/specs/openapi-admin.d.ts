@@ -5727,10 +5727,8 @@ export interface components {
         FileValuesOut: {
             /** Categories */
             categories: components["schemas"]["FileValueOut"][];
-            /** Colours */
-            colours: components["schemas"]["FileValueOut"][];
-            /** Sizes */
-            sizes: components["schemas"]["FileValueOut"][];
+            /** Options */
+            options: components["schemas"]["OptionFileValuesOut"][];
         };
         /**
          * Gender
@@ -5995,14 +5993,12 @@ export interface components {
         ImportRowOut: {
             /** Action */
             action: string;
-            /** Colour */
-            colour: string;
+            /** Options */
+            options: string;
             /** Product */
             product: string;
             /** Row */
             row: number;
-            /** Size */
-            size: string;
             /** Sku */
             sku: string;
         };
@@ -6044,10 +6040,6 @@ export interface components {
             category_matches?: {
                 [key: string]: components["schemas"]["CategoryMatch"];
             };
-            /** Colour Matches */
-            colour_matches?: {
-                [key: string]: number;
-            };
             /** Default Product Class */
             default_product_class?: number | null;
             /** Fetch Every Minutes */
@@ -6065,6 +6057,12 @@ export interface components {
             };
             /** Name */
             name: string;
+            /** Option Matches */
+            option_matches?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
             /** Overwrite */
             overwrite?: string[] | null;
             /** Price Markup */
@@ -6076,10 +6074,6 @@ export interface components {
             price_round: number;
             /** Shape */
             shape: string;
-            /** Size Matches */
-            size_matches?: {
-                [key: string]: string;
-            };
             /**
              * Stock Mode
              * @default theirs
@@ -6102,10 +6096,6 @@ export interface components {
             category_matches: {
                 [key: string]: components["schemas"]["CategoryMatch"];
             };
-            /** Colour Matches */
-            colour_matches: {
-                [key: string]: number;
-            };
             /** Default Product Class */
             default_product_class?: number | null;
             /** Fetch Every Minutes */
@@ -6127,6 +6117,12 @@ export interface components {
             };
             /** Name */
             name: string;
+            /** Option Matches */
+            option_matches: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
             /** Overwrite */
             overwrite: string[];
             /** Price Markup */
@@ -6135,10 +6131,6 @@ export interface components {
             price_round: number;
             /** Shape */
             shape: string;
-            /** Size Matches */
-            size_matches: {
-                [key: string]: string;
-            };
             /** Stock Mode */
             stock_mode: string;
             /**
@@ -6159,10 +6151,6 @@ export interface components {
             category_matches?: {
                 [key: string]: components["schemas"]["CategoryMatch"];
             } | null;
-            /** Colour Matches */
-            colour_matches?: {
-                [key: string]: number;
-            } | null;
             /** Default Product Class */
             default_product_class?: number | null;
             /** Fetch Every Minutes */
@@ -6177,6 +6165,12 @@ export interface components {
             } | null;
             /** Name */
             name?: string | null;
+            /** Option Matches */
+            option_matches?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            } | null;
             /** Overwrite */
             overwrite?: string[] | null;
             /** Price Markup */
@@ -6185,10 +6179,6 @@ export interface components {
             price_round?: number | null;
             /** Shape */
             shape?: string | null;
-            /** Size Matches */
-            size_matches?: {
-                [key: string]: string;
-            } | null;
             /** Stock Mode */
             stock_mode?: string | null;
             /** Url */
@@ -6642,6 +6632,15 @@ export interface components {
             option_id: number;
             /** Value Ids */
             value_ids: number[];
+        };
+        /** OptionFileValuesOut */
+        OptionFileValuesOut: {
+            /** Name */
+            name: string;
+            /** Option Id */
+            option_id: number;
+            /** Values */
+            values: components["schemas"]["FileValueOut"][];
         };
         /** OptionIn */
         OptionIn: {
@@ -7396,18 +7395,18 @@ export interface components {
             barcode_exists: boolean;
             /** Code */
             code: string;
-            /** Colour */
-            colour: string;
             /** File Stock */
             file_stock: number | null;
+            /** Options */
+            options: string[];
             /** Photos */
             photos: string[];
             /** Price */
             price: string | null;
-            /** Size */
-            size: string;
             /** Stock Applies */
             stock_applies: boolean;
+            /** Value Ids */
+            value_ids: number[];
         };
         /**
          * Preset

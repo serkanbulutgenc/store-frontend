@@ -44,29 +44,28 @@ describe("what can be ticked", () => {
 describe("saving matches", () => {
   const saved = {
     category_matches: { Old: { category: 1, product_class: null } },
-    colour_matches: { Kırmızı: 5 },
-    size_matches: { Medium: "M" },
+    option_matches: { "1": { Kırmızı: 5 }, "2": { Medium: 11 } },
   };
 
   it("adds the picks to what the source already has", () => {
     const body = matchesBody(saved, {
       categories: { New: { category: 2, product_class: 9 } },
-      colours: { Mavi: 6 },
-      sizes: { Large: "L" },
+      options: { 1: { Mavi: 6 }, 2: { Large: 12 } },
     });
     expect(body.category_matches).toEqual({
       Old: { category: 1, product_class: null },
       New: { category: 2, product_class: 9 },
     });
-    expect(body.colour_matches).toEqual({ Kırmızı: 5, Mavi: 6 });
-    expect(body.size_matches).toEqual({ Medium: "M", Large: "L" });
+    expect(body.option_matches).toEqual({
+      "1": { Kırmızı: 5, Mavi: 6 },
+      "2": { Medium: 11, Large: 12 },
+    });
   });
 
   it("ignores a row where nothing was chosen yet", () => {
     const body = matchesBody(saved, {
       categories: { New: { category: null, product_class: 9 } },
-      colours: { Mavi: null },
-      sizes: { Large: null },
+      options: { 1: { Mavi: null }, 2: { Large: null } },
     });
     expect(body).toEqual(saved);
   });

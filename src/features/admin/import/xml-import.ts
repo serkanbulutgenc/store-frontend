@@ -3,6 +3,7 @@ import type { components } from "../../../../api/specs/openapi-admin";
 export type Preview = components["schemas"]["PreviewOut"];
 export type PlannedItem = components["schemas"]["PlannedItemOut"];
 export type FileValue = components["schemas"]["FileValueOut"];
+export type OptionFileValues = components["schemas"]["OptionFileValuesOut"];
 export type ImportRun = components["schemas"]["ImportRunOut"];
 export type PlannedChange = components["schemas"]["PlannedChangeOut"];
 
@@ -47,14 +48,13 @@ export function toggleCode(codes: Set<string>, code: string): Set<string> {
 /** What the Owner picked for the file's own values; null means "not chosen yet". */
 export type MatchDraft = {
   categories: Record<string, { category: number | null; product_class: number | null }>;
-  colours: Record<string, number | null>;
-  sizes: Record<string, string | null>;
+  /** Option id -> the file's value -> the chosen value of that Option. */
+  options: Record<number, Record<string, number | null>>;
 };
 
 export type SavedMatches = {
   category_matches: Record<string, { category: number; product_class?: number | null }>;
-  colour_matches: Record<string, number>;
-  size_matches: Record<string, string>;
+  option_matches: Record<string, Record<string, number>>;
 };
 
 /** The saved matches plus every row the Owner finished choosing. */
@@ -65,15 +65,16 @@ export function matchesBody(saved: SavedMatches, draft: MatchDraft): SavedMatche
       category_matches[value] = { category: pick.category, product_class: pick.product_class };
     }
   }
-  const colour_matches = { ...saved.colour_matches };
-  for (const [value, id] of Object.entries(draft.colours)) {
-    if (id != null) colour_matches[value] = id;
+  const option_matches: SavedMatches["option_matches"] = {};
+  for (const [optionId, matches] of Object.entries(saved.option_matches)) {
+    option_matches[optionId] = { ...matches };
   }
-  const size_matches = { ...saved.size_matches };
-  for (const [value, size] of Object.entries(draft.sizes)) {
-    if (size) size_matches[value] = size;
+  for (const [optionId, picks] of Object.entries(draft.options)) {
+    for (const [value, id] of Object.entries(picks)) {
+      if (id != null) option_matches[optionId] = { ...option_matches[optionId], [value]: id };
+    }
   }
-  return { category_matches, colour_matches, size_matches };
+  return { category_matches, option_matches };
 }
 
 export const runFinished = (run: Pick<ImportRun, "status">) =>

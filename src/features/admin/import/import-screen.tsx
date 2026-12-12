@@ -188,8 +188,7 @@ export function ImportScreen() {
                     <TableHead>Satır</TableHead>
                     <TableHead>Durum</TableHead>
                     <TableHead>Ürün</TableHead>
-                    <TableHead>Renk</TableHead>
-                    <TableHead>Beden</TableHead>
+                    <TableHead>Seçenekler</TableHead>
                     <TableHead>SKU</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -211,8 +210,7 @@ export function ImportScreen() {
                         </Badge>
                       </TableCell>
                       <TableCell>{r.product}</TableCell>
-                      <TableCell>{r.colour}</TableCell>
-                      <TableCell>{r.size}</TableCell>
+                      <TableCell>{r.options || "-"}</TableCell>
                       <TableCell>{r.sku || "-"}</TableCell>
                     </TableRow>
                   ))}
