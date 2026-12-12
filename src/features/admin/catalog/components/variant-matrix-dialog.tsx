@@ -1,14 +1,21 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
-import { coloursQuery, type ProductOut, useGenerateVariants } from "../queries";
-import { isPrice, isWhole, MAX_DELTA, missingCount, toggle } from "../variant-tools";
+import { type ProductOut, useGenerateVariants } from "../queries";
+import {
+  type Choices,
+  choicesBody,
+  isPrice,
+  isWhole,
+  MAX_DELTA,
+  missingCount,
+  toggle,
+} from "../variant-tools";
 
-/** Pick colours and sizes; every missing combination is created in one go. */
+/** Pick values of each Option of the class; every missing combination is created in one go. */
 export function VariantMatrixDialog({
   product,
   open,
@@ -26,10 +33,9 @@ export function VariantMatrixDialog({
 }
 
 function MatrixForm({ product, onClose }: { product: ProductOut; onClose: () => void }) {
-  const { data: colours } = useSuspenseQuery(coloursQuery);
+  const options = product.product_class.options;
   const generate = useGenerateVariants(product.id);
-  const [colourIds, setColourIds] = useState<number[]>([]);
-  const [sizes, setSizes] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<Choices>({});
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("0");
   const [error, setError] = useState<string | null>(null);
@@ -38,15 +44,15 @@ function MatrixForm({ product, onClose }: { product: ProductOut; onClose: () => 
 
   const stockNumber = isWhole(stock) && Number(stock) <= MAX_DELTA ? Number(stock) : null;
   const priceOk = price.trim() === "" || isPrice(price);
-  const fresh = missingCount(product.variants, colourIds, sizes);
-  const canSubmit = fresh > 0 && stockNumber !== null && priceOk && !generate.isPending;
+  const { total, fresh } = missingCount(product.variants, options, chosen);
+  const canSubmit =
+    options.length > 0 && fresh > 0 && stockNumber !== null && priceOk && !generate.isPending;
 
   const submit = async () => {
     setError(null);
     try {
       const r = await generate.mutateAsync({
-        colour_ids: colourIds,
-        sizes,
+        choices: choicesBody(options, chosen),
         stock: stockNumber ?? 0,
         price_override: price.trim() || null,
       });
@@ -71,45 +77,34 @@ function MatrixForm({ product, onClose }: { product: ProductOut; onClose: () => 
         void submit();
       }}
     >
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">Renkler</legend>
-        <div className="flex flex-wrap gap-2">
-          {colours
-            .filter((c) => c.is_active)
-            .map((c) => (
-              <label key={c.id} className="inline-flex items-center gap-1.5 text-sm">
-                <input
-                  type="checkbox"
-                  checked={colourIds.includes(c.id)}
-                  onChange={() => setColourIds(toggle(colourIds, c.id))}
-                />
-                <span
-                  aria-hidden
-                  className="size-3 rounded-sm border border-border"
-                  style={{ background: c.hex_code }}
-                />
-                {c.name}
-              </label>
-            ))}
-        </div>
-      </fieldset>
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">
-          Bedenler <span className="text-muted-foreground">({product.product_class.name})</span>
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {product.product_class.sizes.map((s) => (
-            <label key={s} className="inline-flex items-center gap-1.5 text-sm">
-              <input
-                type="checkbox"
-                checked={sizes.includes(s)}
-                onChange={() => setSizes(toggle(sizes, s))}
-              />
-              {s}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {options.map((o) => (
+        <fieldset key={o.id} className="space-y-1.5">
+          <legend className="text-sm font-medium">{o.name}</legend>
+          <div className="flex flex-wrap gap-2">
+            {o.values
+              .filter((x) => x.is_active)
+              .map((x) => (
+                <label key={x.id} className="inline-flex items-center gap-1.5 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={(chosen[o.id] ?? []).includes(x.id)}
+                    onChange={() =>
+                      setChosen((c) => ({ ...c, [o.id]: toggle(c[o.id] ?? [], x.id) }))
+                    }
+                  />
+                  {x.hex_code && (
+                    <span
+                      aria-hidden
+                      className="size-3 rounded-sm border border-border"
+                      style={{ background: x.hex_code }}
+                    />
+                  )}
+                  {x.name}
+                </label>
+              ))}
+          </div>
+        </fieldset>
+      ))}
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1 text-sm">
           <label htmlFor={priceId} className="font-medium">
@@ -141,11 +136,13 @@ function MatrixForm({ product, onClose }: { product: ProductOut; onClose: () => 
         </div>
       </div>
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {colourIds.length * sizes.length === 0
-          ? "Renk ve beden seçin."
-          : fresh === 0
-            ? "Seçilen tüm kombinasyonlar zaten var."
-            : `${fresh} yeni varyant oluşturulacak, ${colourIds.length * sizes.length - fresh} mevcut atlanacak.`}
+        {options.length === 0
+          ? "Bu ürün sınıfının seçeneği yok; varyantı tek tek ekleyin."
+          : total === 0
+            ? `Her seçenekten en az bir değer seçin (${options.map((o) => o.name).join(", ")}).`
+            : fresh === 0
+              ? "Seçilen tüm kombinasyonlar zaten var."
+              : `${fresh} yeni varyant oluşturulacak, ${total - fresh} mevcut atlanacak.`}
       </p>
       {error && (
         <p role="alert" className="text-sm text-destructive">

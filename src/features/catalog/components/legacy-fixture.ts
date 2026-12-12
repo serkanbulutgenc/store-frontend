@@ -1,7 +1,7 @@
 import type { ProductSearch } from "../product-search";
 
 type Colour = { id: number; name: string; hex_code: string; sold_out?: boolean };
-type LegacyVariant = { colour: Colour; size: string; in_stock: boolean; path?: string };
+type LegacyVariant = { colour: Colour | null; size: string; in_stock: boolean; path?: string };
 type LegacyProduct = { colours: Colour[]; variants: LegacyVariant[] };
 
 const RENK = 1;
@@ -46,8 +46,8 @@ export function optioned<T extends LegacyProduct>(product: T) {
     ],
     variants: product.variants.map((v) => ({
       ...v,
-      option_value_ids: [v.colour.id, sizes.get(v.size) ?? 0],
-      path: `/urun/elbise?o${RENK}=${v.colour.id}&o${BEDEN}=${sizes.get(v.size)}`,
+      option_value_ids: [v.colour?.id ?? 0, sizes.get(v.size) ?? 0],
+      path: `/urun/elbise?o${RENK}=${v.colour?.id}&o${BEDEN}=${sizes.get(v.size)}`,
     })),
   };
 }
