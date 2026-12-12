@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import {
-  coloursQuery,
   imagesQuery,
   keys,
   type ProductImageOut,
+  productQuery,
   useDeleteImage,
   useReorderImages,
   useUpdateImage,
@@ -32,7 +32,9 @@ function thumbOf(img: ProductImageOut) {
 
 export function PhotosScreen({ productId }: { productId: number }) {
   const { data: images } = useSuspenseQuery(imagesQuery(productId));
-  const { data: colours = [] } = useQuery(coloursQuery);
+  const { data: product } = useQuery(productQuery(productId));
+  // Photos are tagged with the values of the class's Photo-changing Option, if it has one.
+  const photoOption = product?.product_class.options.find((o) => o.changes_photos);
   const qc = useQueryClient();
   const update = useUpdateImage(productId);
   const reorder = useReorderImages(productId);
@@ -240,28 +242,32 @@ export function PhotosScreen({ productId }: { productId: number }) {
                 </span>
               )}
             </div>
-            <Select
-              aria-label={`Renk etiketi, fotoğraf ${i + 1}`}
-              value={img.colour?.id ?? ""}
-              onChange={(e) =>
-                void run(
-                  update.mutateAsync({
-                    id: img.id,
-                    body: { colour_id: e.target.value === "" ? null : Number(e.target.value) },
-                  }),
-                  "Renk kaydedilemedi.",
-                )
-              }
-            >
-              <option value="">Renk yok (ortak)</option>
-              {colours
-                .filter((c) => c.is_active || c.id === img.colour?.id)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-            </Select>
+            {photoOption && (
+              <Select
+                aria-label={`${photoOption.name} etiketi, fotoğraf ${i + 1}`}
+                value={img.option_value?.id ?? ""}
+                onChange={(e) =>
+                  void run(
+                    update.mutateAsync({
+                      id: img.id,
+                      body: {
+                        option_value_id: e.target.value === "" ? null : Number(e.target.value),
+                      },
+                    }),
+                    `${photoOption.name} kaydedilemedi.`,
+                  )
+                }
+              >
+                <option value="">{photoOption.name} yok (ortak)</option>
+                {photoOption.values
+                  .filter((x) => x.is_active || x.id === img.option_value?.id)
+                  .map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+              </Select>
+            )}
             <div className="flex items-center gap-1">
               <Button
                 size="sm"

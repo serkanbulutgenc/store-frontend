@@ -1,5 +1,4 @@
 import { useForm } from "@tanstack/react-form";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -17,18 +16,24 @@ import {
 } from "@/components/ui/table";
 import { can, type Me } from "@/lib/api/me";
 import { formatTry } from "@/lib/format";
+import { optionsText } from "@/lib/option-text";
 import { DeleteAction } from "../../components/delete-confirm";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
 import { bind, Field, FormActions, FormMessage } from "../../forms/field";
 import {
-  coloursQuery,
   type ProductOut,
   useCreateVariant,
   useDeleteVariant,
   useUpdateVariant,
   type VariantOut,
 } from "../queries";
-import { toVariantBody, variantEditSchema, variantFormSchema } from "../schemas";
+import {
+  toVariantBody,
+  type VariantFormValues,
+  variantEditSchema,
+  variantFormSchema,
+} from "../schemas";
+import { valueFor } from "../variant-tools";
 import { AdjustStockDialog, type AdjustTarget } from "./adjust-stock-dialog";
 import { StockGridDialog } from "./stock-grid-dialog";
 import { VariantMatrixDialog } from "./variant-matrix-dialog";
@@ -69,8 +74,9 @@ export function VariantsSection({ product, me }: { product: ProductOut; me: Me }
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead>Renk</TableHead>
-              <TableHead>Beden</TableHead>
+              {product.product_class.options.map((o) => (
+                <TableHead key={o.id}>{o.name}</TableHead>
+              ))}
               <TableHead>SKU</TableHead>
               <TableHead>Barkod</TableHead>
               <TableHead>Fiyat</TableHead>
@@ -81,24 +87,33 @@ export function VariantsSection({ product, me }: { product: ProductOut; me: Me }
           <TableBody>
             {product.variants.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground">
+                <TableCell
+                  colSpan={5 + product.product_class.options.length}
+                  className="text-center text-muted-foreground"
+                >
                   Henüz varyant yok. Yayınlamadan önce en az bir varyant ekleyin.
                 </TableCell>
               </TableRow>
             ) : (
               product.variants.map((v) => (
                 <TableRow key={v.id}>
-                  <TableCell>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        aria-hidden
-                        className="size-3 rounded-sm border border-border"
-                        style={{ background: v.colour.hex_code }}
-                      />
-                      {v.colour.name}
-                    </span>
-                  </TableCell>
-                  <TableCell>{v.size}</TableCell>
+                  {product.product_class.options.map((o) => {
+                    const shown = valueFor(v, o.id);
+                    return (
+                      <TableCell key={o.id}>
+                        <span className="inline-flex items-center gap-1.5">
+                          {shown?.hex_code && (
+                            <span
+                              aria-hidden
+                              className="size-3 rounded-sm border border-border"
+                              style={{ background: shown.hex_code }}
+                            />
+                          )}
+                          {shown?.value ?? "—"}
+                        </span>
+                      </TableCell>
+                    );
+                  })}
                   <TableCell className="font-mono text-xs">{v.sku}</TableCell>
                   <TableCell>
                     <span className="font-mono text-xs">{v.barcode ?? "—"}</span>
@@ -134,7 +149,7 @@ export function VariantsSection({ product, me }: { product: ProductOut; me: Me }
                           onClick={() =>
                             setAdjusting({
                               id: v.id,
-                              label: `${product.title} · ${v.colour.name} / ${v.size}`,
+                              label: `${product.title} · ${optionsText(v.options, " / ")}`,
                               onHand: v.stock.on_hand,
                             })
                           }
@@ -149,7 +164,7 @@ export function VariantsSection({ product, me }: { product: ProductOut; me: Me }
                       )}
                       <DeleteAction
                         me={me}
-                        name={`${v.colour.name} / ${v.size}`}
+                        name={optionsText(v.options, " / ")}
                         title="Varyantı sil"
                         run={() => deleteVariant.mutateAsync(v.id)}
                         success="Varyant silindi."
@@ -176,22 +191,24 @@ export function VariantsSection({ product, me }: { product: ProductOut; me: Me }
 }
 
 function NewVariantForm({ product, onClose }: { product: ProductOut; onClose: () => void }) {
-  const { data: colours } = useSuspenseQuery(coloursQuery);
+  const options = product.product_class.options;
+  const schema = variantFormSchema(options);
   const create = useCreateVariant(product.id);
   const form = useForm({
     defaultValues: {
-      colour_id: "",
-      size: "",
+      ...Object.fromEntries(options.map((o) => [`o${o.id}`, ""])),
       sku: "",
       barcode: "",
       price_override: "",
       stock: "0",
-    },
+    } as Record<string, string>,
     validators: {
-      onSubmit: variantFormSchema,
+      onSubmit: schema,
       onSubmitAsync: async ({ value }) => {
         try {
-          await create.mutateAsync(toVariantBody(variantFormSchema.parse(value)));
+          await create.mutateAsync(
+            toVariantBody(schema.parse(value) as VariantFormValues, options),
+          );
         } catch (e) {
           return apiErrorToFormErrors(e);
         }
@@ -211,40 +228,24 @@ function NewVariantForm({ product, onClose }: { product: ProductOut; onClose: ()
         void form.handleSubmit();
       }}
     >
-      <form.Field name="colour_id">
-        {(f) => (
-          <Field field={f} label="Renk">
-            <Select {...bind(f)} autoFocus>
-              <option value="">Seçin…</option>
-              {colours
-                .filter((c) => c.is_active)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-            </Select>
-          </Field>
-        )}
-      </form.Field>
-      <form.Field name="size">
-        {(f) => (
-          <Field
-            field={f}
-            label="Beden"
-            hint={`${product.product_class.name} için: ${product.product_class.sizes.join(", ")}`}
-          >
-            <Select {...bind(f)}>
-              <option value="">Seçin…</option>
-              {product.product_class.sizes.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
-      </form.Field>
+      {options.map((o, i) => (
+        <form.Field key={o.id} name={`o${o.id}`}>
+          {(f) => (
+            <Field field={f} label={o.name}>
+              <Select {...bind(f)} autoFocus={i === 0}>
+                <option value="">Seçin…</option>
+                {o.values
+                  .filter((x) => x.is_active)
+                  .map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+              </Select>
+            </Field>
+          )}
+        </form.Field>
+      ))}
       <form.Field name="sku">
         {(f) => (
           <Field field={f} label="SKU" hint="Boş bırakılırsa otomatik üretilir.">
@@ -283,7 +284,7 @@ function NewVariantForm({ product, onClose }: { product: ProductOut; onClose: ()
   );
 }
 
-/** Colour and size are fixed once a Variant exists; only SKU, barcode and price can change. */
+/** Its values are fixed once a Variant exists; only SKU, barcode and price can change. */
 function EditVariantForm({ variant, onClose }: { variant: VariantOut; onClose: () => void }) {
   const update = useUpdateVariant();
   const form = useForm({
@@ -324,9 +325,7 @@ function EditVariantForm({ variant, onClose }: { variant: VariantOut; onClose: (
         void form.handleSubmit();
       }}
     >
-      <p className="text-muted-foreground">
-        {variant.colour.name} / {variant.size}
-      </p>
+      <p className="text-muted-foreground">{optionsText(variant.options, " / ")}</p>
       <form.Field name="sku">
         {(f) => (
           <Field field={f} label="SKU">

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatTry } from "@/lib/format";
 import { facetLabels } from "../attribute-facets";
-import { type BrowseSearch, toggleValue } from "../browse-search";
+import { type BrowseSearch, toggleOptionValue, toggleValue } from "../browse-search";
 import type { Facets } from "../queries";
 import { BrandLogo } from "./brand-logo";
 
@@ -53,7 +53,7 @@ function Check({
   );
 }
 
-/** Filters for colour, size, brand, price and stock. Every change goes to the URL. */
+/** Filters for every Option the results use (Renk, Beden, ...), brand, price and stock. Every change goes to the URL. */
 export function FilterPanel({
   facets,
   search,
@@ -77,8 +77,7 @@ export function FilterPanel({
     setMax(urlMax);
   }
   const hasFilters = Boolean(
-    search.colour?.length ||
-      search.size?.length ||
+    search.option_value?.length ||
       search.brand?.length ||
       search.option?.length ||
       search.price_min !== undefined ||
@@ -101,33 +100,20 @@ export function FilterPanel({
         checked={search.in_stock ?? true}
         onChange={() => onChange({ in_stock: !(search.in_stock ?? true) })}
       />
-      {facets.colours.length > 0 && (
-        <Group title="Renk">
-          {facets.colours.map((c) => (
+      {facets.variant_options.map((o) => (
+        <Group key={o.id} title={o.name}>
+          {o.values.map((v) => (
             <Check
-              key={c.id}
-              label={c.name}
-              swatch={c.hex_code}
-              hint={c.count}
-              checked={search.colour?.includes(c.id) ?? false}
-              onChange={() => onChange({ colour: toggleValue(search.colour, c.id) })}
+              key={v.id}
+              label={v.name}
+              swatch={v.hex_code ?? undefined}
+              hint={v.count}
+              checked={v.selected}
+              onChange={() => onChange(toggleOptionValue(facets, v.id))}
             />
           ))}
         </Group>
-      )}
-      {facets.sizes.length > 0 && (
-        <Group title="Beden">
-          {facets.sizes.map((s) => (
-            <Check
-              key={s.size}
-              label={s.size}
-              hint={s.count}
-              checked={search.size?.includes(s.size) ?? false}
-              onChange={() => onChange({ size: toggleValue(search.size, s.size) })}
-            />
-          ))}
-        </Group>
-      )}
+      ))}
       {facets.brands.length > 0 && (
         <Group title="Marka">
           {facets.brands.map((b) => (
@@ -196,8 +182,7 @@ export function FilterPanel({
             setMin("");
             setMax("");
             onChange({
-              colour: undefined,
-              size: undefined,
+              option_value: undefined,
               brand: undefined,
               option: undefined,
               price_min: undefined,

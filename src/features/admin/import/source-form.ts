@@ -51,6 +51,9 @@ export const scheduleLabel = (minutes: number | null) => {
   return minutes === 60 ? "Saatte bir" : `${minutes / 60} saatte bir`;
 };
 
+/** The mapping key of the file field that holds a Variant's value of this Option. */
+export const optionKey = (optionId: number) => `option:${optionId}`;
+
 export type StockMode = "theirs" | "mine";
 export const ROUNDINGS = [1, 5, 10] as const;
 

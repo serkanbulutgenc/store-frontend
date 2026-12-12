@@ -17,8 +17,6 @@ const STORE_FIELDS = [
   ["price", "Fiyat", "product", ["nested", "flat"]],
   ["brand", "Marka", "product", []],
   ["variant_code", "Varyant kodu", "variant", ["nested", "flat"]],
-  ["colour", "Renk", "variant", ["nested", "flat"]],
-  ["size", "Beden", "variant", ["nested", "flat"]],
   ["barcode", "Barkod", "variant", []],
 ].map(([key, label, level, required_for]) => ({
   key,
@@ -76,16 +74,15 @@ const SAVED = {
     category: "category",
     price: "price",
     variant_code: "@sku",
-    colour: "colour",
-    size: "size",
+    "option:1": "colour",
+    "option:2": "size",
   },
   stock_mode: "theirs",
   price_markup: null,
   price_round: 1,
   default_product_class: null,
   category_matches: {},
-  colour_matches: {},
-  size_matches: {},
+  option_matches: {},
   overwrite: ["cost_price", "stock"],
   updated_at: "2026-12-06T10:00:00Z",
 };
@@ -95,6 +92,11 @@ const OVERWRITABLE = [
   { key: "price", label: "Satış fiyatı (kaynağın fiyat kuralıyla)", default: false },
   { key: "stock", label: "Stok", default: true },
   { key: "title", label: "Ürün adı", default: false },
+];
+
+const OPTIONS = [
+  { id: 1, name: "Renk", meaning: "colour", class_count: 1, values: [] },
+  { id: 2, name: "Beden", meaning: "size", class_count: 1, values: [] },
 ];
 
 const CLASSES = [
@@ -131,9 +133,11 @@ async function show(sourceId?: number) {
       ? STORE_FIELDS
       : url.endsWith("/product-classes")
         ? CLASSES
-        : url.endsWith("/overwritable")
-          ? OVERWRITABLE
-          : SAVED,
+        : url.endsWith("/options")
+          ? OPTIONS
+          : url.endsWith("/overwritable")
+            ? OVERWRITABLE
+            : SAVED,
   }));
   api.PATCH.mockResolvedValue({ data: SAVED });
   const onSaved = vi.fn();
@@ -196,6 +200,17 @@ async function submitBody(user: User) {
   );
   return api.POST.mock.calls.find((c) => c[0] === "/api/admin/import-sources")?.[1].body;
 }
+
+describe("the Options", () => {
+  it("each get their own field, saved under the Option's id", async () => {
+    const { user } = await show();
+    await user.type(screen.getByLabelText("Kaynak adı"), "Tedarikçi A");
+    const body = await submitBody(user);
+    expect(body.mapping["option:1"]).toBe("colour");
+    expect(body.mapping["option:2"]).toBe("size");
+    expect(body.mapping.colour).toBeUndefined();
+  });
+});
 
 describe("the address", () => {
   const TOKEN_URL = "https://sup.example/export.xml?token=s3cr3t";
@@ -274,9 +289,11 @@ describe("the address", () => {
         ? STORE_FIELDS
         : url.endsWith("/product-classes")
           ? CLASSES
-          : url.endsWith("/overwritable")
-            ? OVERWRITABLE
-            : { ...SAVED, url: TOKEN_URL },
+          : url.endsWith("/options")
+            ? OPTIONS
+            : url.endsWith("/overwritable")
+              ? OVERWRITABLE
+              : { ...SAVED, url: TOKEN_URL },
     }));
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -511,9 +528,11 @@ describe("what a re-import may overwrite", () => {
         ? STORE_FIELDS
         : url.endsWith("/product-classes")
           ? CLASSES
-          : url.endsWith("/overwritable")
-            ? OVERWRITABLE
-            : { ...SAVED, overwrite: ["title"] },
+          : url.endsWith("/options")
+            ? OPTIONS
+            : url.endsWith("/overwritable")
+              ? OVERWRITABLE
+              : { ...SAVED, overwrite: ["title"] },
     }));
     render(
       <QueryClientProvider client={new QueryClient()}>

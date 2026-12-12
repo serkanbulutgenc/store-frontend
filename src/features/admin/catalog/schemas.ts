@@ -107,23 +107,27 @@ export function toProductBody(
   return body;
 }
 
-export const variantFormSchema = z.object({
-  colour_id: requiredId("Renk seçin."),
-  size: z.string().trim().min(1, "Beden seçin."),
-  sku: z.string().trim(),
-  barcode: z.string().trim(),
-  price_override: optionalMoney,
-  stock: z.string().regex(/^\d+$/, "Sıfır veya pozitif tam sayı girin."),
-});
-export type VariantFormValues = z.infer<typeof variantFormSchema>;
+/** The new-Variant form: one required value per Option of the class, keyed `o<Option id>`. */
+export function variantFormSchema(options: { id: number; name: string }[]) {
+  const values = Object.fromEntries(
+    options.map((o) => [`o${o.id}`, z.string().min(1, `${o.name} seçin.`)]),
+  );
+  return z.object({
+    ...values,
+    sku: z.string().trim(),
+    barcode: z.string().trim(),
+    price_override: optionalMoney,
+    stock: z.string().regex(/^\d+$/, "Sıfır veya pozitif tam sayı girin."),
+  });
+}
+export type VariantFormValues = Record<string, string>;
 
-export function toVariantBody(v: VariantFormValues) {
+export function toVariantBody(v: VariantFormValues, options: { id: number }[]) {
   return {
-    colour_id: Number(v.colour_id),
-    size: v.size,
-    sku: nullIfEmpty(v.sku),
-    barcode: nullIfEmpty(v.barcode),
-    price_override: nullIfEmpty(v.price_override),
+    value_ids: options.map((o) => Number(v[`o${o.id}`])),
+    sku: nullIfEmpty(v.sku ?? ""),
+    barcode: nullIfEmpty(v.barcode ?? ""),
+    price_override: nullIfEmpty(v.price_override ?? ""),
     stock: Number(v.stock),
   };
 }

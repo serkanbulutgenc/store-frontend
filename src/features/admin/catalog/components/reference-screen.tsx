@@ -12,13 +12,14 @@ import type { PageSearch } from "../../data-table/search";
 import type { RowSelection } from "../../data-table/selection";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
 import { bind, Field, FormActions, FormMessage, SwitchField } from "../../forms/field";
-import { ColourField } from "./colour-field";
 
 export type FieldDef = {
   name: string;
   label: string;
   /** A "switch" is a checkbox; its value is "true" or "false", like every value here. */
-  kind?: "text" | "select" | "colour" | "switch";
+  kind?: "text" | "select" | "switch" | "custom";
+  /** For a "custom" field: the control, bound to a string value like every other. */
+  render?: (bound: ReturnType<typeof bind>, disabled: boolean) => ReactNode;
   options?: { value: string; label: string }[];
   hint?: string;
   /** Only shown when creating (the API cannot change it afterwards). */
@@ -68,7 +69,7 @@ export type ReferenceProps<Row extends { id: number; name: string }> = ListPagin
   selection?: RowSelection;
   batchBar?: ReactNode;
   /** Delete button per row, through the shared confirm dialog. The backend's refusal names
-   * what blocks it; `alternative` is offered after a refusal (Deactivate a Colour in use). */
+   * what blocks it; `alternative` is offered after a refusal (Deactivate a value in use). */
   remove?: {
     /** What the delete touches, e.g. "3 ürün". */
     touches?: (row: Row) => string[];
@@ -233,8 +234,8 @@ function RefForm<Row extends { id: number; name: string }>({
                         </option>
                       ))}
                     </Select>
-                  ) : def.kind === "colour" ? (
-                    <ColourField bound={bind(f)} disabled={def.name in locked} />
+                  ) : def.kind === "custom" ? (
+                    def.render?.(bind(f), def.name in locked)
                   ) : (
                     <Input autoFocus={i === 0} {...bind(f)} disabled={def.name in locked} />
                   )}

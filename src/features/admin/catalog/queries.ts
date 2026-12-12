@@ -11,7 +11,8 @@ export type VariantOut = components["schemas"]["VariantOut"];
 export type LowStockOut = components["schemas"]["LowStockOut"];
 export type GoogleFeedOut = components["schemas"]["GoogleFeedOut"];
 export type CategoryOut = components["schemas"]["CategoryOut"];
-export type ColourOut = components["schemas"]["ColourOut"];
+export type OptionOut = components["schemas"]["OptionOut"];
+export type OptionValueOut = components["schemas"]["OptionValueOut"];
 export type NamedOut = components["schemas"]["NamedOut"];
 export type BrandOut = components["schemas"]["BrandOut"];
 
@@ -96,10 +97,11 @@ export const brandsQuery = queryOptions({
   refetchInterval: (q) =>
     q.state.data?.some((b) => b.logo_status === "processing") ? 2500 : false,
 });
-export const coloursQuery = ref(
-  "colours",
-  async () => (await adminApi.GET("/api/admin/colours")).data as ColourOut[],
+export const optionsQuery = ref(
+  "options",
+  async () => (await adminApi.GET("/api/admin/options")).data as OptionOut[],
 );
+
 export const productClassesQuery = ref(
   "product-classes",
   async () =>

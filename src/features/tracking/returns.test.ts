@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   returnAvailability,
   returnBody,
+  returnReasons,
   returnShippingNote,
   returnStatusLabel,
   shopPaysReturnShipping,
@@ -50,5 +51,24 @@ describe("returnStatusLabel", () => {
   it("shows an unknown status rather than hiding it", () => {
     expect(returnStatusLabel("approved")).toContain("Onaylandı");
     expect(returnStatusLabel("weird")).toBe("weird");
+  });
+});
+
+describe("returnReasons", () => {
+  const values = (lines: { offers_wrong_size: boolean }[]) =>
+    returnReasons(lines).map((r) => r.value);
+
+  it("offers the size reason when some line has a size Option", () => {
+    expect(values([{ offers_wrong_size: false }, { offers_wrong_size: true }])).toContain(
+      "wrong_size",
+    );
+  });
+  it("leaves it out when no line does, and the others stay", () => {
+    expect(values([{ offers_wrong_size: false }])).toEqual([
+      "changed_mind",
+      "defective",
+      "wrong_item",
+      "other",
+    ]);
   });
 });

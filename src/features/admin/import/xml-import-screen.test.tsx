@@ -17,23 +17,41 @@ const SOURCE = {
   name: "Tedarikçi A",
   stock_mode: "theirs",
   category_matches: { "Kadın > Elbise": { category: 1, product_class: null } },
-  colour_matches: {},
-  size_matches: {},
+  option_matches: {},
 };
 const CATEGORIES = [
   { id: 1, name: "Elbise", parent_id: null, slug: "elbise" },
   { id: 2, name: "Gömlek", parent_id: null, slug: "gomlek" },
 ];
-const COLOURS = [
-  { id: 5, name: "Kırmızı", is_active: true },
-  { id: 6, name: "Mavi", is_active: true },
+const OPTIONS = [
+  {
+    id: 1,
+    name: "Renk",
+    meaning: "colour",
+    class_count: 1,
+    values: [
+      { id: 5, name: "Kırmızı", code: "KRM", hex_code: "#FF0000", is_active: true },
+      { id: 6, name: "Mavi", code: "MAV", hex_code: "#0000FF", is_active: true },
+      { id: 7, name: "Eski", code: "ESK", hex_code: "#000000", is_active: false },
+    ],
+  },
+  {
+    id: 2,
+    name: "Beden",
+    meaning: "size",
+    class_count: 1,
+    values: [
+      { id: 10, name: "S", code: "S", hex_code: null, is_active: true },
+      { id: 11, name: "M", code: "M", hex_code: null, is_active: true },
+    ],
+  },
 ];
 const CLASSES = [{ id: 4, name: "Giyim", sizes: ["S", "M", "L"] }];
 
 const variant = (code: string, colour: string, size: string, stock: number | null) => ({
   code,
-  colour,
-  size,
+  value_ids: [5, 11],
+  options: [colour, size],
   barcode: null,
   barcode_exists: false,
   file_stock: stock,
@@ -65,8 +83,21 @@ const PREVIEW = {
   brake: { tripped: false, reasons: [] },
   values: {
     categories: [{ value: "Erkek > Gömlek", count: 1, matched: false }],
-    colours: [{ value: "Mavi", count: 1, matched: false }],
-    sizes: [{ value: "Medium", count: 2, matched: false }],
+    options: [
+      {
+        option_id: 1,
+        name: "Renk",
+        values: [
+          { value: "Kırmızı", count: 2, matched: true },
+          { value: "Lacivert", count: 1, matched: false },
+        ],
+      },
+      {
+        option_id: 2,
+        name: "Beden",
+        values: [{ value: "Medium", count: 2, matched: false }],
+      },
+    ],
   },
   items: [
     planned({ photo_count: 3 }),
@@ -115,7 +146,7 @@ let sourceState: Record<string, unknown> = {};
 
 function route(url: string) {
   if (url.endsWith("/categories")) return CATEGORIES;
-  if (url.endsWith("/colours")) return COLOURS;
+  if (url.endsWith("/options")) return OPTIONS;
   if (url.endsWith("/product-classes")) return CLASSES;
   if (url.includes("/runs/")) return { ...RUN_DONE, ...runState };
   return { ...SOURCE, ...sourceState };
@@ -192,7 +223,8 @@ describe("matching the file's values", () => {
   it("lists only the values that are not matched yet", async () => {
     await show();
     expect(screen.getByText(/Erkek > Gömlek/, { selector: "label" })).toBeTruthy();
-    expect(screen.getByText(/Mavi/, { selector: "label" })).toBeTruthy();
+    expect(screen.getByText(/Lacivert/, { selector: "label" })).toBeTruthy();
+    expect(screen.queryByText(/Kırmızı/, { selector: "label" })).toBeNull();
     expect(screen.getByText(/Medium/, { selector: "label" })).toBeTruthy();
     expect(screen.queryByText(/Kadın > Elbise/)).toBeNull();
   });
@@ -200,8 +232,8 @@ describe("matching the file's values", () => {
   it("saves the picks together with the saved matches, then previews the file again", async () => {
     const user = await show();
     await user.selectOptions(screen.getByLabelText(/Kategori: Erkek > Gömlek/), "2");
-    await user.selectOptions(screen.getByLabelText(/Renk: Mavi/), "6");
-    await user.selectOptions(screen.getByLabelText(/Beden: Medium/), "M");
+    await user.selectOptions(screen.getByLabelText(/Renk: Lacivert/), "6");
+    await user.selectOptions(screen.getByLabelText(/Beden: Medium/), "11");
     await user.click(screen.getByRole("button", { name: "Eşleşmeleri kaydet" }));
     await waitFor(() => expect(api.PATCH).toHaveBeenCalled());
     expect(api.PATCH.mock.calls[0]?.[1].body).toEqual({
@@ -209,8 +241,7 @@ describe("matching the file's values", () => {
         "Kadın > Elbise": { category: 1, product_class: null },
         "Erkek > Gömlek": { category: 2, product_class: null },
       },
-      colour_matches: { Mavi: 6 },
-      size_matches: { Medium: "M" },
+      option_matches: { "1": { Lacivert: 6 }, "2": { Medium: 11 } },
     });
     await waitFor(() => expect(posted("/preview")).toHaveLength(2));
   });

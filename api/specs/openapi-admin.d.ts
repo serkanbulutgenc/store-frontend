@@ -1407,85 +1407,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/colours": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Colours */
-        get: operations["catalog_list_colours"];
-        put?: never;
-        /** Create Colour */
-        post: operations["catalog_create_colour"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/colours/bulk/active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Bulk Set Colour Active
-         * @description Activate or deactivate. One result per Colour; one already there is skipped.
-         */
-        post: operations["catalog_bulk_set_colour_active"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/colours/bulk/delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Bulk Delete Colours
-         * @description Owner only. One result per Colour; one in use is refused with the reason.
-         */
-        post: operations["catalog_bulk_delete_colours"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/colours/{colour_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete Colour
-         * @description Owner only. Refused while a Variant or photo uses the Colour.
-         */
-        delete: operations["catalog_delete_colour"];
-        options?: never;
-        head?: never;
-        /** Update Colour */
-        patch: operations["catalog_update_colour"];
-        trace?: never;
-    };
     "/api/admin/contact-categories": {
         parameters: {
             query?: never;
@@ -2352,6 +2273,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/option-values/{value_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Option Value
+         * @description Refused while a Variant or Photo uses the value: deactivate it instead.
+         */
+        delete: operations["catalog_delete_option_value"];
+        options?: never;
+        head?: never;
+        /** Update Option Value */
+        patch: operations["catalog_update_option_value"];
+        trace?: never;
+    };
+    "/api/admin/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Options */
+        get: operations["catalog_list_options"];
+        put?: never;
+        /** Create Option */
+        post: operations["catalog_create_option"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/options/{option_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Option
+         * @description Refused while a Product class or a Variant uses the Option.
+         */
+        delete: operations["catalog_delete_option"];
+        options?: never;
+        head?: never;
+        /** Update Option */
+        patch: operations["catalog_update_option"];
+        trace?: never;
+    };
+    "/api/admin/options/{option_id}/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Option Value */
+        post: operations["catalog_create_option_value"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/options/{option_id}/values/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder Option Values */
+        put: operations["catalog_reorder_option_values"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/orders": {
         parameters: {
             query?: never;
@@ -2853,6 +2868,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/product-classes/{class_id}/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Class Options
+         * @description Owner only. Refused once the class has Products.
+         */
+        put: operations["catalog_set_class_options"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/product-classes/{class_id}/size-guide": {
         parameters: {
             query?: never;
@@ -3063,8 +3098,8 @@ export interface paths {
         put?: never;
         /**
          * Generate Variants
-         * @description Create every missing colour x size Variant; existing ones are reported as
-         *     skipped.
+         * @description Create every missing combination of the chosen Option values; existing ones are
+         *     reported as skipped.
          */
         post: operations["catalog_generate_variants"];
         delete?: never;
@@ -4572,27 +4607,6 @@ export interface components {
             /** Own Brand */
             own_brand?: boolean | null;
         };
-        /** BulkColourActiveIn */
-        BulkColourActiveIn: {
-            /** Ids */
-            ids: number[];
-            /** Is Active */
-            is_active: boolean;
-        };
-        /** BulkColourResult */
-        BulkColourResult: {
-            /** Code */
-            code?: string | null;
-            /** Id */
-            id: number;
-            /** Message */
-            message?: string | null;
-            /**
-             * Outcome
-             * @enum {string}
-             */
-            outcome: "ok" | "skipped" | "failed";
-        };
         /** BulkContentIn */
         BulkContentIn: {
             /** Ids */
@@ -5185,6 +5199,69 @@ export interface components {
             /** Parent Id */
             parent_id?: number | null;
         };
+        /** ClassOptionOut */
+        ClassOptionOut: {
+            /**
+             * Changes Photos
+             * @description Photos are tagged with its values.
+             */
+            changes_photos: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Values */
+            values: components["schemas"]["ClassOptionValueOut"][];
+        };
+        /** ClassOptionPickIn */
+        ClassOptionPickIn: {
+            /**
+             * Changes Photos
+             * @default false
+             */
+            changes_photos: boolean;
+            /** Option Id */
+            option_id: number;
+        };
+        /** ClassOptionValueOut */
+        ClassOptionValueOut: {
+            /**
+             * Hex Code
+             * @description The swatch; colour Options only.
+             */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Is Active
+             * @description A deactivated value cannot be chosen.
+             */
+            is_active: boolean;
+            /** Name */
+            name: string;
+        };
+        /** ClassOptionValueRefOut */
+        ClassOptionValueRefOut: {
+            /** Hex Code */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** ClassOptionsIn */
+        ClassOptionsIn: {
+            /**
+             * Options
+             * @description Zero to three Options, in order; at most one changes the Photos.
+             */
+            options: components["schemas"]["ClassOptionPickIn"][];
+        };
         /** CollectionIn */
         CollectionIn: {
             /**
@@ -5286,35 +5363,6 @@ export interface components {
             /** Submitted At */
             submitted_at: string | null;
             submitted_by: components["schemas"]["PersonOut"] | null;
-        };
-        /** ColourIn */
-        ColourIn: {
-            /** Hex Code */
-            hex_code: string;
-            /** Name */
-            name: string;
-        };
-        /** ColourOut */
-        ColourOut: {
-            /** Code */
-            code: string;
-            /** Hex Code */
-            hex_code: string;
-            /** Id */
-            id: number;
-            /** Is Active */
-            is_active: boolean;
-            /** Name */
-            name: string;
-        };
-        /** ColourPatch */
-        ColourPatch: {
-            /** Hex Code */
-            hex_code?: string | null;
-            /** Is Active */
-            is_active?: boolean | null;
-            /** Name */
-            name?: string | null;
         };
         /** ContactCategoryIn */
         ContactCategoryIn: {
@@ -5550,10 +5598,8 @@ export interface components {
         FileValuesOut: {
             /** Categories */
             categories: components["schemas"]["FileValueOut"][];
-            /** Colours */
-            colours: components["schemas"]["FileValueOut"][];
-            /** Sizes */
-            sizes: components["schemas"]["FileValueOut"][];
+            /** Options */
+            options: components["schemas"]["OptionFileValuesOut"][];
         };
         /**
          * Gender
@@ -5818,14 +5864,12 @@ export interface components {
         ImportRowOut: {
             /** Action */
             action: string;
-            /** Colour */
-            colour: string;
+            /** Options */
+            options: string;
             /** Product */
             product: string;
             /** Row */
             row: number;
-            /** Size */
-            size: string;
             /** Sku */
             sku: string;
         };
@@ -5867,10 +5911,6 @@ export interface components {
             category_matches?: {
                 [key: string]: components["schemas"]["CategoryMatch"];
             };
-            /** Colour Matches */
-            colour_matches?: {
-                [key: string]: number;
-            };
             /** Default Product Class */
             default_product_class?: number | null;
             /** Fetch Every Minutes */
@@ -5888,6 +5928,12 @@ export interface components {
             };
             /** Name */
             name: string;
+            /** Option Matches */
+            option_matches?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
             /** Overwrite */
             overwrite?: string[] | null;
             /** Price Markup */
@@ -5899,10 +5945,6 @@ export interface components {
             price_round: number;
             /** Shape */
             shape: string;
-            /** Size Matches */
-            size_matches?: {
-                [key: string]: string;
-            };
             /**
              * Stock Mode
              * @default theirs
@@ -5925,10 +5967,6 @@ export interface components {
             category_matches: {
                 [key: string]: components["schemas"]["CategoryMatch"];
             };
-            /** Colour Matches */
-            colour_matches: {
-                [key: string]: number;
-            };
             /** Default Product Class */
             default_product_class?: number | null;
             /** Fetch Every Minutes */
@@ -5950,6 +5988,12 @@ export interface components {
             };
             /** Name */
             name: string;
+            /** Option Matches */
+            option_matches: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
             /** Overwrite */
             overwrite: string[];
             /** Price Markup */
@@ -5958,10 +6002,6 @@ export interface components {
             price_round: number;
             /** Shape */
             shape: string;
-            /** Size Matches */
-            size_matches: {
-                [key: string]: string;
-            };
             /** Stock Mode */
             stock_mode: string;
             /**
@@ -5982,10 +6022,6 @@ export interface components {
             category_matches?: {
                 [key: string]: components["schemas"]["CategoryMatch"];
             } | null;
-            /** Colour Matches */
-            colour_matches?: {
-                [key: string]: number;
-            } | null;
             /** Default Product Class */
             default_product_class?: number | null;
             /** Fetch Every Minutes */
@@ -6000,6 +6036,12 @@ export interface components {
             } | null;
             /** Name */
             name?: string | null;
+            /** Option Matches */
+            option_matches?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            } | null;
             /** Overwrite */
             overwrite?: string[] | null;
             /** Price Markup */
@@ -6008,10 +6050,6 @@ export interface components {
             price_round?: number | null;
             /** Shape */
             shape?: string | null;
-            /** Size Matches */
-            size_matches?: {
-                [key: string]: string;
-            } | null;
             /** Stock Mode */
             stock_mode?: string | null;
             /** Url */
@@ -6234,6 +6272,13 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** LineOptionOut */
+        LineOptionOut: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
         /** LowStock */
         LowStock: {
             /** Count */
@@ -6243,16 +6288,14 @@ export interface components {
         };
         /** LowStockOut */
         LowStockOut: {
-            /** Colour */
-            colour: string;
             /** On Hand */
             on_hand: number;
+            /** Options */
+            options: components["schemas"]["VariantOptionOut"][];
             /** Product Id */
             product_id: number;
             /** Product Title */
             product_title: string;
-            /** Size */
-            size: string;
             /** Sku */
             sku: string;
             /** Threshold */
@@ -6262,14 +6305,12 @@ export interface components {
         };
         /** LowStockRow */
         LowStockRow: {
-            /** Colour */
-            colour: string;
             /** On Hand */
             on_hand: number;
+            /** Options */
+            options: components["schemas"]["VariantOptionOut"][];
             /** Product Id */
             product_id: number;
-            /** Size */
-            size: string;
             /** Sku */
             sku: string;
             /** Title */
@@ -6447,6 +6488,118 @@ export interface components {
             count: number;
             /** Rows */
             rows: components["schemas"]["HomeReturnRow"][];
+        };
+        /** OptionChoicesIn */
+        OptionChoicesIn: {
+            /** Option Id */
+            option_id: number;
+            /** Value Ids */
+            value_ids: number[];
+        };
+        /** OptionFileValuesOut */
+        OptionFileValuesOut: {
+            /** Name */
+            name: string;
+            /** Option Id */
+            option_id: number;
+            /** Values */
+            values: components["schemas"]["FileValueOut"][];
+        };
+        /** OptionIn */
+        OptionIn: {
+            /**
+             * Meaning
+             * @default
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+        };
+        /** OptionOut */
+        OptionOut: {
+            /**
+             * Class Count
+             * @description Product classes that pick it.
+             */
+            class_count: number;
+            /** Id */
+            id: number;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /**
+             * Values
+             * @description In display order.
+             */
+            values: components["schemas"]["OptionValueOut"][];
+        };
+        /** OptionPatch */
+        OptionPatch: {
+            /** Meaning */
+            meaning?: string | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** OptionValueIn */
+        OptionValueIn: {
+            /**
+             * Code
+             * @description Made from the name if empty.
+             */
+            code?: string | null;
+            /** Hex Code */
+            hex_code?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** OptionValueOut */
+        OptionValueOut: {
+            /**
+             * Code
+             * @description Joined into SKUs; fixed once a Variant uses it.
+             */
+            code: string;
+            /**
+             * Hex Code
+             * @description The swatch; colour Options only.
+             */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+            /** Photo Count */
+            photo_count: number;
+            /** Variant Count */
+            variant_count: number;
+        };
+        /** OptionValuePatch */
+        OptionValuePatch: {
+            /** Code */
+            code?: string | null;
+            /**
+             * Hex Code
+             * @description Empty clears the swatch.
+             */
+            hex_code?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** OptionValuesOrderIn */
+        OptionValuesOrderIn: {
+            /**
+             * Ids
+             * @description Every value of the Option, in the new order.
+             */
+            ids: number[];
         };
         /** OrderAuditOut */
         OrderAuditOut: {
@@ -6661,6 +6814,8 @@ export interface components {
              * @example 349.90
              */
             line_total: string;
+            /** Options */
+            options: components["schemas"]["LineOptionOut"][];
             /** Quantity */
             quantity: number;
             /** Size */
@@ -7103,18 +7258,18 @@ export interface components {
             barcode_exists: boolean;
             /** Code */
             code: string;
-            /** Colour */
-            colour: string;
             /** File Stock */
             file_stock: number | null;
+            /** Options */
+            options: string[];
             /** Photos */
             photos: string[];
             /** Price */
             price: string | null;
-            /** Size */
-            size: string;
             /** Stock Applies */
             stock_applies: boolean;
+            /** Value Ids */
+            value_ids: number[];
         };
         /**
          * Preset
@@ -7191,8 +7346,11 @@ export interface components {
             is_hygiene: boolean;
             /** Name */
             name: string;
-            /** Size Scheme */
-            size_scheme: string;
+            /**
+             * Options
+             * @description The class's Options; left out, the class has none.
+             */
+            options?: components["schemas"]["ClassOptionPickIn"][] | null;
         };
         /** ProductClassOut */
         ProductClassOut: {
@@ -7211,12 +7369,13 @@ export interface components {
             is_hygiene: boolean;
             /** Name */
             name: string;
+            /**
+             * Options
+             * @description The class's Options in order; Variants have one value of each.
+             */
+            options: components["schemas"]["ClassOptionOut"][];
             /** Product Count */
             product_count?: number | null;
-            /** Size Scheme */
-            size_scheme: string;
-            /** Sizes */
-            sizes: string[];
         };
         /** ProductClassPatch */
         ProductClassPatch: {
@@ -7230,14 +7389,11 @@ export interface components {
             is_hygiene?: boolean | null;
             /** Name */
             name?: string | null;
-            /** Size Scheme */
-            size_scheme?: string | null;
         };
         /** ProductImageOut */
         ProductImageOut: {
             /** Alt Text */
             alt_text: string;
-            colour: components["schemas"]["ColourOut"] | null;
             /** Custom Alt Text */
             custom_alt_text: string;
             /** Derivatives */
@@ -7250,6 +7406,8 @@ export interface components {
             id: number;
             /** Is Primary */
             is_primary: boolean;
+            /** @description The value of the Photo-changing Option this Photo shows. */
+            option_value: components["schemas"]["ClassOptionValueRefOut"] | null;
             /** Original Url */
             original_url: string;
             /** Product Id */
@@ -7265,10 +7423,10 @@ export interface components {
         ProductImagePatch: {
             /** Alt Text */
             alt_text?: string | null;
-            /** Colour Id */
-            colour_id?: number | null;
             /** Is Primary */
             is_primary?: boolean | null;
+            /** Option Value Id */
+            option_value_id?: number | null;
         };
         /** ProductIn */
         ProductIn: {
@@ -8182,9 +8340,8 @@ export interface components {
         };
         /** SkippedCombinationOut */
         SkippedCombinationOut: {
-            colour: components["schemas"]["ColourOut"];
-            /** Size */
-            size: string;
+            /** Options */
+            options: components["schemas"]["VariantValueOut"][];
         };
         /** SliderSection */
         SliderSection: {
@@ -8468,12 +8625,13 @@ export interface components {
         };
         /** VariantGenerateIn */
         VariantGenerateIn: {
-            /** Colour Ids */
-            colour_ids: number[];
+            /**
+             * Choices
+             * @description The values to combine, for every Option of the class.
+             */
+            choices: components["schemas"]["OptionChoicesIn"][];
             /** Price Override */
             price_override?: string | null;
-            /** Sizes */
-            sizes: string[];
             /**
              * Stock
              * @default 0
@@ -8491,12 +8649,8 @@ export interface components {
         VariantIn: {
             /** Barcode */
             barcode?: string | null;
-            /** Colour Id */
-            colour_id: number;
             /** Price Override */
             price_override?: string | null;
-            /** Size */
-            size: string;
             /** Sku */
             sku?: string | null;
             /**
@@ -8504,6 +8658,23 @@ export interface components {
              * @default 0
              */
             stock: number;
+            /**
+             * Value Ids
+             * @description One value of each Option of the Product's class.
+             */
+            value_ids: number[];
+        };
+        /** VariantOptionOut */
+        VariantOptionOut: {
+            /**
+             * Hex Code
+             * @description The swatch; a colour Option's values only.
+             */
+            hex_code?: string | null;
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
         };
         /** VariantOut */
         VariantOut: {
@@ -8514,17 +8685,19 @@ export interface components {
              * @description Null without a barcode. A barcode that is not a valid GTIN is kept, but the Product feed will not send it.
              */
             barcode_is_valid_gtin: boolean | null;
-            colour: components["schemas"]["ColourOut"];
             /** Id */
             id: number;
             /** Is Low Stock */
             is_low_stock: boolean;
+            /**
+             * Options
+             * @description The Variant's value of each Option of its class, in order.
+             */
+            options: components["schemas"]["VariantValueOut"][];
             /** Price Override */
             price_override: string | null;
             /** Product Id */
             product_id: number;
-            /** Size */
-            size: string;
             /** Sku */
             sku: string;
             stock: components["schemas"]["StockOut"];
@@ -8537,6 +8710,30 @@ export interface components {
             price_override?: string | null;
             /** Sku */
             sku?: string | null;
+        };
+        /**
+         * VariantValueOut
+         * @description The same for the Dashboard, which also needs the IDs to edit by.
+         */
+        VariantValueOut: {
+            /**
+             * Hex Code
+             * @description The swatch; a colour Option's values only.
+             */
+            hex_code?: string | null;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Option Id */
+            option_id: number;
+            /** Value */
+            value: string;
+            /** Value Id */
+            value_id: number;
         };
         /** VoucherAdminOut */
         VoucherAdminOut: {
@@ -11099,144 +11296,6 @@ export interface operations {
             };
         };
     };
-    catalog_list_colours: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ColourOut"][];
-                };
-            };
-        };
-    };
-    catalog_create_colour: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ColourIn"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ColourOut"];
-                };
-            };
-        };
-    };
-    catalog_bulk_set_colour_active: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkColourActiveIn"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkColourResult"][];
-                };
-            };
-        };
-    };
-    catalog_bulk_delete_colours: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkReferenceDeleteIn"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkReferenceDeleteResult"][];
-                };
-            };
-        };
-    };
-    catalog_delete_colour: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                colour_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    catalog_update_colour: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                colour_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ColourPatch"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ColourOut"];
-                };
-            };
-        };
-    };
     contact_categories_list: {
         parameters: {
             query?: never;
@@ -12546,6 +12605,194 @@ export interface operations {
             };
         };
     };
+    catalog_delete_option_value: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                value_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    catalog_update_option_value: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                value_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionValuePatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionValueOut"];
+                };
+            };
+        };
+    };
+    catalog_list_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionOut"][];
+                };
+            };
+        };
+    };
+    catalog_create_option: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionOut"];
+                };
+            };
+        };
+    };
+    catalog_delete_option: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    catalog_update_option: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionOut"];
+                };
+            };
+        };
+    };
+    catalog_create_option_value: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionValueIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionValueOut"];
+                };
+            };
+        };
+    };
+    catalog_reorder_option_values: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionValuesOrderIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionOut"];
+                };
+            };
+        };
+    };
     orders_list: {
         parameters: {
             query?: {
@@ -13252,6 +13499,32 @@ export interface operations {
             };
         };
     };
+    catalog_set_class_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassOptionsIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductClassOut"];
+                };
+            };
+        };
+    };
     catalog_get_class_size_guide: {
         parameters: {
             query?: never;
@@ -13503,13 +13776,13 @@ export interface operations {
         requestBody: {
             content: {
                 "multipart/form-data": {
-                    /** Colour Id */
-                    colour_id?: number | null;
                     /**
                      * File
                      * Format: binary
                      */
                     file: string;
+                    /** Option Value Id */
+                    option_value_id?: number | null;
                 };
             };
         };

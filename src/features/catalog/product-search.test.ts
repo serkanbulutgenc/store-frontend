@@ -25,36 +25,30 @@ async function open(address: string) {
 }
 
 describe("productSearchSchema", () => {
-  it("reads the colour and size a Variant link carries", () => {
-    expect(productSearchSchema.parse({ colour: "20", size: "Tek Ebat" })).toEqual({
-      colour: 20,
-      size: "Tek Ebat",
-    });
+  it("ignores an old colour= or size= link, which opens the page all the same", () => {
+    const result = productSearchSchema.safeParse({ colour: "20", size: "M" });
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual({});
+  });
+});
+
+describe("Option parameters", () => {
+  it("reads one o<option id> parameter per Option, as numbers", () => {
+    expect(productSearchSchema.parse({ o3: "11", o12: 44 })).toEqual({ o3: 11, o12: 44 });
   });
 
-  it("takes a number that the router already parsed", () => {
-    expect(productSearchSchema.parse({ colour: 20 }).colour).toBe(20);
-  });
-
-  it("treats anything unreadable as not given, never as an error", () => {
-    for (const junk of [
-      { colour: "abc" },
-      { colour: "-3" },
-      { colour: "1.5" },
-      { colour: "0" },
-      { colour: ["1", "2"] },
-      { size: "" },
-      { size: ["M", "L"] },
-    ]) {
-      const result = productSearchSchema.safeParse(junk);
-      expect(result.success).toBe(true);
-      expect(result.data?.colour).toBeUndefined();
-      expect(result.data?.size).toBeUndefined();
-    }
+  it("drops what is not a positive whole number, and every other key", () => {
+    expect(
+      productSearchSchema.parse({ o3: "abc", o4: "-1", o5: "7", option: "9", o: "1", utm: "x" }),
+    ).toEqual({ o5: 7 });
   });
 });
 
 describe("a Variant link opened on the server", () => {
+  it("keeps Option parameters, without redirecting", async () => {
+    expect(await open("/urun/elbise?o3=11&o4=15")).toMatchObject({ status: 200, location: null });
+  });
+
   it("keeps a numbered size, without redirecting", async () => {
     expect(await open("/urun/elbise?colour=20&size=38")).toEqual({
       status: 200,

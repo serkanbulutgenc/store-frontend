@@ -42,10 +42,10 @@ export const browseSearchSchema = z.object({
     .union([z.string().trim().min(1), z.number().transform(String)])
     .optional()
     .catch(undefined),
-  colour: list(z.number().int().positive()),
-  size: list(z.string().min(1)),
   brand: list(z.number().int().positive()),
   option: list(z.number().int().positive()),
+  /** Values of the store's variant Options (Renk, Beden, ...); `option` is the attribute filter. */
+  option_value: list(z.number().int().positive()),
   price_min: price,
   price_max: price,
   in_stock: z.boolean().optional().catch(undefined),
@@ -64,10 +64,9 @@ export function effectiveSort(s: Pick<BrowseSearch, "q" | "sort">): Sort {
 type ListQuery = {
   category?: string;
   q?: string;
-  colour?: number[];
-  size?: string[];
   brand?: number[];
   option?: number[];
+  option_value?: number[];
   price_min?: number;
   price_max?: number;
   in_stock: boolean;
@@ -85,10 +84,9 @@ export function toListQuery(s: BrowseSearch, opts: { category?: string; page: nu
   };
   if (opts.category) q.category = opts.category;
   if (s.q) q.q = s.q;
-  if (s.colour?.length) q.colour = s.colour;
-  if (s.size?.length) q.size = s.size;
   if (s.brand?.length) q.brand = s.brand;
   if (s.option?.length) q.option = s.option;
+  if (s.option_value?.length) q.option_value = s.option_value;
   if (s.price_min !== undefined) q.price_min = s.price_min;
   if (s.price_max !== undefined) q.price_max = s.price_max;
   if (s.on_sale) q.on_sale = true;
@@ -144,6 +142,20 @@ export function withFilters(current: BrowseSearch, patch: Partial<BrowseSearch>)
 export function toggleValue<T>(values: readonly T[] | undefined, value: T): T[] {
   const current = values ?? [];
   return current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
+}
+
+/**
+ * The patch for ticking or unticking one Option value. The API says which values are chosen,
+ * so the new list starts from them.
+ */
+export function toggleOptionValue(
+  facets: { variant_options: { values: { id: number; selected: boolean }[] }[] },
+  valueId: number,
+): Pick<BrowseSearch, "option_value"> {
+  const chosen = facets.variant_options.flatMap((o) =>
+    o.values.filter((v) => v.selected).map((v) => v.id),
+  );
+  return { option_value: toggleValue(chosen, valueId) };
 }
 
 /** Identifies the filter/sort set of a listing, whatever page of it is shown. */

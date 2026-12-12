@@ -55,6 +55,7 @@ describe("first row of product cards", () => {
         sizes: [],
         brands: [],
         attributes: [],
+        variant_options: [],
         price: { min: null, max: null },
       },
     };

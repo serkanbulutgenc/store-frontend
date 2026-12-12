@@ -3,12 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
+import { optionsText } from "@/lib/option-text";
 import { type OrderAccess, type TrackedOrder, useOrderActions } from "../queries";
 import {
-  RETURN_REASONS,
+  type RETURN_REASONS,
   reasonLabel,
   returnAvailability,
   returnBody,
+  returnReasons,
   returnShippingNote,
   returnStatusLabel,
 } from "../returns";
@@ -57,7 +59,10 @@ function CancelOrder({ access }: { access: OrderAccess }) {
 function ReturnForm({ order, access }: { order: TrackedOrder; access: OrderAccess }) {
   const { requestReturn } = useOrderActions(access);
   const [quantities, setQuantities] = useState<Record<number, number>>({});
-  const [reason, setReason] = useState<(typeof RETURN_REASONS)[number]["value"]>("wrong_size");
+  const reasons = returnReasons(order.lines);
+  const [reason, setReason] = useState<(typeof RETURN_REASONS)[number]["value"]>(
+    reasons[0]?.value ?? "other",
+  );
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
   const body = returnBody(quantities, reason, note);
@@ -94,9 +99,7 @@ function ReturnForm({ order, access }: { order: TrackedOrder; access: OrderAcces
                 />
                 <span>
                   {l.title}
-                  <span className="block text-muted-foreground">
-                    {l.colour} · {l.size}
-                  </span>
+                  <span className="block text-muted-foreground">{optionsText(l.options)}</span>
                   {max === 0 && (
                     <span className="block text-muted-foreground">
                       İade edilemez (hijyen ürünü ya da iade talebi zaten var).
@@ -133,7 +136,7 @@ function ReturnForm({ order, access }: { order: TrackedOrder; access: OrderAcces
           value={reason}
           onChange={(e) => setReason(e.target.value as typeof reason)}
         >
-          {RETURN_REASONS.map((r) => (
+          {reasons.map((r) => (
             <option key={r.value} value={r.value}>
               {r.label}
             </option>

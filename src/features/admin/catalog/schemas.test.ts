@@ -4,6 +4,7 @@ import {
   productFormSchema,
   stockAdjustmentSchema,
   toProductBody,
+  toVariantBody,
   variantEditSchema,
   variantFormSchema,
 } from "./schemas";
@@ -91,39 +92,33 @@ describe("toProductBody", () => {
 });
 
 describe("variantFormSchema", () => {
-  it("needs a colour and size; sku, barcode and override are optional", () => {
-    expect(
-      variantFormSchema.safeParse({
-        colour_id: "",
-        size: "",
-        sku: "",
-        barcode: "",
-        price_override: "",
-        stock: "0",
-      }).success,
-    ).toBe(false);
-    expect(
-      variantFormSchema.safeParse({
-        colour_id: "3",
-        size: "M",
-        sku: "",
-        barcode: "",
-        price_override: "",
-        stock: "5",
-      }).success,
-    ).toBe(true);
+  const schema = variantFormSchema([
+    { id: 1, name: "Renk" },
+    { id: 2, name: "Kumaş" },
+  ]);
+  const ok = { o1: "3", o2: "7", sku: "", barcode: "", price_override: "", stock: "5" };
+
+  it("needs a value of every Option; sku, barcode and override are optional", () => {
+    expect(schema.safeParse({ ...ok, o1: "" }).success).toBe(false);
+    expect(schema.safeParse({ ...ok, o2: "" }).success).toBe(false);
+    expect(schema.safeParse(ok).success).toBe(true);
+  });
+  it("asks for the Option by name", () => {
+    const error = schema.safeParse({ ...ok, o2: "" }).error?.issues[0]?.message;
+    expect(error).toBe("Kumaş seçin.");
+  });
+  it("takes a class with one Option, or none", () => {
+    const one = variantFormSchema([{ id: 9, name: "Kumaş" }]);
+    expect(one.safeParse({ ...ok, o9: "1" }).success).toBe(true);
+    expect(variantFormSchema([]).safeParse(ok).success).toBe(true);
   });
   it("rejects negative opening stock", () => {
-    expect(
-      variantFormSchema.safeParse({
-        colour_id: "3",
-        size: "M",
-        sku: "",
-        barcode: "",
-        price_override: "",
-        stock: "-1",
-      }).success,
-    ).toBe(false);
+    expect(schema.safeParse({ ...ok, stock: "-1" }).success).toBe(false);
+  });
+  it("sends the values in the class's order", () => {
+    expect(toVariantBody({ ...ok, o1: "3", o2: "7" }, [{ id: 2 }, { id: 1 }]).value_ids).toEqual([
+      7, 3,
+    ]);
   });
 });
 

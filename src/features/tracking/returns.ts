@@ -10,6 +10,10 @@ export const RETURN_REASONS: { value: ReturnReason; label: string }[] = [
   { value: "other", label: "Diğer" },
 ];
 
+/** "Beden uymadı" fits only when some line's Product has a size Option now. */
+export const returnReasons = (lines: readonly { offers_wrong_size: boolean }[]) =>
+  RETURN_REASONS.filter((r) => r.value !== "wrong_size" || lines.some((l) => l.offers_wrong_size));
+
 const STATUS: Record<string, string> = {
   requested: "İnceleniyor",
   approved: "Onaylandı, ürünleri gönderebilirsiniz",

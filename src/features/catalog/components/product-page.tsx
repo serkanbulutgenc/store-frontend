@@ -27,8 +27,7 @@ import { ProductDescription } from "./product-description";
 import { ProductGallery } from "./product-gallery";
 import { RecentlyViewed } from "./recently-viewed";
 import { SimilarProducts } from "./similar-products";
-import { SizePickerExtras } from "./size-guide";
-import { ColourChips, HygieneNotice, QuantityStepper, SizeChips } from "./variant-picker/options";
+import { HygieneNotice, OptionPickers, QuantityStepper } from "./variant-picker/options";
 import { useVariantPick } from "./variant-picker/use-variant-pick";
 
 const tabClass =
@@ -101,13 +100,14 @@ export function ProductPage({
 }: {
   product: ProductDetail;
   similar: ProductCard[];
-  /** The colour and size a Variant link named, if any. */
+  /** The Option values (and an old size) a Variant link named, if any. */
   initial?: ProductSearch;
 }) {
   const pick = useVariantPick(product, initial);
   const rating = ratingSummary(product);
   useEffect(() => recordViewed(product.slug), [product.slug]);
-  const { colourId, sizes, size: activeSize, variant, needsSize, colourSoldOut } = pick;
+  const { variant, missing, soldOut } = pick;
+  const photoOption = product.options.find((o) => o.changes_photos);
   // The picked tab belongs to one Product: moving to another starts at the first tab.
   const [picked, setPicked] = useState({ slug: product.slug, tab: "attributes" });
   const tab = picked.slug === product.slug ? picked.tab : "attributes";
@@ -144,7 +144,7 @@ export function ProductPage({
       )}
       <div className="gap-10 lg:grid lg:grid-cols-2">
         <ProductGallery
-          key={colourId}
+          key={photoOption ? (pick.picks[photoOption.id] ?? 0) : 0}
           photos={pick.photos}
           fallback={product.image}
           sizes="(min-width: 1024px) 50vw, 100vw"
@@ -201,9 +201,7 @@ export function ProductPage({
             </p>
           )}
 
-          <ColourChips colours={product.colours} colourId={colourId} onSelect={pick.setColourId} />
-          <SizeChips sizes={sizes} size={activeSize} onSelect={pick.setSize} />
-          <SizePickerExtras product={product} />
+          <OptionPickers product={product} pick={pick} />
 
           <div className="space-y-2">
             <p aria-live="polite" className="min-h-6 font-medium text-primary">
@@ -218,7 +216,7 @@ export function ProductPage({
                 onClick={() => variant && pick.addVariant(variant.id)}
               >
                 <ShoppingBag className="size-5" aria-hidden="true" />
-                {addLabel(variant, needsSize, colourSoldOut)}
+                {addLabel(variant, missing, soldOut)}
               </Button>
               <HeartButton
                 productId={product.id}
@@ -228,7 +226,7 @@ export function ProductPage({
             {variant && !variant.in_stock && (
               <NotifyMe productSlug={product.slug} variantId={variant.id} />
             )}
-            {colourSoldOut && !variant && <NotifyHint />}
+            {soldOut && !variant && <NotifyHint />}
           </div>
 
           <p className="flex items-start gap-2 rounded-md bg-rose-soft px-3 py-2 text-sm">

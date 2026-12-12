@@ -6,7 +6,6 @@ import { type ReactNode, Suspense } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
 import type { Me } from "@/lib/api/me";
-import { ColoursScreen } from "../references";
 import { CategoriesScreen } from "./categories-screen";
 
 const api = vi.hoisted(() => ({ GET: vi.fn(), PATCH: vi.fn() }));
@@ -24,7 +23,7 @@ const who = (permissions: string[]): Me => ({
   mfa_enrolled: true,
 });
 
-const paging = { search: { page: 1, size: 10 as const }, onSearchChange: () => {} };
+const _paging = { search: { page: 1, size: 10 as const }, onSearchChange: () => {} };
 
 /** The API holds one row; a PATCH changes what the next read returns. */
 async function show(row: Record<string, unknown>, screenFor: ReactNode) {
@@ -43,59 +42,16 @@ async function show(row: Record<string, unknown>, screenFor: ReactNode) {
   return userEvent.setup();
 }
 const button = (name: string) => screen.getByRole("button", { name });
-const menu = () => screen.queryByRole("button", { name: "Bordo işlemleri" });
-async function openMenu(user: ReturnType<typeof userEvent.setup>) {
+const _menu = () => screen.queryByRole("button", { name: "Bordo işlemleri" });
+async function _openMenu(user: ReturnType<typeof userEvent.setup>) {
   await user.click(button("Bordo işlemleri"));
 }
-const item = (name: string) => screen.getByRole("menuitem", { name });
+const _item = (name: string) => screen.getByRole("menuitem", { name });
 const missing = (name: string) => expect(screen.queryByRole("button", { name })).toBeNull();
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-});
-
-describe("Colour on/off", () => {
-  const colour = (is_active: boolean) => ({
-    id: 3,
-    name: "Bordo",
-    code: "BRD",
-    hex_code: "#6b2d5c",
-    is_active,
-  });
-  const manager = who(["manage_colours"]);
-
-  it.each([
-    [true, "Pasifleştir", "Aktifleştir", "Pasif", "Renk pasifleştirildi."],
-    [false, "Aktifleştir", "Pasifleştir", "Aktif", "Renk aktifleştirildi."],
-  ])("flips an active=%s Colour at once and shows it", async (active, from, to, cell, done) => {
-    const user = await show(colour(active), <ColoursScreen me={manager} {...paging} />);
-    await openMenu(user);
-    await user.click(item(from));
-    expect(api.PATCH).toHaveBeenCalledExactlyOnceWith("/api/admin/colours/{colour_id}", {
-      params: { path: { colour_id: 3 } },
-      body: { is_active: !active },
-    });
-    expect(await screen.findByRole("cell", { name: cell })).toBeTruthy();
-    await openMenu(user);
-    expect(item(to)).toBeTruthy();
-    expect(toast.success).toHaveBeenCalledWith(done);
-  });
-
-  it("shows why it failed and keeps the old state", async () => {
-    const user = await show(colour(true), <ColoursScreen me={manager} {...paging} />);
-    api.PATCH.mockRejectedValue(new ApiError(409, "x", "Renk kullanımda."));
-    await openMenu(user);
-    await user.click(item("Pasifleştir"));
-    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith("Renk kullanımda."));
-    expect(screen.getByRole("cell", { name: "Aktif" })).toBeTruthy();
-    expect(toast.success).not.toHaveBeenCalled();
-  });
-
-  it("offers nothing to someone who cannot manage Colours", async () => {
-    await show(colour(true), <ColoursScreen me={who([])} {...paging} />);
-    expect(menu()).toBeNull();
-  });
 });
 
 describe("Category show on home page", () => {

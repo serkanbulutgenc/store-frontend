@@ -19,6 +19,7 @@ import { useVoucherField } from "@/features/basket/use-voucher-field";
 import { RequiredPageLink } from "@/features/static-pages/components/required-page-link";
 import { ApiError } from "@/lib/api/errors";
 import { formatTry } from "@/lib/format";
+import { optionsText } from "@/lib/option-text";
 import { useDebounced } from "@/lib/use-debounced";
 import { cn } from "@/lib/utils";
 import { discountCampaigns, freeShippingCampaign } from "../campaigns";
@@ -390,9 +391,7 @@ export function CheckoutPage() {
                   <div className="flex justify-between gap-2">
                     <span>
                       {l.quantity} × {l.title}
-                      <span className="block text-muted-foreground">
-                        {l.colour.name} · {l.size}
-                      </span>
+                      <span className="block text-muted-foreground">{optionsText(l.options)}</span>
                     </span>
                     <span>{formatTry(l.line_total)}</span>
                   </div>

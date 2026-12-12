@@ -12,6 +12,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type PublicSettings, settingsQuery } from "@/features/basket/queries";
 import type { ProductDetail } from "../queries";
+import { optioned } from "./legacy-fixture";
 import { ProductPage } from "./product-page";
 import { VariantPickerContent } from "./variant-picker/variant-picker-dialog";
 
@@ -63,12 +64,13 @@ const variant = (
 const photo = (id: number, colour_id: number, alt: string) => ({
   id,
   colour_id,
+  option_value_id: colour_id,
   is_primary: false,
   alt,
   sizes: [{ width: 400, url: `/media/${id}.webp` }],
 });
 
-const product = {
+const legacy = {
   id: 1,
   slug: "elbise",
   title: "Elbise",
@@ -96,7 +98,8 @@ const product = {
     variant(3, RED, "S", 0, "120.00"),
     variant(4, RED, "M", 0, "120.00"),
   ],
-} as unknown as ProductDetail;
+};
+const product = optioned(legacy) as unknown as ProductDetail;
 
 function open(
   { alerts }: { alerts: boolean },

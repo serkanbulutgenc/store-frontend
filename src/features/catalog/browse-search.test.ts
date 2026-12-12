@@ -23,8 +23,7 @@ describe("browseSearchSchema", () => {
     expect(
       browseSearchSchema.parse({
         q: "elbise",
-        colour: [1, 2],
-        size: ["M"],
+        option_value: [1, 2],
         brand: [3],
         price_min: 100,
         price_max: 500,
@@ -32,7 +31,13 @@ describe("browseSearchSchema", () => {
         sort: "price_asc",
         page: 2,
       }),
-    ).toMatchObject({ q: "elbise", colour: [1, 2], in_stock: false, sort: "price_asc", page: 2 });
+    ).toMatchObject({
+      q: "elbise",
+      option_value: [1, 2],
+      in_stock: false,
+      sort: "price_asc",
+      page: 2,
+    });
   });
 
   it("turns a numeric ?q= (the URL parser yields a number) into a string", () => {
@@ -42,7 +47,7 @@ describe("browseSearchSchema", () => {
   it("drops garbage instead of throwing", () => {
     expect(
       browseSearchSchema.parse({
-        colour: "x",
+        option_value: "x",
         sort: "cheapest",
         page: -3,
         price_min: "abc",
@@ -52,9 +57,9 @@ describe("browseSearchSchema", () => {
   });
 
   it("wraps a single value into an array", () => {
-    expect(browseSearchSchema.parse({ size: "M", colour: 4 })).toEqual({
-      size: ["M"],
-      colour: [4],
+    expect(browseSearchSchema.parse({ brand: 3, option_value: 4 })).toEqual({
+      brand: [3],
+      option_value: [4],
     });
   });
 });
@@ -85,10 +90,17 @@ describe("toListQuery", () => {
   it("passes filters through and omits empty ones", () => {
     expect(
       toListQuery(
-        { q: "a", colour: [1], size: [], price_min: 10, in_stock: false, sort: "price_asc" },
+        { q: "a", option_value: [1], price_min: 10, in_stock: false, sort: "price_asc" },
         { page: 3 },
       ),
-    ).toEqual({ q: "a", colour: [1], price_min: 10, in_stock: false, sort: "price_asc", page: 3 });
+    ).toEqual({
+      q: "a",
+      option_value: [1],
+      price_min: 10,
+      in_stock: false,
+      sort: "price_asc",
+      page: 3,
+    });
   });
 });
 
@@ -161,10 +173,12 @@ describe("runStart", () => {
 
 describe("withFilters", () => {
   it("resets the page when a filter changes", () => {
-    expect(withFilters({ page: 4, q: "a" }, { size: ["M"] })).toEqual({ q: "a", size: ["M"] });
+    expect(withFilters({ page: 4, q: "a" }, { brand: [3] })).toEqual({ q: "a", brand: [3] });
   });
   it("removes a filter set to undefined or an empty list", () => {
-    expect(withFilters({ colour: [1], size: ["M"] }, { colour: [], size: undefined })).toEqual({});
+    expect(
+      withFilters({ option_value: [1], brand: [3] }, { option_value: [], brand: undefined }),
+    ).toEqual({});
   });
   it("omits in_stock when it is back to the default", () => {
     expect(withFilters({ in_stock: false }, { in_stock: true })).toEqual({});
