@@ -1,17 +1,81 @@
-import type { VariantOut } from "./queries";
+import type { ProductOut, VariantOut } from "./queries";
 
-/** Colours present in a Product's Variants, in first-seen order (the grid's rows). */
-export function gridColours(variants: VariantOut[]) {
-  const seen = new Map<number, VariantOut["colour"]>();
-  for (const v of variants) if (!seen.has(v.colour.id)) seen.set(v.colour.id, v.colour);
-  return [...seen.values()];
+/** One Option of the Product's class, with the values a Variant can take. */
+export type ClassOption = ProductOut["product_class"]["options"][number];
+
+/** A Variant's value of one Option, or undefined if it has none. */
+export function valueFor(variant: VariantOut, optionId: number) {
+  return variant.options.find((o) => o.option_id === optionId);
 }
 
-/** Sizes present in the Variants: scheme order first, then any size no longer in the scheme. */
-export function gridSizes(variants: VariantOut[], scheme: string[]) {
-  const present = new Set(variants.map((v) => v.size));
-  const known = scheme.filter((s) => present.has(s));
-  return [...known, ...[...present].filter((s) => !scheme.includes(s))];
+export type GridRow = {
+  key: string;
+  label: string;
+  /** The swatch of the row's colour value, when it has one. */
+  hex: string | null;
+  /** One entry per column; a missing Variant has no cell. */
+  cells: (VariantOut | undefined)[];
+};
+
+export type GridLayout = {
+  /** What the row labels are: the Options before the last, as the first header. */
+  heading: string;
+  columns: { id: number; name: string }[];
+  rows: GridRow[];
+};
+
+/**
+ * The stock grid for one to three Options: the last Option's values are the columns, every
+ * combination of the earlier Options' values that has a Variant is a row ("Siyah · Pamuk"). With
+ * one Option the values are the rows and there is a single "Stok" column; with none, one row.
+ * Only values in use are shown, in the class's order.
+ */
+export function gridLayout(variants: VariantOut[], options: ClassOption[]): GridLayout {
+  const rank = (option: ClassOption, valueId: number) =>
+    option.values.findIndex((x) => x.id === valueId);
+  const rowOptions = options.length > 1 ? options.slice(0, -1) : options;
+  const last = options.length > 1 ? options[options.length - 1] : undefined;
+
+  const columns = last
+    ? last.values
+        .filter((x) => variants.some((v) => valueFor(v, last.id)?.value_id === x.id))
+        .map((x) => ({ id: x.id, name: x.name }))
+    : [{ id: 0, name: "Stok" }];
+
+  const found = new Map<string, number[]>();
+  for (const v of variants) {
+    const ids = rowOptions.map((o) => valueFor(v, o.id)?.value_id ?? 0);
+    found.set(ids.join("|"), ids);
+  }
+  const ordered = [...found.entries()].sort(([, a], [, b]) => {
+    for (const [i, o] of rowOptions.entries()) {
+      const d = rank(o, a[i] ?? 0) - rank(o, b[i] ?? 0);
+      if (d !== 0) return d;
+    }
+    return 0;
+  });
+
+  const rows = ordered.map(([key, ids]) => {
+    const names = rowOptions.flatMap((o, i) => {
+      const value = o.values.find((x) => x.id === ids[i]);
+      return value ? [value.name] : [];
+    });
+    const colour = rowOptions.flatMap((o, i) =>
+      o.meaning === "colour" ? [o.values.find((x) => x.id === ids[i])?.hex_code ?? null] : [],
+    )[0];
+    const rowVariants = variants.filter(
+      (v) => rowOptions.map((o) => valueFor(v, o.id)?.value_id ?? 0).join("|") === key,
+    );
+    return {
+      key,
+      label: names.join(" · "),
+      hex: colour ?? null,
+      cells: columns.map((c) =>
+        last ? rowVariants.find((v) => valueFor(v, last.id)?.value_id === c.id) : rowVariants[0],
+      ),
+    };
+  });
+  return { heading: rowOptions.map((o) => o.name).join(" · "), columns, rows };
 }
 
 /** The API's bounds for one stock change and for opening stock. */
@@ -25,11 +89,6 @@ export function isWhole(text: string) {
 /** A price as the API takes it: digits with exactly two decimals. */
 export function isPrice(text: string) {
   return /^\d+\.\d{2}$/.test(text.trim());
-}
-
-/** Cell lookup keyed by colour and size; a missing combination has no cell. */
-export function cellKey(colourId: number, size: string) {
-  return `${colourId}|${size}`;
 }
 
 /** What the grid holds while editing: the typed text per Variant id (absent = untouched). */
@@ -71,10 +130,28 @@ export function toggle<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((x) => x !== value) : [...list, value];
 }
 
-/** How many new Variants a selection would make (the rest already exist). */
-export function missingCount(variants: VariantOut[], colourIds: number[], sizes: string[]) {
-  const have = new Set(variants.map((v) => cellKey(v.colour.id, v.size)));
-  let n = 0;
-  for (const c of colourIds) for (const s of sizes) if (!have.has(cellKey(c, s))) n++;
-  return n;
+/** The values chosen for each Option (by Option id) a generator request combines. */
+export type Choices = Record<number, number[]>;
+
+function combinations(options: ClassOption[], chosen: Choices): number[][] {
+  let out: number[][] = [[]];
+  for (const o of options) {
+    const ids = chosen[o.id] ?? [];
+    out = out.flatMap((head) => ids.map((id) => [...head, id]));
+  }
+  return out;
+}
+
+/** How many Variants a selection combines, and how many of them do not exist yet. */
+export function missingCount(variants: VariantOut[], options: ClassOption[], chosen: Choices) {
+  const have = new Set(
+    variants.map((v) => options.map((o) => valueFor(v, o.id)?.value_id ?? 0).join("|")),
+  );
+  const all = combinations(options, chosen);
+  return { total: all.length, fresh: all.filter((c) => !have.has(c.join("|"))).length };
+}
+
+/** The generator's request body: one entry per Option of the class. */
+export function choicesBody(options: ClassOption[], chosen: Choices) {
+  return options.map((o) => ({ option_id: o.id, value_ids: chosen[o.id] ?? [] }));
 }

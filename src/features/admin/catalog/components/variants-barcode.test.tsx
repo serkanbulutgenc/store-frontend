@@ -28,6 +28,7 @@ const variant = (size: string, barcode: string | null, valid: boolean | null) =>
     barcode_is_valid_gtin: valid,
     colour: { id: 1, name: "Siyah", hex_code: "#000000" },
     size,
+    options: [],
     price_override: null,
     stock: { on_hand: 3, allocated: 0, waiting: 0 },
     is_low_stock: false,
@@ -37,7 +38,10 @@ function show(...variants: VariantOut[]) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <Suspense>
-        <VariantsSection product={{ variants } as unknown as ProductOut} me={me} />
+        <VariantsSection
+          product={{ variants, product_class: { options: [] } } as unknown as ProductOut}
+          me={me}
+        />
       </Suspense>
     </QueryClientProvider>,
   );

@@ -1816,7 +1816,8 @@ export interface components {
         PageVariantOut: {
             /** Available */
             available: number;
-            colour: components["schemas"]["SwatchOut"];
+            /** @description Only with a colour Option. */
+            colour: components["schemas"]["SwatchOut"] | null;
             /**
              * Gtin
              * @description The barcode, when a Product feed would send it as a GTIN.
@@ -1845,7 +1846,10 @@ export interface components {
             remaining: number | null;
             /** Shelf Price */
             shelf_price: string | null;
-            /** Size */
+            /**
+             * Size
+             * @description Empty without a size Option.
+             */
             size: string;
             /** Sku */
             sku: string;

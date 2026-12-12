@@ -3063,8 +3063,8 @@ export interface paths {
         put?: never;
         /**
          * Generate Variants
-         * @description Create every missing colour x size Variant; existing ones are reported as
-         *     skipped.
+         * @description Create every missing combination of the chosen Option values; existing ones are
+         *     reported as skipped.
          */
         post: operations["catalog_generate_variants"];
         delete?: never;
@@ -5185,6 +5185,51 @@ export interface components {
             /** Parent Id */
             parent_id?: number | null;
         };
+        /** ClassOptionOut */
+        ClassOptionOut: {
+            /**
+             * Changes Photos
+             * @description Photos are tagged with its values.
+             */
+            changes_photos: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Values */
+            values: components["schemas"]["ClassOptionValueOut"][];
+        };
+        /** ClassOptionValueOut */
+        ClassOptionValueOut: {
+            /**
+             * Hex Code
+             * @description The swatch; colour Options only.
+             */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Is Active
+             * @description A deactivated value cannot be chosen.
+             */
+            is_active: boolean;
+            /** Name */
+            name: string;
+        };
+        /** ClassOptionValueRefOut */
+        ClassOptionValueRefOut: {
+            /** Hex Code */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
         /** CollectionIn */
         CollectionIn: {
             /**
@@ -6459,6 +6504,13 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["HomeReturnRow"][];
         };
+        /** OptionChoicesIn */
+        OptionChoicesIn: {
+            /** Option Id */
+            option_id: number;
+            /** Value Ids */
+            value_ids: number[];
+        };
         /** OrderAuditOut */
         OrderAuditOut: {
             /** Action */
@@ -7224,6 +7276,11 @@ export interface components {
             is_hygiene: boolean;
             /** Name */
             name: string;
+            /**
+             * Options
+             * @description The class's Options in order; Variants have one value of each.
+             */
+            options: components["schemas"]["ClassOptionOut"][];
             /** Product Count */
             product_count?: number | null;
             /** Size Scheme */
@@ -7263,6 +7320,8 @@ export interface components {
             id: number;
             /** Is Primary */
             is_primary: boolean;
+            /** @description The value of the Photo-changing Option this Photo shows. */
+            option_value: components["schemas"]["ClassOptionValueRefOut"] | null;
             /** Original Url */
             original_url: string;
             /** Product Id */
@@ -7278,10 +7337,10 @@ export interface components {
         ProductImagePatch: {
             /** Alt Text */
             alt_text?: string | null;
-            /** Colour Id */
-            colour_id?: number | null;
             /** Is Primary */
             is_primary?: boolean | null;
+            /** Option Value Id */
+            option_value_id?: number | null;
         };
         /** ProductIn */
         ProductIn: {
@@ -8195,9 +8254,8 @@ export interface components {
         };
         /** SkippedCombinationOut */
         SkippedCombinationOut: {
-            colour: components["schemas"]["ColourOut"];
-            /** Size */
-            size: string;
+            /** Options */
+            options: components["schemas"]["VariantValueOut"][];
         };
         /** SliderSection */
         SliderSection: {
@@ -8481,12 +8539,13 @@ export interface components {
         };
         /** VariantGenerateIn */
         VariantGenerateIn: {
-            /** Colour Ids */
-            colour_ids: number[];
+            /**
+             * Choices
+             * @description The values to combine, for every Option of the class.
+             */
+            choices: components["schemas"]["OptionChoicesIn"][];
             /** Price Override */
             price_override?: string | null;
-            /** Sizes */
-            sizes: string[];
             /**
              * Stock
              * @default 0
@@ -8504,12 +8563,8 @@ export interface components {
         VariantIn: {
             /** Barcode */
             barcode?: string | null;
-            /** Colour Id */
-            colour_id: number;
             /** Price Override */
             price_override?: string | null;
-            /** Size */
-            size: string;
             /** Sku */
             sku?: string | null;
             /**
@@ -8517,6 +8572,11 @@ export interface components {
              * @default 0
              */
             stock: number;
+            /**
+             * Value Ids
+             * @description One value of each Option of the Product's class.
+             */
+            value_ids: number[];
         };
         /** VariantOptionOut */
         VariantOptionOut: {
@@ -8539,11 +8599,17 @@ export interface components {
              * @description Null without a barcode. A barcode that is not a valid GTIN is kept, but the Product feed will not send it.
              */
             barcode_is_valid_gtin: boolean | null;
-            colour: components["schemas"]["ColourOut"];
+            /** @description Only a class with a colour Option. */
+            colour: components["schemas"]["ColourOut"] | null;
             /** Id */
             id: number;
             /** Is Low Stock */
             is_low_stock: boolean;
+            /**
+             * Options
+             * @description The Variant's value of each Option of its class, in order.
+             */
+            options: components["schemas"]["VariantValueOut"][];
             /** Price Override */
             price_override: string | null;
             /** Product Id */
@@ -8562,6 +8628,30 @@ export interface components {
             price_override?: string | null;
             /** Sku */
             sku?: string | null;
+        };
+        /**
+         * VariantValueOut
+         * @description The same for the Dashboard, which also needs the IDs to edit by.
+         */
+        VariantValueOut: {
+            /**
+             * Hex Code
+             * @description The swatch; a colour Option's values only.
+             */
+            hex_code?: string | null;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Option Id */
+            option_id: number;
+            /** Value */
+            value: string;
+            /** Value Id */
+            value_id: number;
         };
         /** VoucherAdminOut */
         VoucherAdminOut: {
@@ -13528,13 +13618,13 @@ export interface operations {
         requestBody: {
             content: {
                 "multipart/form-data": {
-                    /** Colour Id */
-                    colour_id?: number | null;
                     /**
                      * File
                      * Format: binary
                      */
                     file: string;
+                    /** Option Value Id */
+                    option_value_id?: number | null;
                 };
             };
         };
