@@ -1233,6 +1233,11 @@ export interface components {
              */
             line_total: string;
             /**
+             * Options
+             * @description The Variant's value of each Option, in its class's order.
+             */
+            options: components["schemas"]["VariantOptionOut"][];
+            /**
              * Previous Unit Price
              * @description The price last seen, when `price_changed`.
              */
@@ -1506,6 +1511,11 @@ export interface components {
             price: components["schemas"]["PriceFacet"];
             /** Sizes */
             sizes: components["schemas"]["SizeFacet"][];
+            /**
+             * Variant Options
+             * @description One filter per Option the results use, in the class's order.
+             */
+            variant_options: components["schemas"]["VariantOptionFacet"][];
         };
         /** HomeCategoryOut */
         HomeCategoryOut: {
@@ -1581,6 +1591,13 @@ export interface components {
              */
             page_size: number;
         };
+        /** LineOptionOut */
+        LineOptionOut: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
         /** LinkedCampaignOut */
         LinkedCampaignOut: {
             /** Active */
@@ -1639,6 +1656,23 @@ export interface components {
             id: number;
             /** Label */
             label: string;
+        };
+        /** OptionValueOut */
+        OptionValueOut: {
+            /**
+             * Hex Code
+             * @description The swatch; colour Options only.
+             */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Sold Out
+             * @description No Variant with this value can be bought.
+             */
+            sold_out: boolean;
         };
         /** OrderAddressOut */
         OrderAddressOut: {
@@ -1733,6 +1767,25 @@ export interface components {
              */
             sold_out: boolean;
         };
+        /** PageOptionOut */
+        PageOptionOut: {
+            /** Changes Photos */
+            changes_photos: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /**
+             * Values
+             * @description The values this Product's Variants use, in the Option's order.
+             */
+            values: components["schemas"]["OptionValueOut"][];
+        };
         /** PagePhotoOut */
         PagePhotoOut: {
             /** Alt */
@@ -1743,6 +1796,11 @@ export interface components {
             id: number;
             /** Is Primary */
             is_primary: boolean;
+            /**
+             * Option Value Id
+             * @description The Photo-changing Option's value this Photo shows; none: all.
+             */
+            option_value_id: number | null;
             /** Sizes */
             sizes: components["schemas"]["ImageSizeOut"][];
         };
@@ -1758,7 +1816,8 @@ export interface components {
         PageVariantOut: {
             /** Available */
             available: number;
-            colour: components["schemas"]["SwatchOut"];
+            /** @description Only with a colour Option. */
+            colour: components["schemas"]["SwatchOut"] | null;
             /**
              * Gtin
              * @description The barcode, when a Product feed would send it as a GTIN.
@@ -1768,6 +1827,11 @@ export interface components {
             id: number;
             /** In Stock */
             in_stock: boolean;
+            /**
+             * Option Value Ids
+             * @description The Variant's value of each Option, in the class's Option order.
+             */
+            option_value_ids: number[];
             /**
              * Path
              * @description The product page with this colour and size chosen.
@@ -1782,7 +1846,10 @@ export interface components {
             remaining: number | null;
             /** Shelf Price */
             shelf_price: string | null;
-            /** Size */
+            /**
+             * Size
+             * @description Empty without a size Option.
+             */
             size: string;
             /** Sku */
             sku: string;
@@ -1826,6 +1893,11 @@ export interface components {
              * @example 349.90
              */
             line_total: string;
+            /**
+             * Options
+             * @description Every option the line was sold with, as it read at placement.
+             */
+            options: components["schemas"]["LineOptionOut"][];
             /** Quantity */
             quantity: number;
             /** Size */
@@ -1908,6 +1980,8 @@ export interface components {
             is_hygiene: boolean;
             /** Old Price */
             old_price: string | null;
+            /** Options */
+            options: components["schemas"]["PageOptionOut"][];
             /** Photos */
             photos: components["schemas"]["PagePhotoOut"][];
             /**
@@ -1957,6 +2031,11 @@ export interface components {
              * @description Attribute option ids: any of one attribute's, all attributes.
              */
             option?: number[];
+            /**
+             * Option Value
+             * @description Variant Option value ids: any of one Option's, all Options, met by one Variant. `colour` and `size` still filter.
+             */
+            option_value?: number[];
             /**
              * Page
              * @default 1
@@ -2354,6 +2433,16 @@ export interface components {
              * @example 349.90
              */
             line_total: string;
+            /**
+             * Offers Wrong Size
+             * @description Whether the return reason "wrong_size" fits this line.
+             */
+            offers_wrong_size: boolean;
+            /**
+             * Options
+             * @description Every option the line was sold with, as it read at placement.
+             */
+            options: components["schemas"]["LineOptionOut"][];
             /** Quantity */
             quantity: number;
             /**
@@ -2445,6 +2534,51 @@ export interface components {
              * @description The Voucher this Order used, if any.
              */
             voucher_code?: string | null;
+        };
+        /** VariantOptionFacet */
+        VariantOptionFacet: {
+            /** Id */
+            id: number;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /** Values */
+            values: components["schemas"]["VariantOptionValueFacet"][];
+        };
+        /** VariantOptionOut */
+        VariantOptionOut: {
+            /**
+             * Hex Code
+             * @description The swatch; a colour Option's values only.
+             */
+            hex_code?: string | null;
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
+        /** VariantOptionValueFacet */
+        VariantOptionValueFacet: {
+            /** Count */
+            count: number;
+            /**
+             * Hex Code
+             * @description The swatch; colour Options only.
+             */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Selected
+             * @description Chosen by `option_value`, or by an old `colour` or `size` link.
+             */
+            selected: boolean;
         };
         /** VoucherIn */
         VoucherIn: {
@@ -3281,6 +3415,8 @@ export interface operations {
                 brand?: number[];
                 /** @description Attribute option ids: any of one attribute's, all attributes. */
                 option?: number[];
+                /** @description Variant Option value ids: any of one Option's, all Options, met by one Variant. `colour` and `size` still filter. */
+                option_value?: number[];
                 price_min?: number | string | null;
                 price_max?: number | string | null;
                 in_stock?: boolean;

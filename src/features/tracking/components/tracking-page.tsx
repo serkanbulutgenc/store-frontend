@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { OrderTotals } from "@/features/checkout/components/order-totals";
 import { ApiError } from "@/lib/api/errors";
 import { formatDate, formatTry } from "@/lib/format";
+import { optionsText } from "@/lib/option-text";
 import { paymentLabel, statusLabel } from "../labels";
 import { type TrackedOrder, trackingLinkQuery, useTrackOrder } from "../queries";
 import { OrderActions } from "./order-actions";
@@ -44,9 +45,7 @@ export function OrderView({ order }: { order: TrackedOrder }) {
           <li key={l.sku} className="flex justify-between gap-3 py-2">
             <span>
               {l.quantity} × {l.title}
-              <span className="block text-muted-foreground">
-                {l.colour} · {l.size}
-              </span>
+              <span className="block text-muted-foreground">{optionsText(l.options)}</span>
             </span>
             <span>{formatTry(l.line_total)}</span>
           </li>

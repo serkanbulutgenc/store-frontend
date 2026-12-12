@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProductSearch } from "../product-search";
 import type { ProductDetail } from "../queries";
+import { linkTo, optioned } from "./legacy-fixture";
 import { ProductPage } from "./product-page";
 import { renderInStorefront } from "./render-in-storefront";
 
@@ -73,13 +73,16 @@ const product = {
   ],
 } as unknown as ProductDetail;
 
-const numbered = {
+const optionedProduct = optioned(product) as unknown as ProductDetail;
+
+const numbered = optioned({
   ...product,
   variants: [variant(5, BLACK, "36", 4, "100.00"), variant(6, BLACK, "38", 4, "120.00")],
-} as ProductDetail;
+}) as unknown as ProductDetail;
 
-const page = (initial: ProductSearch, shown = product) =>
-  renderInStorefront(<ProductPage product={shown} similar={[]} initial={initial} />);
+/** `named` is the colour and size a link points at; it is sent as the Option parameters. */
+const page = (named: { colour?: number; size?: string | number }, shown = optionedProduct) =>
+  renderInStorefront(<ProductPage product={shown} similar={[]} initial={linkTo(shown, named)} />);
 
 const pressed = (html: string, label: string) =>
   new RegExp(
@@ -135,6 +138,7 @@ const redSoldOut = {
     variant(2, BLACK, "M", 4, "100.00"),
   ],
 } as ProductDetail;
+const redSoldOutOptioned = optioned(redSoldOut) as unknown as ProductDetail;
 
 /** The colour button with this accessible name, as it stands in the server's HTML. */
 const swatch = (html: string, label: string) =>
@@ -142,7 +146,7 @@ const swatch = (html: string, label: string) =>
 
 describe("Product page of a Product with a sold-out colour", () => {
   it("crosses that colour out and names it as sold out, still choosable", () => {
-    const html = page({}, redSoldOut);
+    const html = page({}, redSoldOutOptioned);
     const red = swatch(html, "Kırmızı (tükendi)");
     expect(red?.querySelector("[data-crossed-out]")).toBeTruthy();
     expect(red?.hasAttribute("disabled")).toBe(false);
@@ -152,8 +156,8 @@ describe("Product page of a Product with a sold-out colour", () => {
 
 describe("Colour heading", () => {
   it("says the chosen colour is sold out", () => {
-    expect(page({ colour: 20 }, redSoldOut)).toContain("Renk: Kırmızı (tükendi)</legend>");
-    expect(page({ colour: 10 }, redSoldOut)).toContain("Renk: Siyah</legend>");
+    expect(page({ colour: 20 }, redSoldOutOptioned)).toContain("Renk: Kırmızı (tükendi)</legend>");
+    expect(page({ colour: 10 }, redSoldOutOptioned)).toContain("Renk: Siyah</legend>");
   });
 });
 
@@ -164,16 +168,16 @@ const addButton = (html: string) =>
 
 describe("A sold-out colour with no size chosen", () => {
   it("says Tükendi on the button instead of asking for a size", () => {
-    const sold = addButton(page({ colour: 20 }, redSoldOut));
+    const sold = addButton(page({ colour: 20 }, redSoldOutOptioned));
     expect(sold?.textContent).toBe("Tükendi");
     expect(sold?.hasAttribute("disabled")).toBe(true);
-    expect(addButton(page({ colour: 10 }, redSoldOut))?.textContent).toBe("Beden seçin");
+    expect(addButton(page({ colour: 10 }, redSoldOutOptioned))?.textContent).toBe("Beden seçin");
   });
 });
 
 describe("Which colour a Product with a sold-out one opens on", () => {
   it("opens on the sold-out colour a Variant link names, with its size", () => {
-    const html = page({ colour: 20, size: "M" }, redSoldOut);
+    const html = page({ colour: 20, size: "M" }, redSoldOutOptioned);
     expect(pressed(html, "Kırmızı \\(tükendi\\)")).toBe(true);
     expect(sizePressed(html, "M")).toBe(true);
     expect(html).toContain("120,00");
@@ -181,13 +185,13 @@ describe("Which colour a Product with a sold-out one opens on", () => {
 
   it("starts on a colour with stock when the link names none", () => {
     // Red is listed first, so only the stock rule can pick Black.
-    expect(pressed(page({}, redSoldOut), "Siyah")).toBe(true);
+    expect(pressed(page({}, redSoldOutOptioned), "Siyah")).toBe(true);
   });
 });
 
 describe("A picked sold-out size", () => {
   it("stays struck through and readable on the dark chip", () => {
-    const html = page({ colour: 20, size: "M" }, redSoldOut);
+    const html = page({ colour: 20, size: "M" }, redSoldOutOptioned);
     const chip = [
       ...new DOMParser()
         .parseFromString(html, "text/html")

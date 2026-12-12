@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { categoryLabels } from "../catalog/labels";
-import { categoriesQuery, coloursQuery, productClassesQuery } from "../catalog/queries";
+import { categoriesQuery, optionsQuery, productClassesQuery } from "../catalog/queries";
 import {
   runQuery,
   sourceQuery,
@@ -43,7 +43,7 @@ import {
 const message = (err: unknown, fallback: string) =>
   err instanceof Error && err.message ? err.message : fallback;
 
-const EMPTY_DRAFT: MatchDraft = { categories: {}, colours: {}, sizes: {} };
+const EMPTY_DRAFT: MatchDraft = { categories: {}, options: {} };
 const TONE = { new: "good", linked: "neutral", known: "neutral", skipped: "warn" } as const;
 
 const unmatched = (values: FileValue[]) => values.filter((v) => !v.matched);
@@ -77,16 +77,14 @@ function Matching({
   onSave: (draft: MatchDraft) => void;
 }) {
   const { data: categories } = useSuspenseQuery(categoriesQuery);
-  const { data: colours } = useSuspenseQuery(coloursQuery);
+  const { data: options } = useSuspenseQuery(optionsQuery);
   const { data: classes } = useSuspenseQuery(productClassesQuery);
   const [draft, setDraft] = useState<MatchDraft>(EMPTY_DRAFT);
-  const open = {
-    categories: unmatched(preview.values.categories),
-    colours: unmatched(preview.values.colours),
-    sizes: unmatched(preview.values.sizes),
-  };
-  if (open.categories.length + open.colours.length + open.sizes.length === 0) return null;
-  const sizes = [...new Set(classes.flatMap((c) => c.sizes))];
+  const openCategories = unmatched(preview.values.categories);
+  const openOptions = preview.values.options
+    .map((o) => ({ ...o, values: unmatched(o.values) }))
+    .filter((o) => o.values.length > 0);
+  if (openCategories.length + openOptions.length === 0) return null;
   const labels = categoryLabels(categories);
 
   return (
@@ -96,7 +94,7 @@ function Matching({
         Dosyadaki değerleri mağazanınkilerle eşleyin; eşleşmeler kaynakla birlikte kaydedilir.
         Eşleşmeyen değeri olan ürünler atlanır.
       </p>
-      {open.categories.map((v) => {
+      {openCategories.map((v) => {
         const pick = draft.categories[v.value] ?? { category: null, product_class: null };
         const set = (changes: Partial<typeof pick>) =>
           setDraft((d) => ({
@@ -138,58 +136,41 @@ function Matching({
           </MatchRow>
         );
       })}
-      {open.colours.map((v) => (
-        <MatchRow
-          key={v.value}
-          id={`col-${v.value}`}
-          label={`Renk: ${v.value} (${v.count} varyant)`}
-        >
-          <Select
-            id={`col-${v.value}`}
-            value={draft.colours[v.value] ?? ""}
-            onChange={(e) =>
-              setDraft((d) => ({
-                ...d,
-                colours: {
-                  ...d.colours,
-                  [v.value]: e.target.value ? Number(e.target.value) : null,
-                },
-              }))
-            }
-          >
-            <option value="">Seçin</option>
-            {colours
-              .filter((c) => c.is_active)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-          </Select>
-        </MatchRow>
-      ))}
-      {open.sizes.map((v) => (
-        <MatchRow
-          key={v.value}
-          id={`size-${v.value}`}
-          label={`Beden: ${v.value} (${v.count} varyant)`}
-        >
-          <Select
-            id={`size-${v.value}`}
-            value={draft.sizes[v.value] ?? ""}
-            onChange={(e) =>
-              setDraft((d) => ({ ...d, sizes: { ...d.sizes, [v.value]: e.target.value || null } }))
-            }
-          >
-            <option value="">Seçin</option>
-            {sizes.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </Select>
-        </MatchRow>
-      ))}
+      {openOptions.flatMap((o) =>
+        o.values.map((v) => {
+          const id = `opt-${o.option_id}-${v.value}`;
+          const chosen = draft.options[o.option_id]?.[v.value] ?? "";
+          return (
+            <MatchRow key={id} id={id} label={`${o.name}: ${v.value} (${v.count} varyant)`}>
+              <Select
+                id={id}
+                value={chosen}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    options: {
+                      ...d.options,
+                      [o.option_id]: {
+                        ...d.options[o.option_id],
+                        [v.value]: e.target.value ? Number(e.target.value) : null,
+                      },
+                    },
+                  }))
+                }
+              >
+                <option value="">Seçin</option>
+                {(options.find((x) => x.id === o.option_id)?.values ?? [])
+                  .filter((x) => x.is_active)
+                  .map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+              </Select>
+            </MatchRow>
+          );
+        }),
+      )}
       <Button type="button" disabled={busy} onClick={() => onSave(draft)}>
         Eşleşmeleri kaydet
       </Button>
@@ -229,7 +210,7 @@ function ItemNotes({ item, theirStock }: { item: PlannedItem; theirStock: boolea
       {stock.length > 0 && (
         <p className="text-muted-foreground">
           {theirStock ? "Onların stoğu (bilgi)" : "Girilecek stok"}:{" "}
-          {stock.map((v) => `${v.colour} ${v.size}: ${v.file_stock}`).join(", ")}
+          {stock.map((v) => `${v.options.join(" ")}: ${v.file_stock}`).join(", ")}
         </p>
       )}
     </div>

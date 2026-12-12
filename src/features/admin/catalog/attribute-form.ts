@@ -25,11 +25,11 @@ export const createSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["options"],
-        message: "Aynı seçenek iki kez yazılmış.",
+        message: "Aynı seçim iki kez yazılmış.",
       });
     }
     if (labels.some((l) => l.length > 64)) {
-      ctx.addIssue({ code: "custom", path: ["options"], message: "Seçenek en fazla 64 karakter." });
+      ctx.addIssue({ code: "custom", path: ["options"], message: "Seçim en fazla 64 karakter." });
     }
     if (
       v.kind === "text" &&
@@ -38,14 +38,14 @@ export const createSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["kind"],
-        message: "Metin özelliği çoklu, filtrelenebilir ya da seçenekli olamaz.",
+        message: "Metin özelliği çoklu, filtrelenebilir ya da seçimli olamaz.",
       });
     }
   });
 
 export const editSchema = z.object({ name, is_filterable: z.enum(["false", "true"]) });
 export const optionSchema = z.object({
-  label: z.string().trim().min(1, "Seçenek adı gerekli.").max(64, "En fazla 64 karakter."),
+  label: z.string().trim().min(1, "Seçim adı gerekli.").max(64, "En fazla 64 karakter."),
 });
 
-export const kindLabel = (kind: string) => (kind === "text" ? "Metin" : "Seçenek listesi");
+export const kindLabel = (kind: string) => (kind === "text" ? "Metin" : "Seçim listesi");

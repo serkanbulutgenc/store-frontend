@@ -1,13 +1,14 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { can, type Me } from "@/lib/api/me";
+import { optionsText } from "@/lib/option-text";
 import { type Column, columnHelper, DataTable } from "../../data-table/data-table";
 import type { ListSearch } from "../../data-table/search";
 import { type LowStockOut, lowStockQuery } from "../queries";
 import { AdjustStockDialog, type AdjustTarget } from "./adjust-stock-dialog";
 
 const helper = columnHelper<LowStockOut>();
-const rowName = (r: LowStockOut) => `${r.product_title} · ${r.colour} / ${r.size}`;
+const rowName = (r: LowStockOut) => `${r.product_title} · ${optionsText(r.options, " / ")}`;
 
 export function StockScreen({
   search,
@@ -24,7 +25,7 @@ export function StockScreen({
 
   const columns: Column<LowStockOut>[] = [
     helper.accessor("product_title", { header: "Ürün", enableSorting: false }),
-    helper.accessor((r) => `${r.colour} / ${r.size}`, {
+    helper.accessor((r) => optionsText(r.options, " / "), {
       id: "variant",
       header: "Varyant",
       enableSorting: false,

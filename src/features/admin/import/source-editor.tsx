@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { ApiError } from "@/lib/api/errors";
-import { productClassesQuery } from "../catalog/queries";
+import { optionsQuery, productClassesQuery } from "../catalog/queries";
 import {
   overwritableQuery,
   sourceQuery,
@@ -18,6 +18,7 @@ import {
   type ImportSource,
   itemCandidates,
   missingRequired,
+  optionKey,
   PERIOD_STEPS,
   ROUNDINGS,
   type Shape,
@@ -110,6 +111,7 @@ function EditorForm({
 }) {
   const { data: fields } = useSuspenseQuery(storeFieldsQuery);
   const { data: classes } = useSuspenseQuery(productClassesQuery);
+  const { data: options } = useSuspenseQuery(optionsQuery);
   const { data: overwritable } = useSuspenseQuery(overwritableQuery);
   // A new source starts with the server's defaults; a saved one keeps its own choice.
   const [form, setForm] = useState(() =>
@@ -180,8 +182,8 @@ function EditorForm({
     }
   }
 
-  const rows = (level: string) =>
-    fields
+  const rows = (level: string) => [
+    ...fields
       .filter((f: StoreField) => f.level === level)
       .map((f: StoreField) => (
         <FieldSelect
@@ -193,7 +195,25 @@ function EditorForm({
           choices={choicesFor(level, form.shape, inspection, form.mapping[f.key] ?? "")}
           onChange={(path) => update({ mapping: { ...form.mapping, [f.key]: path } })}
         />
-      ));
+      )),
+    // Each Option of the store is read from its own file field (a variant's value of it).
+    ...(level === "variant"
+      ? options.map((o) => {
+          const key = optionKey(o.id);
+          return (
+            <FieldSelect
+              key={key}
+              id={`map-${key}`}
+              label={o.name}
+              required={false}
+              value={form.mapping[key] ?? ""}
+              choices={choicesFor(level, form.shape, inspection, form.mapping[key] ?? "")}
+              onChange={(path) => update({ mapping: { ...form.mapping, [key]: path } })}
+            />
+          );
+        })
+      : []),
+  ];
 
   return (
     <div className="max-w-3xl space-y-6">

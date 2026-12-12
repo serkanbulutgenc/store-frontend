@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@/components/ui/button";
 import { CreateAccountOffer } from "@/features/account/components/create-account-offer";
 import { formatTry } from "@/lib/format";
+import { optionsText } from "@/lib/option-text";
 import { cn } from "@/lib/utils";
 import { type PlacedOrder, placedOrderKey } from "../queries";
 import { OrderTotals } from "./order-totals";
@@ -51,9 +52,7 @@ export function ConfirmationPage() {
             <li key={l.sku} className="flex justify-between gap-3 py-2">
               <span>
                 {l.quantity} × {l.title}
-                <span className="block text-muted-foreground">
-                  {l.colour} · {l.size}
-                </span>
+                <span className="block text-muted-foreground">{optionsText(l.options)}</span>
               </span>
               <span>{formatTry(l.line_total)}</span>
             </li>

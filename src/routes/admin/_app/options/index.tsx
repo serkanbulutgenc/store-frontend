@@ -1,19 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { coloursQuery } from "@/features/admin/catalog/queries";
-import { ColoursScreen } from "@/features/admin/catalog/references";
+import { optionsQuery } from "@/features/admin/catalog/queries";
 import { listSearchSchema, mergeListSearch } from "@/features/admin/data-table/search";
 import { requirePermission } from "@/features/admin/guard";
+import { OptionsScreen } from "@/features/admin/options/options-screen";
 
-export const Route = createFileRoute("/admin/_app/colours")({
+export const Route = createFileRoute("/admin/_app/options/")({
   validateSearch: listSearchSchema.pick({ page: true, size: true }),
-  beforeLoad: ({ context }) => requirePermission(context.me, "manage_colours"),
-  loader: ({ context }) => context.queryClient.query(coloursQuery),
+  beforeLoad: ({ context }) => requirePermission(context.me, "manage_options"),
+  loader: ({ context }) => context.queryClient.query(optionsQuery),
   component: function Page() {
     const { me } = Route.useRouteContext();
     const search = Route.useSearch();
     const navigate = Route.useNavigate();
     return (
-      <ColoursScreen
+      <OptionsScreen
         me={me}
         search={search}
         onSearchChange={(patch) => navigate({ search: mergeListSearch(search, patch) })}

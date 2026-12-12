@@ -25,13 +25,29 @@ export function largestUrl(image: Sized, origin: string): string | undefined {
 
 type DetailPhoto = ProductDetail["photos"][number];
 
-/** A Variant's colour photos, else the shared ones (no colour), else all of them. */
-function variantImages(photos: DetailPhoto[], colourId: number, origin: string): string[] {
-  const own = photos.filter((p) => p.colour_id === colourId || p.colour_id === null);
+/** A Variant's photos of the Photo-changing Option's value, else the shared ones (no colour), else all of them. */
+function variantImages(photos: DetailPhoto[], valueId: number | null, origin: string): string[] {
+  const own = photos.filter((p) => p.option_value_id === valueId || p.option_value_id === null);
   return (own.length ? own : photos)
-    .sort((a, b) => Number(a.colour_id === null) - Number(b.colour_id === null))
+    .sort((a, b) => Number(a.option_value_id === null) - Number(b.option_value_id === null))
     .map((p) => largestUrl(p, origin))
     .filter((u): u is string => Boolean(u));
+}
+
+/** schema.org properties a Variant can vary by, for the Option meanings that have one. */
+const SCHEMA_PROPERTY: Record<string, "color" | "size" | "material" | "pattern"> = {
+  colour: "color",
+  size: "size",
+  material: "material",
+  pattern: "pattern",
+};
+
+/** Each Option of the Variant's class with the Variant's value of it. */
+function variantValues(product: ProductDetail, variant: ProductDetail["variants"][number]) {
+  return product.options.flatMap((option, i) => {
+    const value = option.values.find((x) => x.id === variant.option_value_ids[i]);
+    return value ? [{ option, value }] : [];
+  });
 }
 
 /**
@@ -51,7 +67,13 @@ export function productJsonLd(product: ProductDetail, origin: string): Record<st
     name: product.title,
     description: metaDescription(descriptionExcerpt(product.description), product.title),
     productGroupID: product.feed_group_id,
-    variesBy: ["https://schema.org/color", "https://schema.org/size"],
+    variesBy: [
+      ...new Set(
+        product.options.flatMap((o) =>
+          SCHEMA_PROPERTY[o.meaning] ? [SCHEMA_PROPERTY[o.meaning]] : [],
+        ),
+      ),
+    ].map((property) => `https://schema.org/${property}`),
     ...(images.length ? { image: images } : {}),
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand.name } } : {}),
     ...(rating
@@ -64,15 +86,24 @@ export function productJsonLd(product: ProductDetail, origin: string): Record<st
         }
       : {}),
     hasVariant: product.variants.map((v) => {
-      const own = variantImages([...product.photos], v.colour.id, origin);
+      const values = variantValues(product, v);
+      const photoValue = values.find((x) => x.option.changes_photos)?.value.id ?? null;
+      const own = variantImages([...product.photos], photoValue, origin);
       const url = absoluteUrl(origin, v.path);
       return {
         "@type": "Product",
-        name: `${product.title} - ${v.colour.name}, ${v.size}`,
+        name: [product.title, values.map((x) => x.value.name).join(", ")]
+          .filter(Boolean)
+          .join(" - "),
         sku: v.sku,
         ...(v.gtin ? { gtin: v.gtin } : {}),
-        color: v.colour.name,
-        size: v.size,
+        ...Object.fromEntries(
+          values.flatMap((x) =>
+            SCHEMA_PROPERTY[x.option.meaning]
+              ? [[SCHEMA_PROPERTY[x.option.meaning], x.value.name]]
+              : [],
+          ),
+        ),
         ...(own.length ? { image: own } : {}),
         offers: {
           "@type": "Offer",
@@ -155,6 +186,7 @@ export function isIndexableListing(s: BrowseSearch, kind: "category" | "search")
     s.size?.length ||
     s.brand?.length ||
     s.option?.length ||
+    s.option_value?.length ||
     s.price_min !== undefined ||
     s.price_max !== undefined ||
     s.in_stock !== undefined ||

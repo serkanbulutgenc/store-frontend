@@ -6,16 +6,14 @@ import { Input } from "@/components/ui/input";
 import { apiErrorToFormErrors } from "../../forms/api-errors";
 import { type ProductOut, useSaveStockGrid } from "../queries";
 import {
-  cellKey,
   type GridDraft,
   gridChanges,
-  gridColours,
-  gridSizes,
+  gridLayout,
   invalidCells,
   waitingCaption,
 } from "../variant-tools";
 
-/** Colour rows by size columns; only existing Variants are editable. Saves the changed cells. */
+/** Rows by the last Option's values; only existing Variants are editable. Saves the changed cells. */
 export function StockGridDialog({
   product,
   open,
@@ -39,9 +37,7 @@ function Grid({ product, onClose }: { product: ProductOut; onClose: () => void }
   const [error, setError] = useState<string | null>(null);
   const reasonId = useId();
 
-  const colours = gridColours(product.variants);
-  const sizes = gridSizes(product.variants, product.product_class.sizes);
-  const byCell = new Map(product.variants.map((v) => [cellKey(v.colour.id, v.size), v]));
+  const layout = gridLayout(product.variants, product.product_class.options);
   const changes = gridChanges(product.variants, draft);
   const bad = new Set(invalidCells(product.variants, draft));
   const canSave =
@@ -70,35 +66,37 @@ function Grid({ product, onClose }: { product: ProductOut; onClose: () => void }
         <table className="text-sm">
           <thead>
             <tr>
-              <th className="p-1 text-left font-medium">Renk</th>
-              {sizes.map((s) => (
-                <th key={s} className="p-1 text-center font-medium">
-                  {s}
+              <th className="p-1 text-left font-medium">{layout.heading}</th>
+              {layout.columns.map((c) => (
+                <th key={c.id} className="p-1 text-center font-medium">
+                  {c.name}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {colours.map((c) => (
-              <tr key={c.id}>
+            {layout.rows.map((row) => (
+              <tr key={row.key}>
                 <th scope="row" className="whitespace-nowrap p-1 text-left font-normal">
-                  <span
-                    aria-hidden
-                    className="mr-1.5 inline-block size-3 rounded-sm border border-border align-middle"
-                    style={{ background: c.hex_code }}
-                  />
-                  {c.name}
+                  {row.hex && (
+                    <span
+                      aria-hidden
+                      className="mr-1.5 inline-block size-3 rounded-sm border border-border align-middle"
+                      style={{ background: row.hex }}
+                    />
+                  )}
+                  {row.label}
                 </th>
-                {sizes.map((s) => {
-                  const v = byCell.get(cellKey(c.id, s));
+                {layout.columns.map((c, i) => {
+                  const v = row.cells[i];
                   return (
-                    <td key={s} className="p-1">
+                    <td key={c.id} className="p-1">
                       {v ? (
                         <>
                           <Input
                             className="w-16 text-center"
                             inputMode="numeric"
-                            aria-label={`${c.name} ${s} stok`}
+                            aria-label={`${[row.label, layout.columns.length > 1 ? c.name : ""].filter(Boolean).join(" ")} stok`}
                             aria-invalid={bad.has(v.id) || undefined}
                             value={draft[v.id] ?? String(v.stock.on_hand)}
                             onChange={(e) => setDraft((d) => ({ ...d, [v.id]: e.target.value }))}

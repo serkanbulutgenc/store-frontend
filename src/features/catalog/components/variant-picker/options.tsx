@@ -1,46 +1,68 @@
 import { Minus, Plus, ShieldAlert } from "lucide-react";
+import { Fragment } from "react";
 import { cn } from "@/lib/utils";
-import type { sizesForColour } from "../../product-options";
+import type { OfferedValue, PickOption } from "../../option-picks";
 import type { ProductDetail } from "../../queries";
+import { SizePickerExtras } from "../size-guide";
+import type { useVariantPick } from "./use-variant-pick";
 
 /** The most one add-to-basket can ask for; the basket itself enforces real stock. */
 const MAX_QTY = 10;
 
-export function ColourChips({
-  colours,
-  colourId,
+type Offered = OfferedValue[];
+
+/**
+ * One Option's picker. A colour-meaning Option shows swatches (its values' hex codes), any other
+ * a row of text chips; an Option with a single possible value is shown as text, already chosen.
+ * A sold-out value stays choosable, struck through, so the Shopper can ask for a Stock alert on it.
+ */
+export function OptionPicker({
+  option,
+  offered,
+  valueId,
   onSelect,
 }: {
-  colours: ProductDetail["colours"];
-  colourId: number | null;
-  onSelect: (colourId: number) => void;
+  option: PickOption;
+  offered: Offered;
+  valueId: number | null;
+  onSelect: (valueId: number) => void;
 }) {
-  const colour = colours.find((c) => c.id === colourId);
-  const named = (c: ProductDetail["colours"][number]) =>
-    c.sold_out ? `${c.name} (tükendi)` : c.name;
+  if (offered.length === 0) return null;
+  const picked = offered.find((v) => v.id === valueId);
+  const named = (v: OfferedValue) => (v.soldOut ? `${v.name} (tükendi)` : v.name);
+  const only = offered.length === 1 ? offered[0] : undefined;
+  if (only)
+    return (
+      <p>
+        <span className="font-medium">{option.name}:</span> {named(only)}
+      </p>
+    );
+  const swatches = option.meaning === "colour" && offered.every((v) => v.hex_code);
   return (
     <fieldset className="border-0 p-0">
-      <legend className="mb-2 font-medium">Renk{colour ? `: ${named(colour)}` : ""}</legend>
+      <legend className="mb-2 font-medium">
+        {option.name}
+        {picked ? `: ${named(picked)}` : ""}
+      </legend>
       <div className="flex flex-wrap gap-2">
-        {colours.map((c) => {
-          const name = named(c);
-          return (
+        {offered.map((v) =>
+          swatches ? (
             <button
-              key={c.id}
+              key={v.id}
               type="button"
-              title={name}
-              aria-label={name}
-              aria-pressed={c.id === colourId}
-              onClick={() => onSelect(c.id)}
+              title={named(v)}
+              aria-label={named(v)}
+              aria-pressed={v.id === valueId}
+              onClick={() => onSelect(v.id)}
               className={cn(
                 "relative size-9 rounded-full border-2 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring",
-                c.id === colourId ? "border-primary ring-2 ring-primary/30" : "border-border",
+                v.id === valueId ? "border-primary ring-2 ring-primary/30" : "border-border",
               )}
-              style={{ backgroundColor: c.hex_code }}
+              style={{ backgroundColor: v.hex_code ?? undefined }}
             >
-              {/* A sold-out colour stays choosable and keeps its true hue: only a line crosses it,
-                  edged so that it shows on a dark one too. */}
-              {c.sold_out && (
+              {/* A sold-out colour keeps its true hue: only a line crosses it, edged so that it
+                  shows on a dark one too. */}
+              {v.soldOut && (
                 <span
                   data-crossed-out
                   aria-hidden="true"
@@ -50,51 +72,54 @@ export function ColourChips({
                 </span>
               )}
             </button>
-          );
-        })}
+          ) : (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={v.id === valueId}
+              onClick={() => onSelect(v.id)}
+              className={cn(
+                "min-w-11 rounded-md border px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                v.id === valueId
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card",
+                v.soldOut && "line-through",
+                // Muted only on the light chip: on the picked, dark one it cannot be read.
+                v.soldOut && v.id !== valueId && "text-muted-foreground",
+              )}
+            >
+              {v.name}
+              {v.soldOut && <span className="sr-only"> (tükendi)</span>}
+            </button>
+          ),
+        )}
       </div>
     </fieldset>
   );
 }
 
-/** A sold-out Size stays selectable, so the Shopper can ask for a Stock alert on it. */
-export function SizeChips({
-  sizes,
-  size,
-  onSelect,
+/** Every Option's picker in the class's order, with the Size guide and Fit note under the size one. */
+export function OptionPickers({
+  product,
+  pick,
 }: {
-  sizes: ReturnType<typeof sizesForColour>;
-  size: string | null;
-  onSelect: (size: string) => void;
+  product: ProductDetail;
+  pick: ReturnType<typeof useVariantPick>;
 }) {
-  // A one-size colour has nothing to choose.
-  if (sizes.length <= 1) return null;
   return (
-    <fieldset className="border-0 p-0">
-      <legend className="mb-2 font-medium">Beden</legend>
-      <div className="flex flex-wrap gap-2">
-        {sizes.map((s) => (
-          <button
-            key={s.variantId}
-            type="button"
-            aria-pressed={s.size === size}
-            onClick={() => onSelect(s.size)}
-            className={cn(
-              "min-w-11 rounded-md border px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              s.size === size
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card",
-              !s.inStock && "line-through",
-              // Muted only on the light chip: on the picked, dark one it cannot be read.
-              !s.inStock && s.size !== size && "text-muted-foreground",
-            )}
-          >
-            {s.size}
-            {!s.inStock && <span className="sr-only"> (tükendi)</span>}
-          </button>
-        ))}
-      </div>
-    </fieldset>
+    <>
+      {pick.options.map((option, i) => (
+        <Fragment key={option.id}>
+          <OptionPicker
+            option={option}
+            offered={pick.offered[i] ?? []}
+            valueId={pick.picks[option.id] ?? null}
+            onSelect={(valueId) => pick.select(i, valueId)}
+          />
+          {option.meaning === "size" && <SizePickerExtras product={product} />}
+        </Fragment>
+      ))}
+    </>
   );
 }
 

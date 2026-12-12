@@ -66,7 +66,7 @@ export function AttributesScreen({ classId }: { classId: number }) {
       name: label,
       touches: [],
       run: twoStepDelete((confirm) => deleteOption.mutateAsync({ id, confirm })),
-      success: "Seçenek silindi.",
+      success: "Seçim silindi.",
     });
 
   return (
@@ -84,7 +84,7 @@ export function AttributesScreen({ classId }: { classId: number }) {
       </div>
       <p className="text-muted-foreground">
         Özellikler ürün sayfasında “Ürün özellikleri” bölümünde görünür. Değerleri personel her
-        ürünün “Özellikler” sekmesinde girer; boş değerler gösterilmez. Filtrelenebilir seçenek
+        ürünün “Özellikler” sekmesinde girer; boş değerler gösterilmez. Filtrelenebilir seçim
         listeleri mağaza listelerinde süzgeç olur.
       </p>
 
@@ -147,14 +147,14 @@ export function AttributesScreen({ classId }: { classId: number }) {
                   ))}
                 </ul>
                 {a.options.length === 0 && (
-                  <p className="text-muted-foreground">Henüz seçenek yok.</p>
+                  <p className="text-muted-foreground">Henüz seçim yok.</p>
                 )}
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => setDialog({ kind: "add-option", attribute: a })}
                 >
-                  Seçenek ekle
+                  Seçim ekle
                 </Button>
               </div>
             )}
@@ -172,7 +172,7 @@ export function AttributesScreen({ classId }: { classId: number }) {
             name: "kind",
             label: "Tür",
             options: [
-              { value: "option", label: "Seçenek listesi" },
+              { value: "option", label: "Seçim listesi" },
               { value: "text", label: "Metin" },
             ],
           },
@@ -180,7 +180,7 @@ export function AttributesScreen({ classId }: { classId: number }) {
           { name: "is_filterable", label: "Mağazada filtre olsun", options: yesNo },
           {
             name: "options",
-            label: "Seçenekler",
+            label: "Seçimler",
             hint: "Virgülle ayırın: Pamuk, Viskon, Keten. Sonradan eklenebilir.",
           },
         ]}
@@ -233,11 +233,11 @@ export function AttributesScreen({ classId }: { classId: number }) {
       />
       <ActionDialog
         open={dialog?.kind === "add-option"}
-        title="Seçenek ekle"
-        fields={[{ name: "label", label: "Seçenek" }]}
+        title="Seçim ekle"
+        fields={[{ name: "label", label: "Seçim" }]}
         defaults={{ label: "" }}
         schema={optionSchema}
-        success="Seçenek eklendi."
+        success="Seçim eklendi."
         submit={(v) =>
           addOption.mutateAsync({
             attributeId: (dialog as Extract<Dialog, { kind: "add-option" }>).attribute.id,
@@ -250,7 +250,7 @@ export function AttributesScreen({ classId }: { classId: number }) {
         open={dialog?.kind === "rename-option"}
         title="Seçeneği yeniden adlandır"
         intro="Bu seçeneği kullanan ürünlerde yeni ad görünür."
-        fields={[{ name: "label", label: "Seçenek" }]}
+        fields={[{ name: "label", label: "Seçim" }]}
         defaults={{ label: dialog?.kind === "rename-option" ? dialog.label : "" }}
         schema={optionSchema}
         success="Kaydedildi."
