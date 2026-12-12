@@ -97,17 +97,12 @@ export function selectValue<V extends PickVariant>(
 export function initialPicks<V extends PickVariant>(
   options: PickOption[],
   variants: V[],
-  link: { values?: Record<number, number>; size?: string | number },
+  link: { values?: Record<number, number> },
 ): Settled<V> {
   const wanted: Picks = {};
   for (const option of options) {
     const named = link.values?.[option.id];
     if (named !== undefined && option.values.some((x) => x.id === named)) wanted[option.id] = named;
-  }
-  const sizeOption = options.find((o) => o.meaning === "size");
-  if (sizeOption && link.size !== undefined && wanted[sizeOption.id] === undefined) {
-    const found = sizeOption.values.find((x) => x.name === String(link.size));
-    if (found) wanted[sizeOption.id] = found.id;
   }
   const first = options[0];
   if (first && wanted[first.id] === undefined) {

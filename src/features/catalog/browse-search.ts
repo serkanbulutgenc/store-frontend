@@ -42,8 +42,6 @@ export const browseSearchSchema = z.object({
     .union([z.string().trim().min(1), z.number().transform(String)])
     .optional()
     .catch(undefined),
-  colour: list(z.number().int().positive()),
-  size: list(z.string().min(1)),
   brand: list(z.number().int().positive()),
   option: list(z.number().int().positive()),
   /** Values of the store's variant Options (Renk, Beden, ...); `option` is the attribute filter. */
@@ -66,8 +64,6 @@ export function effectiveSort(s: Pick<BrowseSearch, "q" | "sort">): Sort {
 type ListQuery = {
   category?: string;
   q?: string;
-  colour?: number[];
-  size?: string[];
   brand?: number[];
   option?: number[];
   option_value?: number[];
@@ -88,8 +84,6 @@ export function toListQuery(s: BrowseSearch, opts: { category?: string; page: nu
   };
   if (opts.category) q.category = opts.category;
   if (s.q) q.q = s.q;
-  if (s.colour?.length) q.colour = s.colour;
-  if (s.size?.length) q.size = s.size;
   if (s.brand?.length) q.brand = s.brand;
   if (s.option?.length) q.option = s.option;
   if (s.option_value?.length) q.option_value = s.option_value;
@@ -152,17 +146,16 @@ export function toggleValue<T>(values: readonly T[] | undefined, value: T): T[] 
 
 /**
  * The patch for ticking or unticking one Option value. The API says which values are chosen,
- * including those an old `?colour=` or `?size=` link chose, so the new list starts from them
- * and the old parameters go: the first click turns an old link into the current kind.
+ * so the new list starts from them.
  */
 export function toggleOptionValue(
   facets: { variant_options: { values: { id: number; selected: boolean }[] }[] },
   valueId: number,
-): Pick<BrowseSearch, "option_value" | "colour" | "size"> {
+): Pick<BrowseSearch, "option_value"> {
   const chosen = facets.variant_options.flatMap((o) =>
     o.values.filter((v) => v.selected).map((v) => v.id),
   );
-  return { option_value: toggleValue(chosen, valueId), colour: undefined, size: undefined };
+  return { option_value: toggleValue(chosen, valueId) };
 }
 
 /** Identifies the filter/sort set of a listing, whatever page of it is shown. */

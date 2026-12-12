@@ -182,8 +182,6 @@ export function isIndexableListing(s: BrowseSearch, kind: "category" | "search")
   if (kind === "search") return false;
   return !(
     s.q ||
-    s.colour?.length ||
-    s.size?.length ||
     s.brand?.length ||
     s.option?.length ||
     s.option_value?.length ||

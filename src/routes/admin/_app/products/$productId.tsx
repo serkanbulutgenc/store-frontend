@@ -5,7 +5,6 @@ import { EDITOR_TABS, ProductEditor } from "@/features/admin/catalog/components/
 import {
   brandsQuery,
   categoriesQuery,
-  coloursQuery,
   imagesQuery,
   productClassesQuery,
   productQuery,
@@ -32,7 +31,6 @@ export const Route = createFileRoute("/admin/_app/products/$productId")({
         qc.query(categoriesQuery),
         qc.query(brandsQuery),
         qc.query(productClassesQuery),
-        qc.query(coloursQuery),
         can(context.me, "manage_products") ? qc.query(imagesQuery(id)) : undefined,
       ]);
     } catch (e) {

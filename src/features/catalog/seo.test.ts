@@ -285,8 +285,7 @@ describe("listing indexing", () => {
   });
   it("noindexes filtered, sorted and search views", () => {
     for (const s of [
-      { colour: [1] },
-      { size: ["M"] },
+      { option_value: [1] },
       { brand: [1] },
       { price_min: 5 },
       { price_max: 5 },
@@ -298,7 +297,7 @@ describe("listing indexing", () => {
     expect(isIndexableListing({}, "search")).toBe(false);
   });
   it("canonicalises to the unfiltered URL plus the page", () => {
-    expect(listingCanonical("/kategori/giyim", { colour: [1], page: 1 }, ORIGIN)).toBe(
+    expect(listingCanonical("/kategori/giyim", { option_value: [1], page: 1 }, ORIGIN)).toBe(
       `${ORIGIN}/kategori/giyim`,
     );
     expect(listingCanonical("/kategori/giyim", { sort: "newest", page: 2 }, ORIGIN)).toBe(
@@ -323,7 +322,7 @@ describe("listingHead canonical", () => {
     const h = listingHead({
       title: "T",
       path: "/kategori/g",
-      search: { colour: [1] },
+      search: { option_value: [1] },
       kind: "category",
       origin: ORIGIN,
     });

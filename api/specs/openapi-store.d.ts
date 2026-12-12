@@ -1221,7 +1221,6 @@ export interface components {
         BasketLineOut: {
             /** Available */
             available: number;
-            colour: components["schemas"]["ColourOut"];
             /** Id */
             id: number;
             image: components["schemas"]["CardImageOut"] | null;
@@ -1254,8 +1253,6 @@ export interface components {
             problem?: string | null;
             /** Quantity */
             quantity: number;
-            /** Size */
-            size: string;
             /** Sku */
             sku: string;
             /** Slug */
@@ -1441,24 +1438,6 @@ export interface components {
             /** Slug */
             slug: string;
         };
-        /** ColourFacet */
-        ColourFacet: {
-            /** Count */
-            count: number;
-            /** Hex Code */
-            hex_code: string;
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-        };
-        /** ColourOut */
-        ColourOut: {
-            /** Hex Code */
-            hex_code: string;
-            /** Name */
-            name: string;
-        };
         /** ContactCategoryOut */
         ContactCategoryOut: {
             /** Id */
@@ -1506,11 +1485,7 @@ export interface components {
             attributes: components["schemas"]["AttributeFacet"][];
             /** Brands */
             brands: components["schemas"]["BrandFacet"][];
-            /** Colours */
-            colours: components["schemas"]["ColourFacet"][];
             price: components["schemas"]["PriceFacet"];
-            /** Sizes */
-            sizes: components["schemas"]["SizeFacet"][];
             /**
              * Variant Options
              * @description One filter per Option the results use, in the class's order.
@@ -1753,20 +1728,6 @@ export interface components {
              */
             voucher_code?: string | null;
         };
-        /** PageColourOut */
-        PageColourOut: {
-            /** Hex Code */
-            hex_code: string;
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /**
-             * Sold Out
-             * @description No size of this colour can be bought.
-             */
-            sold_out: boolean;
-        };
         /** PageOptionOut */
         PageOptionOut: {
             /** Changes Photos */
@@ -1790,8 +1751,6 @@ export interface components {
         PagePhotoOut: {
             /** Alt */
             alt: string;
-            /** Colour Id */
-            colour_id: number | null;
             /** Id */
             id: number;
             /** Is Primary */
@@ -1816,8 +1775,6 @@ export interface components {
         PageVariantOut: {
             /** Available */
             available: number;
-            /** @description Only with a colour Option. */
-            colour: components["schemas"]["SwatchOut"] | null;
             /**
              * Gtin
              * @description The barcode, when a Product feed would send it as a GTIN.
@@ -1834,7 +1791,7 @@ export interface components {
             option_value_ids: number[];
             /**
              * Path
-             * @description The product page with this colour and size chosen.
+             * @description The product page with this Variant's values chosen.
              */
             path: string;
             /**
@@ -1846,11 +1803,6 @@ export interface components {
             remaining: number | null;
             /** Shelf Price */
             shelf_price: string | null;
-            /**
-             * Size
-             * @description Empty without a size Option.
-             */
-            size: string;
             /** Sku */
             sku: string;
         };
@@ -1957,11 +1909,8 @@ export interface components {
             breadcrumbs: components["schemas"]["CrumbOut"][];
             /** Campaign Percentage */
             campaign_percentage: string | null;
-            /**
-             * Colours
-             * @description Every colour of the Product; a card lists only those in stock.
-             */
-            colours: components["schemas"]["PageColourOut"][];
+            /** Colours */
+            colours: components["schemas"]["SwatchOut"][];
             /** Description */
             description: string;
             /**
@@ -2013,8 +1962,6 @@ export interface components {
              * @description Category slug, children included.
              */
             category?: string | null;
-            /** Colour */
-            colour?: number[];
             /**
              * In Stock
              * @default true
@@ -2033,7 +1980,7 @@ export interface components {
             option?: number[];
             /**
              * Option Value
-             * @description Variant Option value ids: any of one Option's, all Options, met by one Variant. `colour` and `size` still filter.
+             * @description Variant Option value ids: any of one Option's, all Options, met by one Variant.
              */
             option_value?: number[];
             /**
@@ -2050,8 +1997,6 @@ export interface components {
              * @default
              */
             q: string;
-            /** Size */
-            size?: string[];
             /**
              * Sort
              * @default newest
@@ -2305,13 +2250,6 @@ export interface components {
             return_carrier: string;
             /** Tax Number */
             tax_number: string;
-        };
-        /** SizeFacet */
-        SizeFacet: {
-            /** Count */
-            count: number;
-            /** Size */
-            size: string;
         };
         /** SizeGuideOut */
         SizeGuideOut: {
@@ -2576,7 +2514,7 @@ export interface components {
             name: string;
             /**
              * Selected
-             * @description Chosen by `option_value`, or by an old `colour` or `size` link.
+             * @description Chosen by `option_value`.
              */
             selected: boolean;
         };
@@ -3410,12 +3348,10 @@ export interface operations {
                 /** @description Category slug, children included. */
                 category?: string | null;
                 q?: string;
-                colour?: number[];
-                size?: string[];
                 brand?: number[];
                 /** @description Attribute option ids: any of one attribute's, all attributes. */
                 option?: number[];
-                /** @description Variant Option value ids: any of one Option's, all Options, met by one Variant. `colour` and `size` still filter. */
+                /** @description Variant Option value ids: any of one Option's, all Options, met by one Variant. */
                 option_value?: number[];
                 price_min?: number | string | null;
                 price_max?: number | string | null;

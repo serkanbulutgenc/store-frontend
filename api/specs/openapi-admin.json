@@ -1932,74 +1932,6 @@
         "title": "BrandPatch",
         "type": "object"
       },
-      "BulkColourActiveIn": {
-        "properties": {
-          "ids": {
-            "items": {
-              "type": "integer"
-            },
-            "maxItems": 100,
-            "minItems": 1,
-            "title": "Ids",
-            "type": "array"
-          },
-          "is_active": {
-            "title": "Is Active",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ids",
-          "is_active"
-        ],
-        "title": "BulkColourActiveIn",
-        "type": "object"
-      },
-      "BulkColourResult": {
-        "properties": {
-          "code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Code"
-          },
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "outcome": {
-            "enum": [
-              "ok",
-              "skipped",
-              "failed"
-            ],
-            "title": "Outcome",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "outcome"
-        ],
-        "title": "BulkColourResult",
-        "type": "object"
-      },
       "BulkContentIn": {
         "properties": {
           "ids": {
@@ -4325,96 +4257,6 @@
           "product_count"
         ],
         "title": "CollectionRowOut",
-        "type": "object"
-      },
-      "ColourIn": {
-        "properties": {
-          "hex_code": {
-            "title": "Hex Code",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "hex_code"
-        ],
-        "title": "ColourIn",
-        "type": "object"
-      },
-      "ColourOut": {
-        "properties": {
-          "code": {
-            "title": "Code",
-            "type": "string"
-          },
-          "hex_code": {
-            "title": "Hex Code",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "is_active": {
-            "title": "Is Active",
-            "type": "boolean"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "code",
-          "hex_code",
-          "is_active"
-        ],
-        "title": "ColourOut",
-        "type": "object"
-      },
-      "ColourPatch": {
-        "properties": {
-          "hex_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hex Code"
-          },
-          "is_active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Is Active"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          }
-        },
-        "title": "ColourPatch",
         "type": "object"
       },
       "ContactCategoryIn": {
@@ -7023,10 +6865,6 @@
       },
       "LowStockOut": {
         "properties": {
-          "colour": {
-            "title": "Colour",
-            "type": "string"
-          },
           "on_hand": {
             "title": "On Hand",
             "type": "integer"
@@ -7044,10 +6882,6 @@
           },
           "product_title": {
             "title": "Product Title",
-            "type": "string"
-          },
-          "size": {
-            "title": "Size",
             "type": "string"
           },
           "sku": {
@@ -7068,8 +6902,6 @@
           "product_id",
           "product_title",
           "sku",
-          "colour",
-          "size",
           "options",
           "on_hand",
           "threshold"
@@ -7079,10 +6911,6 @@
       },
       "LowStockRow": {
         "properties": {
-          "colour": {
-            "title": "Colour",
-            "type": "string"
-          },
           "on_hand": {
             "title": "On Hand",
             "type": "integer"
@@ -7097,10 +6925,6 @@
           "product_id": {
             "title": "Product Id",
             "type": "integer"
-          },
-          "size": {
-            "title": "Size",
-            "type": "string"
           },
           "sku": {
             "title": "Sku",
@@ -7120,8 +6944,6 @@
           "product_id",
           "title",
           "sku",
-          "colour",
-          "size",
           "options",
           "on_hand"
         ],
@@ -10246,20 +10068,8 @@
                 "type": "null"
               }
             ],
-            "description": "The class's Options; left out, the old mirror picks them.",
+            "description": "The class's Options; left out, the class has none.",
             "title": "Options"
-          },
-          "size_scheme": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Kept for imports until the old columns go; empty is letters.",
-            "title": "Size Scheme"
           }
         },
         "required": [
@@ -10333,25 +10143,12 @@
               }
             ],
             "title": "Product Count"
-          },
-          "size_scheme": {
-            "title": "Size Scheme",
-            "type": "string"
-          },
-          "sizes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Sizes",
-            "type": "array"
           }
         },
         "required": [
           "id",
           "name",
           "options",
-          "size_scheme",
-          "sizes",
           "default_kdv_rate",
           "is_hygiene",
           "default_desi",
@@ -10429,17 +10226,6 @@
               }
             ],
             "title": "Name"
-          },
-          "size_scheme": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Size Scheme"
           }
         },
         "title": "ProductClassPatch",
@@ -10450,16 +10236,6 @@
           "alt_text": {
             "title": "Alt Text",
             "type": "string"
-          },
-          "colour": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ColourOut"
-              },
-              {
-                "type": "null"
-              }
-            ]
           },
           "custom_alt_text": {
             "title": "Custom Alt Text",
@@ -10523,7 +10299,6 @@
         "required": [
           "id",
           "product_id",
-          "colour",
           "option_value",
           "sort_order",
           "is_primary",
@@ -14163,17 +13938,6 @@
             "description": "Null without a barcode. A barcode that is not a valid GTIN is kept, but the Product feed will not send it.",
             "title": "Barcode Is Valid Gtin"
           },
-          "colour": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ColourOut"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only a class with a colour Option."
-          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -14209,10 +13973,6 @@
             "title": "Product Id",
             "type": "integer"
           },
-          "size": {
-            "title": "Size",
-            "type": "string"
-          },
           "sku": {
             "title": "Sku",
             "type": "string"
@@ -14227,8 +13987,6 @@
           "sku",
           "barcode",
           "barcode_is_valid_gtin",
-          "colour",
-          "size",
           "options",
           "price_override",
           "stock",
@@ -19109,232 +18867,6 @@
         "summary": "Withdraw Collection",
         "tags": [
           "collections"
-        ]
-      }
-    },
-    "/api/admin/colours": {
-      "get": {
-        "operationId": "catalog_list_colours",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ColourOut"
-                  },
-                  "title": "Response",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "RequiresPermission": []
-          }
-        ],
-        "summary": "List Colours",
-        "tags": [
-          "catalog"
-        ]
-      },
-      "post": {
-        "operationId": "catalog_create_colour",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ColourIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ColourOut"
-                }
-              }
-            },
-            "description": "Created"
-          }
-        },
-        "security": [
-          {
-            "RequiresPermission": []
-          }
-        ],
-        "summary": "Create Colour",
-        "tags": [
-          "catalog"
-        ]
-      }
-    },
-    "/api/admin/colours/bulk/active": {
-      "post": {
-        "description": "Activate or deactivate. One result per Colour; one already there is skipped.",
-        "operationId": "catalog_bulk_set_colour_active",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BulkColourActiveIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/BulkColourResult"
-                  },
-                  "title": "Response",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "RequiresPermission": []
-          }
-        ],
-        "summary": "Bulk Set Colour Active",
-        "tags": [
-          "catalog"
-        ]
-      }
-    },
-    "/api/admin/colours/bulk/delete": {
-      "post": {
-        "description": "Owner only. One result per Colour; one in use is refused with the reason.",
-        "operationId": "catalog_bulk_delete_colours",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BulkReferenceDeleteIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/BulkReferenceDeleteResult"
-                  },
-                  "title": "Response",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "RequiresPermission": []
-          }
-        ],
-        "summary": "Bulk Delete Colours",
-        "tags": [
-          "catalog"
-        ]
-      }
-    },
-    "/api/admin/colours/{colour_id}": {
-      "delete": {
-        "description": "Owner only. Refused while a Variant or photo uses the Colour.",
-        "operationId": "catalog_delete_colour",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "colour_id",
-            "required": true,
-            "schema": {
-              "title": "Colour Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "security": [
-          {
-            "RequiresPermission": []
-          }
-        ],
-        "summary": "Delete Colour",
-        "tags": [
-          "catalog"
-        ]
-      },
-      "patch": {
-        "operationId": "catalog_update_colour",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "colour_id",
-            "required": true,
-            "schema": {
-              "title": "Colour Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ColourPatch"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ColourOut"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "RequiresPermission": []
-          }
-        ],
-        "summary": "Update Colour",
-        "tags": [
-          "catalog"
         ]
       }
     },

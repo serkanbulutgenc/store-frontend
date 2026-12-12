@@ -77,9 +77,7 @@ export function FilterPanel({
     setMax(urlMax);
   }
   const hasFilters = Boolean(
-    search.colour?.length ||
-      search.size?.length ||
-      search.option_value?.length ||
+    search.option_value?.length ||
       search.brand?.length ||
       search.option?.length ||
       search.price_min !== undefined ||
@@ -184,8 +182,6 @@ export function FilterPanel({
             setMin("");
             setMax("");
             onChange({
-              colour: undefined,
-              size: undefined,
               option_value: undefined,
               brand: undefined,
               option: undefined,

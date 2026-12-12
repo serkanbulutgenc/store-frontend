@@ -6,7 +6,7 @@ import { type ReactNode, Suspense } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Me } from "@/lib/api/me";
 import { ProductClassesScreen } from "./product-classes";
-import { BrandsScreen, ColoursScreen } from "./references";
+import { BrandsScreen } from "./references";
 
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }));
 vi.mock("@/lib/api/clients", () => ({ adminApi: api }));
@@ -110,53 +110,7 @@ const colour = (id: number, name: string, is_active: boolean) => ({
   hex_code: "#6b2d5c",
   is_active,
 });
-const mixed = [colour(1, "Bordo", true), colour(2, "Siyah", false)];
-
-describe("Colours batch", () => {
-  it.each([
-    ["Pasifleştir (1/2)", false, 1, "1 renk pasifleştirilsin mi?", "1 renk pasifleştirildi."],
-    ["Aktifleştir (1/2)", true, 2, "1 renk aktifleştirilsin mi?", "1 renk aktifleştirildi."],
-  ])("%s sends only the Colours it changes", async (label, is_active, id, question, done) => {
-    const user = await show(mixed, <ColoursScreen me={who(["manage_colours"])} {...paging} />, [
-      { id, outcome: "ok" },
-    ]);
-    await user.click(screen.getByLabelText("Sayfadaki tümünü seç"));
-    await user.click(button(label));
-    expect(screen.getByText(question)).toBeTruthy();
-    expect(api.POST).not.toHaveBeenCalled();
-    await confirm(user);
-
-    expect(api.POST).toHaveBeenCalledExactlyOnceWith("/api/admin/colours/bulk/active", {
-      body: { ids: [id], is_active },
-    });
-    expect(toast.success).toHaveBeenCalledWith(done);
-  });
-});
-
-describe("Colours batch delete", () => {
-  it("deletes every ticked Colour and keeps the refused one ticked with why", async () => {
-    const reason = "Bu rengi 1 varyant kullanıyor; silinemez. Pasif yapabilirsiniz.";
-    const user = await show(
-      mixed,
-      <ColoursScreen me={owner("manage_colours")} {...paging} />,
-      [
-        { id: 1, outcome: "failed", message: reason },
-        { id: 2, outcome: "ok" },
-      ],
-      [mixed[0] as object],
-    );
-    await user.click(screen.getByLabelText("Sayfadaki tümünü seç"));
-    await user.click(button("Sil (2)"));
-    expect(screen.getByText("2 renk kalıcı olarak silinsin mi?")).toBeTruthy();
-    await confirm(user);
-
-    expect(api.POST).toHaveBeenCalledExactlyOnceWith("/api/admin/colours/bulk/delete", {
-      body: { ids: [1, 2] },
-    });
-    expect(await screen.findByText(reason)).toBeTruthy();
-    expect(box("Bordo").checked).toBe(true);
-  });
-});
+const _mixed = [colour(1, "Bordo", true), colour(2, "Siyah", false)];
 
 /** Ticks every row, deletes them and returns once the report is in. */
 async function deleteAll(screenFor: ReactNode, rows: object[], question: string) {
@@ -194,13 +148,6 @@ describe("Product classes batch delete", () => {
 });
 
 describe("Who gets the tick boxes", () => {
-  it("offers a Colour manager who may not delete only the switches", async () => {
-    const user = await show(mixed, <ColoursScreen me={who(["manage_colours"])} {...paging} />);
-    await user.click(box("Bordo"));
-    expect(button("Pasifleştir (1/1)")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Sil/ })).toBeNull();
-  });
-
   it("offers none on Brands to someone who may not delete", async () => {
     await show([brand(1, "A")], <BrandsScreen me={who(["manage_brands"])} {...paging} />);
     expect(screen.queryByRole("checkbox")).toBeNull();

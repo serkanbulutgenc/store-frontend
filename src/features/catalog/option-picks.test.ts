@@ -108,11 +108,6 @@ describe("initialPicks", () => {
       2: null,
     });
   });
-  it("reads an old size= link as the size Option's value of that name", () => {
-    expect(initialPicks(options, variants, { size: "M" }).picks).toEqual({ 1: 10, 2: 32 });
-    expect(initialPicks(options, variants, { size: 32 }).picks[2]).toBeNull();
-    expect(initialPicks(options, variants, { size: "XL" }).picks[2]).toBeNull();
-  });
 });
 
 describe("photosForPicks", () => {

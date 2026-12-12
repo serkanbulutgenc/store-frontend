@@ -71,7 +71,7 @@ const product = {
     variant(3, RED, "S", 0, "120.00"),
     variant(4, RED, "M", 4, "120.00"),
   ],
-} as unknown as ProductDetail;
+};
 
 const optionedProduct = optioned(product) as unknown as ProductDetail;
 
@@ -82,7 +82,13 @@ const numbered = optioned({
 
 /** `named` is the colour and size a link points at; it is sent as the Option parameters. */
 const page = (named: { colour?: number; size?: string | number }, shown = optionedProduct) =>
-  renderInStorefront(<ProductPage product={shown} similar={[]} initial={linkTo(shown, named)} />);
+  renderInStorefront(
+    <ProductPage
+      product={shown}
+      similar={[]}
+      initial={linkTo(shown as unknown as Parameters<typeof linkTo>[0], named)}
+    />,
+  );
 
 const pressed = (html: string, label: string) =>
   new RegExp(
@@ -137,7 +143,7 @@ const redSoldOut = {
     variant(1, BLACK, "S", 4, "100.00"),
     variant(2, BLACK, "M", 4, "100.00"),
   ],
-} as ProductDetail;
+};
 const redSoldOutOptioned = optioned(redSoldOut) as unknown as ProductDetail;
 
 /** The colour button with this accessible name, as it stands in the server's HTML. */

@@ -6,7 +6,7 @@ import { type ReactNode, Suspense } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Me } from "@/lib/api/me";
 import { ProductClassesScreen } from "./product-classes";
-import { BrandsScreen, ColoursScreen } from "./references";
+import { BrandsScreen } from "./references";
 
 const api = vi.hoisted(() => ({ GET: vi.fn() }));
 vi.mock("@/lib/api/clients", () => ({ adminApi: api }));
@@ -78,8 +78,8 @@ describe("Brands list", () => {
 describe("Reference list rows", () => {
   it("opens the dialog of the row picked on a later page", async () => {
     const user = await show(
-      twelve({ code: "BRD", hex_code: "#6b2d5c", is_active: true }),
-      <ColoursScreen me={who(["manage_colours"])} {...page2} />,
+      twelve({ menu_item_count: 0, logo_url: null, logo_status: "", logo_error: "" }),
+      <BrandsScreen me={who(["manage_brands"])} {...page2} />,
     );
     await user.click(screen.getByRole("button", { name: "row 12 işlemleri" }));
     await user.click(screen.getByRole("menuitem", { name: "Düzenle" }));
@@ -87,20 +87,8 @@ describe("Reference list rows", () => {
   });
 
   it("says so when there is nothing to list", async () => {
-    await show([], <ColoursScreen me={who(["manage_colours"])} {...page2} />);
+    await show([], <BrandsScreen me={who(["manage_brands"])} {...page2} />);
     expect(screen.getByRole("cell", { name: "Kayıt yok." })).toBeTruthy();
-  });
-});
-
-describe("Colours list", () => {
-  it("shows the page named in the URL, with code and state", async () => {
-    await show(
-      twelve({ code: "BRD", hex_code: "#6b2d5c", is_active: false }),
-      <ColoursScreen me={who(["manage_colours"])} {...page2} />,
-    );
-    expect(menus()).toEqual(secondPage);
-    expect(screen.getAllByRole("cell", { name: "BRD" })).toHaveLength(2);
-    expect(screen.getAllByRole("cell", { name: "Pasif" })).toHaveLength(2);
   });
 });
 

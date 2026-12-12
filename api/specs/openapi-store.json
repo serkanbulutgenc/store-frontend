@@ -534,9 +534,6 @@
             "title": "Available",
             "type": "integer"
           },
-          "colour": {
-            "$ref": "#/components/schemas/ColourOut"
-          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -608,10 +605,6 @@
             "title": "Quantity",
             "type": "integer"
           },
-          "size": {
-            "title": "Size",
-            "type": "string"
-          },
           "sku": {
             "title": "Sku",
             "type": "string"
@@ -643,8 +636,6 @@
           "sku",
           "title",
           "slug",
-          "colour",
-          "size",
           "options",
           "image",
           "quantity",
@@ -1184,52 +1175,6 @@
         "title": "CollectionPageOut",
         "type": "object"
       },
-      "ColourFacet": {
-        "properties": {
-          "count": {
-            "title": "Count",
-            "type": "integer"
-          },
-          "hex_code": {
-            "title": "Hex Code",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "hex_code",
-          "count"
-        ],
-        "title": "ColourFacet",
-        "type": "object"
-      },
-      "ColourOut": {
-        "properties": {
-          "hex_code": {
-            "title": "Hex Code",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "hex_code"
-        ],
-        "title": "ColourOut",
-        "type": "object"
-      },
       "ContactCategoryOut": {
         "properties": {
           "id": {
@@ -1339,22 +1284,8 @@
             "title": "Brands",
             "type": "array"
           },
-          "colours": {
-            "items": {
-              "$ref": "#/components/schemas/ColourFacet"
-            },
-            "title": "Colours",
-            "type": "array"
-          },
           "price": {
             "$ref": "#/components/schemas/PriceFacet"
-          },
-          "sizes": {
-            "items": {
-              "$ref": "#/components/schemas/SizeFacet"
-            },
-            "title": "Sizes",
-            "type": "array"
           },
           "variant_options": {
             "description": "One filter per Option the results use, in the class's order.",
@@ -1366,8 +1297,6 @@
           }
         },
         "required": [
-          "colours",
-          "sizes",
           "brands",
           "price",
           "attributes",
@@ -2024,35 +1953,6 @@
         "title": "OrderPlacedOut",
         "type": "object"
       },
-      "PageColourOut": {
-        "properties": {
-          "hex_code": {
-            "title": "Hex Code",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "sold_out": {
-            "description": "No size of this colour can be bought.",
-            "title": "Sold Out",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "hex_code",
-          "sold_out"
-        ],
-        "title": "PageColourOut",
-        "type": "object"
-      },
       "PageOptionOut": {
         "properties": {
           "changes_photos": {
@@ -2097,17 +1997,6 @@
             "title": "Alt",
             "type": "string"
           },
-          "colour_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Colour Id"
-          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -2138,7 +2027,6 @@
         },
         "required": [
           "id",
-          "colour_id",
           "option_value_id",
           "is_primary",
           "alt",
@@ -2164,17 +2052,6 @@
           "available": {
             "title": "Available",
             "type": "integer"
-          },
-          "colour": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SwatchOut"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only with a colour Option."
           },
           "gtin": {
             "anyOf": [
@@ -2205,7 +2082,7 @@
             "type": "array"
           },
           "path": {
-            "description": "The product page with this colour and size chosen.",
+            "description": "The product page with this Variant's values chosen.",
             "title": "Path",
             "type": "string"
           },
@@ -2243,11 +2120,6 @@
             ],
             "title": "Shelf Price"
           },
-          "size": {
-            "description": "Empty without a size Option.",
-            "title": "Size",
-            "type": "string"
-          },
           "sku": {
             "title": "Sku",
             "type": "string"
@@ -2257,8 +2129,6 @@
           "id",
           "sku",
           "gtin",
-          "colour",
-          "size",
           "option_value_ids",
           "path",
           "price",
@@ -2611,9 +2481,8 @@
             "title": "Campaign Percentage"
           },
           "colours": {
-            "description": "Every colour of the Product; a card lists only those in stock.",
             "items": {
-              "$ref": "#/components/schemas/PageColourOut"
+              "$ref": "#/components/schemas/SwatchOut"
             },
             "title": "Colours",
             "type": "array"
@@ -2789,13 +2658,6 @@
             "description": "Category slug, children included.",
             "title": "Category"
           },
-          "colour": {
-            "items": {
-              "type": "integer"
-            },
-            "title": "Colour",
-            "type": "array"
-          },
           "in_stock": {
             "default": true,
             "title": "In Stock",
@@ -2816,7 +2678,7 @@
             "type": "array"
           },
           "option_value": {
-            "description": "Variant Option value ids: any of one Option's, all Options, met by one Variant. `colour` and `size` still filter.",
+            "description": "Variant Option value ids: any of one Option's, all Options, met by one Variant.",
             "items": {
               "type": "integer"
             },
@@ -2863,13 +2725,6 @@
             "default": "",
             "title": "Q",
             "type": "string"
-          },
-          "size": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Size",
-            "type": "array"
           },
           "sort": {
             "default": "newest",
@@ -3464,24 +3319,6 @@
           "complaint_contact"
         ],
         "title": "SellerOut",
-        "type": "object"
-      },
-      "SizeFacet": {
-        "properties": {
-          "count": {
-            "title": "Count",
-            "type": "integer"
-          },
-          "size": {
-            "title": "Size",
-            "type": "string"
-          }
-        },
-        "required": [
-          "size",
-          "count"
-        ],
-        "title": "SizeFacet",
         "type": "object"
       },
       "SizeGuideOut": {
@@ -4079,7 +3916,7 @@
             "type": "string"
           },
           "selected": {
-            "description": "Chosen by `option_value`, or by an old `colour` or `size` link.",
+            "description": "Chosen by `option_value`.",
             "title": "Selected",
             "type": "boolean"
           }
@@ -5437,30 +5274,6 @@
           },
           {
             "in": "query",
-            "name": "colour",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "integer"
-              },
-              "title": "Colour",
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "schema": {
-              "items": {
-                "type": "string"
-              },
-              "title": "Size",
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
             "name": "brand",
             "required": false,
             "schema": {
@@ -5486,12 +5299,12 @@
             }
           },
           {
-            "description": "Variant Option value ids: any of one Option's, all Options, met by one Variant. `colour` and `size` still filter.",
+            "description": "Variant Option value ids: any of one Option's, all Options, met by one Variant.",
             "in": "query",
             "name": "option_value",
             "required": false,
             "schema": {
-              "description": "Variant Option value ids: any of one Option's, all Options, met by one Variant. `colour` and `size` still filter.",
+              "description": "Variant Option value ids: any of one Option's, all Options, met by one Variant.",
               "items": {
                 "type": "integer"
               },

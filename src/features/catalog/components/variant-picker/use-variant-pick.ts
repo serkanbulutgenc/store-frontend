@@ -41,8 +41,7 @@ export function useAddWithToast() {
 export function useVariantPick(product: ProductDetail, initial: ProductSearch = {}) {
   const { options, variants } = product;
   const [picks, setPicks] = useState(
-    () =>
-      initialPicks(options, variants, { values: linkedValues(initial), size: initial.size }).picks,
+    () => initialPicks(options, variants, { values: linkedValues(initial) }).picks,
   );
   const [quantity, setQuantity] = useState(1);
   const add = useAddWithToast();

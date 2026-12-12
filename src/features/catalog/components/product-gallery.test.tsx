@@ -40,7 +40,6 @@ type Photo = ProductDetail["photos"][number];
 
 const photo = (id: number, option_value_id: number | null = null): Photo => ({
   id,
-  colour_id: option_value_id,
   option_value_id,
   is_primary: false,
   alt: `Resim ${id}`,

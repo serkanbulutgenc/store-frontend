@@ -6,8 +6,6 @@ import type { Facets } from "./queries";
 import { isIndexableListing } from "./seo";
 
 const facets = (variant_options: Facets["variant_options"]): Facets => ({
-  colours: [{ id: 9, name: "Eski", hex_code: "#111111", count: 1 }],
-  sizes: [{ size: "OLD", count: 1 }],
   brands: [],
   attributes: [],
   price: { min: null, max: null },

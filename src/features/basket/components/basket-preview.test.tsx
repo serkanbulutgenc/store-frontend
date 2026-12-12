@@ -26,8 +26,6 @@ const DRESS: BasketLine = {
   sku: "ELB-S",
   slug: "keten-elbise",
   title: "Keten Elbise",
-  colour: { name: "Bej", hex_code: "#d9c7a7" },
-  size: "S",
   options: [
     { name: "Renk", value: "Bej", hex_code: "#d9c7a7" },
     { name: "Beden", value: "S", hex_code: null },
@@ -49,8 +47,6 @@ const SHIRT: BasketLine = {
   sku: "GOM-M",
   slug: "poplin-gomlek",
   title: "Poplin Gömlek",
-  colour: { name: "Beyaz", hex_code: "#ffffff" },
-  size: "M",
   options: [
     { name: "Renk", value: "Beyaz", hex_code: "#ffffff" },
     { name: "Beden", value: "M", hex_code: null },
