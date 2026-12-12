@@ -6234,6 +6234,13 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** LineOptionOut */
+        LineOptionOut: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
         /** LowStock */
         LowStock: {
             /** Count */
@@ -6247,6 +6254,8 @@ export interface components {
             colour: string;
             /** On Hand */
             on_hand: number;
+            /** Options */
+            options: components["schemas"]["VariantOptionOut"][];
             /** Product Id */
             product_id: number;
             /** Product Title */
@@ -6266,6 +6275,8 @@ export interface components {
             colour: string;
             /** On Hand */
             on_hand: number;
+            /** Options */
+            options: components["schemas"]["VariantOptionOut"][];
             /** Product Id */
             product_id: number;
             /** Size */
@@ -6661,6 +6672,8 @@ export interface components {
              * @example 349.90
              */
             line_total: string;
+            /** Options */
+            options: components["schemas"]["LineOptionOut"][];
             /** Quantity */
             quantity: number;
             /** Size */
@@ -8504,6 +8517,18 @@ export interface components {
              * @default 0
              */
             stock: number;
+        };
+        /** VariantOptionOut */
+        VariantOptionOut: {
+            /**
+             * Hex Code
+             * @description The swatch; a colour Option's values only.
+             */
+            hex_code?: string | null;
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
         };
         /** VariantOut */
         VariantOut: {

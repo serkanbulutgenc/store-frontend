@@ -95,6 +95,10 @@ describe("every row button is in the row menu", () => {
       product_title: "Elbise",
       colour: "Siyah",
       size: "M",
+      options: [
+        { name: "Renk", value: "Siyah", hex_code: "#000000" },
+        { name: "Beden", value: "M", hex_code: null },
+      ],
       sku: "X",
       on_hand: 1,
       threshold: 2,

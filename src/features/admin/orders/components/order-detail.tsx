@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import type { Me } from "@/lib/api/me";
 import { formatDate, formatTry } from "@/lib/format";
+import { optionsText } from "@/lib/option-text";
 import { OrderReturns } from "../../returns/components/order-returns";
 import { orderQuery } from "../queries";
 import {
@@ -117,7 +118,7 @@ export function OrderDetailScreen({ number, me }: { number: string; me: Me }) {
                     <TableCell>
                       {l.title}
                       <span className="block text-muted-foreground">
-                        {l.colour} / {l.size}
+                        {optionsText(l.options, " / ")}
                       </span>
                       {campaign && (
                         <span className="block text-muted-foreground">

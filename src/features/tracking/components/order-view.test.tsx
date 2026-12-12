@@ -16,6 +16,12 @@ const order: TrackedOrder = {
       title: "Elbise",
       colour: "Siyah",
       size: "M",
+      options: [
+        { name: "Renk", value: "Siyah" },
+        { name: "Beden", value: "M" },
+        { name: "Kumaş", value: "Pamuk" },
+      ],
+      offers_wrong_size: true,
       quantity: 2,
       unit_price: "100.00",
       line_total: "200.00",

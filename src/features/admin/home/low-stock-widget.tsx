@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { optionsText } from "@/lib/option-text";
 import type { HomeData } from "../returns/queries";
 import { PREVIEW_ROWS, WidgetCard } from "./widget-card";
 
@@ -26,9 +27,7 @@ export function LowStockWidget({ data }: { data: NonNullable<HomeData["low_stock
             >
               {v.title}
             </Link>
-            <span className="text-muted-foreground">
-              {v.colour} · {v.size}
-            </span>
+            <span className="text-muted-foreground">{optionsText(v.options)}</span>
             <span>{v.on_hand} adet</span>
           </li>
         ))}

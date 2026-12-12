@@ -1233,6 +1233,11 @@ export interface components {
              */
             line_total: string;
             /**
+             * Options
+             * @description The Variant's value of each Option, in its class's order.
+             */
+            options: components["schemas"]["VariantOptionOut"][];
+            /**
              * Previous Unit Price
              * @description The price last seen, when `price_changed`.
              */
@@ -1586,6 +1591,13 @@ export interface components {
              */
             page_size: number;
         };
+        /** LineOptionOut */
+        LineOptionOut: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
         /** LinkedCampaignOut */
         LinkedCampaignOut: {
             /** Active */
@@ -1877,6 +1889,11 @@ export interface components {
              * @example 349.90
              */
             line_total: string;
+            /**
+             * Options
+             * @description Every option the line was sold with, as it read at placement.
+             */
+            options: components["schemas"]["LineOptionOut"][];
             /** Quantity */
             quantity: number;
             /** Size */
@@ -2412,6 +2429,16 @@ export interface components {
              * @example 349.90
              */
             line_total: string;
+            /**
+             * Offers Wrong Size
+             * @description Whether the return reason "wrong_size" fits this line.
+             */
+            offers_wrong_size: boolean;
+            /**
+             * Options
+             * @description Every option the line was sold with, as it read at placement.
+             */
+            options: components["schemas"]["LineOptionOut"][];
             /** Quantity */
             quantity: number;
             /**
@@ -2517,6 +2544,18 @@ export interface components {
             name: string;
             /** Values */
             values: components["schemas"]["VariantOptionValueFacet"][];
+        };
+        /** VariantOptionOut */
+        VariantOptionOut: {
+            /**
+             * Hex Code
+             * @description The swatch; a colour Option's values only.
+             */
+            hex_code?: string | null;
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
         };
         /** VariantOptionValueFacet */
         VariantOptionValueFacet: {
