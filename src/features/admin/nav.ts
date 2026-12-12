@@ -111,7 +111,7 @@ export const NAV_GROUPS: NavGroup[] = [
         badge: "pendingCollections",
       },
       { label: "Markalar", to: "/admin/brands", icon: Tag, permission: "manage_brands" },
-      { label: "Renkler", to: "/admin/colours", icon: Palette, permission: "manage_colours" },
+      { label: "Seçenekler", to: "/admin/options", icon: Palette, permission: "manage_options" },
       { label: "İçe aktar", to: "/admin/import", icon: Upload, permission: "import_catalogue" },
       {
         label: "XML kaynakları",

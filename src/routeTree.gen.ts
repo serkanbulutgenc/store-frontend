@@ -45,7 +45,6 @@ import { Route as AdminAppApprovalsRouteImport } from './routes/admin/_app/appro
 import { Route as AdminAppAuditLogRouteImport } from './routes/admin/_app/audit-log'
 import { Route as AdminAppBrandsRouteImport } from './routes/admin/_app/brands'
 import { Route as AdminAppCategoriesRouteImport } from './routes/admin/_app/categories'
-import { Route as AdminAppColoursRouteImport } from './routes/admin/_app/colours'
 import { Route as AdminAppExportRouteImport } from './routes/admin/_app/export'
 import { Route as AdminAppGoogleFeedRouteImport } from './routes/admin/_app/google-feed'
 import { Route as AdminAppHomepageRouteImport } from './routes/admin/_app/homepage'
@@ -86,6 +85,8 @@ import { Route as AdminAppCustomersIdRouteImport } from './routes/admin/_app/cus
 import { Route as AdminAppImportSourcesIndexRouteImport } from './routes/admin/_app/import-sources/index'
 import { Route as AdminAppImportSourcesSourceIdRouteImport } from './routes/admin/_app/import-sources/$sourceId'
 import { Route as AdminAppImportSourcesNewRouteImport } from './routes/admin/_app/import-sources/new'
+import { Route as AdminAppOptionsIndexRouteImport } from './routes/admin/_app/options/index'
+import { Route as AdminAppOptionsOptionIdRouteImport } from './routes/admin/_app/options/$optionId'
 import { Route as AdminAppOrdersIndexRouteImport } from './routes/admin/_app/orders/index'
 import { Route as AdminAppOrdersNumberRouteImport } from './routes/admin/_app/orders/$number'
 import { Route as AdminAppPagesIndexRouteImport } from './routes/admin/_app/pages/index'
@@ -284,11 +285,6 @@ const AdminAppBrandsRoute = AdminAppBrandsRouteImport.update({
 const AdminAppCategoriesRoute = AdminAppCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
-  getParentRoute: () => AdminAppRouteRoute,
-} as any)
-const AdminAppColoursRoute = AdminAppColoursRouteImport.update({
-  id: '/colours',
-  path: '/colours',
   getParentRoute: () => AdminAppRouteRoute,
 } as any)
 const AdminAppExportRoute = AdminAppExportRouteImport.update({
@@ -509,6 +505,16 @@ const AdminAppImportSourcesNewRoute =
     path: '/import-sources/new',
     getParentRoute: () => AdminAppRouteRoute,
   } as any)
+const AdminAppOptionsIndexRoute = AdminAppOptionsIndexRouteImport.update({
+  id: '/options/',
+  path: '/options/',
+  getParentRoute: () => AdminAppRouteRoute,
+} as any)
+const AdminAppOptionsOptionIdRoute = AdminAppOptionsOptionIdRouteImport.update({
+  id: '/options/$optionId',
+  path: '/options/$optionId',
+  getParentRoute: () => AdminAppRouteRoute,
+} as any)
 const AdminAppOrdersIndexRoute = AdminAppOrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
@@ -624,7 +630,6 @@ export interface FileRoutesByFullPath {
   '/admin/audit-log': typeof AdminAppAuditLogRoute
   '/admin/brands': typeof AdminAppBrandsRoute
   '/admin/categories': typeof AdminAppCategoriesRoute
-  '/admin/colours': typeof AdminAppColoursRoute
   '/admin/export': typeof AdminAppExportRoute
   '/admin/google-feed': typeof AdminAppGoogleFeedRoute
   '/admin/homepage': typeof AdminAppHomepageRoute
@@ -659,6 +664,7 @@ export interface FileRoutesByFullPath {
   '/admin/customers/$id': typeof AdminAppCustomersIdRoute
   '/admin/import-sources/$sourceId': typeof AdminAppImportSourcesSourceIdRoute
   '/admin/import-sources/new': typeof AdminAppImportSourcesNewRoute
+  '/admin/options/$optionId': typeof AdminAppOptionsOptionIdRoute
   '/admin/orders/$number': typeof AdminAppOrdersNumberRoute
   '/admin/pages/$page': typeof AdminAppPagesPageRoute
   '/admin/pages/new': typeof AdminAppPagesNewRoute
@@ -674,6 +680,7 @@ export interface FileRoutesByFullPath {
   '/admin/contact/': typeof AdminAppContactIndexRoute
   '/admin/customers/': typeof AdminAppCustomersIndexRoute
   '/admin/import-sources/': typeof AdminAppImportSourcesIndexRoute
+  '/admin/options/': typeof AdminAppOptionsIndexRoute
   '/admin/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/pages/': typeof AdminAppPagesIndexRoute
   '/admin/product-classes/': typeof AdminAppProductClassesIndexRoute
@@ -714,7 +721,6 @@ export interface FileRoutesByTo {
   '/admin/audit-log': typeof AdminAppAuditLogRoute
   '/admin/brands': typeof AdminAppBrandsRoute
   '/admin/categories': typeof AdminAppCategoriesRoute
-  '/admin/colours': typeof AdminAppColoursRoute
   '/admin/export': typeof AdminAppExportRoute
   '/admin/google-feed': typeof AdminAppGoogleFeedRoute
   '/admin/homepage': typeof AdminAppHomepageRoute
@@ -748,6 +754,7 @@ export interface FileRoutesByTo {
   '/admin/customers/$id': typeof AdminAppCustomersIdRoute
   '/admin/import-sources/$sourceId': typeof AdminAppImportSourcesSourceIdRoute
   '/admin/import-sources/new': typeof AdminAppImportSourcesNewRoute
+  '/admin/options/$optionId': typeof AdminAppOptionsOptionIdRoute
   '/admin/orders/$number': typeof AdminAppOrdersNumberRoute
   '/admin/pages/$page': typeof AdminAppPagesPageRoute
   '/admin/pages/new': typeof AdminAppPagesNewRoute
@@ -763,6 +770,7 @@ export interface FileRoutesByTo {
   '/admin/contact': typeof AdminAppContactIndexRoute
   '/admin/customers': typeof AdminAppCustomersIndexRoute
   '/admin/import-sources': typeof AdminAppImportSourcesIndexRoute
+  '/admin/options': typeof AdminAppOptionsIndexRoute
   '/admin/orders': typeof AdminAppOrdersIndexRoute
   '/admin/pages': typeof AdminAppPagesIndexRoute
   '/admin/product-classes': typeof AdminAppProductClassesIndexRoute
@@ -808,7 +816,6 @@ export interface FileRoutesById {
   '/admin/_app/audit-log': typeof AdminAppAuditLogRoute
   '/admin/_app/brands': typeof AdminAppBrandsRoute
   '/admin/_app/categories': typeof AdminAppCategoriesRoute
-  '/admin/_app/colours': typeof AdminAppColoursRoute
   '/admin/_app/export': typeof AdminAppExportRoute
   '/admin/_app/google-feed': typeof AdminAppGoogleFeedRoute
   '/admin/_app/homepage': typeof AdminAppHomepageRoute
@@ -843,6 +850,7 @@ export interface FileRoutesById {
   '/admin/_app/customers/$id': typeof AdminAppCustomersIdRoute
   '/admin/_app/import-sources/$sourceId': typeof AdminAppImportSourcesSourceIdRoute
   '/admin/_app/import-sources/new': typeof AdminAppImportSourcesNewRoute
+  '/admin/_app/options/$optionId': typeof AdminAppOptionsOptionIdRoute
   '/admin/_app/orders/$number': typeof AdminAppOrdersNumberRoute
   '/admin/_app/pages/$page': typeof AdminAppPagesPageRoute
   '/admin/_app/pages/new': typeof AdminAppPagesNewRoute
@@ -858,6 +866,7 @@ export interface FileRoutesById {
   '/admin/_app/contact/': typeof AdminAppContactIndexRoute
   '/admin/_app/customers/': typeof AdminAppCustomersIndexRoute
   '/admin/_app/import-sources/': typeof AdminAppImportSourcesIndexRoute
+  '/admin/_app/options/': typeof AdminAppOptionsIndexRoute
   '/admin/_app/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/_app/pages/': typeof AdminAppPagesIndexRoute
   '/admin/_app/product-classes/': typeof AdminAppProductClassesIndexRoute
@@ -901,7 +910,6 @@ export interface FileRouteTypes {
     | '/admin/audit-log'
     | '/admin/brands'
     | '/admin/categories'
-    | '/admin/colours'
     | '/admin/export'
     | '/admin/google-feed'
     | '/admin/homepage'
@@ -936,6 +944,7 @@ export interface FileRouteTypes {
     | '/admin/customers/$id'
     | '/admin/import-sources/$sourceId'
     | '/admin/import-sources/new'
+    | '/admin/options/$optionId'
     | '/admin/orders/$number'
     | '/admin/pages/$page'
     | '/admin/pages/new'
@@ -951,6 +960,7 @@ export interface FileRouteTypes {
     | '/admin/contact/'
     | '/admin/customers/'
     | '/admin/import-sources/'
+    | '/admin/options/'
     | '/admin/orders/'
     | '/admin/pages/'
     | '/admin/product-classes/'
@@ -991,7 +1001,6 @@ export interface FileRouteTypes {
     | '/admin/audit-log'
     | '/admin/brands'
     | '/admin/categories'
-    | '/admin/colours'
     | '/admin/export'
     | '/admin/google-feed'
     | '/admin/homepage'
@@ -1025,6 +1034,7 @@ export interface FileRouteTypes {
     | '/admin/customers/$id'
     | '/admin/import-sources/$sourceId'
     | '/admin/import-sources/new'
+    | '/admin/options/$optionId'
     | '/admin/orders/$number'
     | '/admin/pages/$page'
     | '/admin/pages/new'
@@ -1040,6 +1050,7 @@ export interface FileRouteTypes {
     | '/admin/contact'
     | '/admin/customers'
     | '/admin/import-sources'
+    | '/admin/options'
     | '/admin/orders'
     | '/admin/pages'
     | '/admin/product-classes'
@@ -1084,7 +1095,6 @@ export interface FileRouteTypes {
     | '/admin/_app/audit-log'
     | '/admin/_app/brands'
     | '/admin/_app/categories'
-    | '/admin/_app/colours'
     | '/admin/_app/export'
     | '/admin/_app/google-feed'
     | '/admin/_app/homepage'
@@ -1119,6 +1129,7 @@ export interface FileRouteTypes {
     | '/admin/_app/customers/$id'
     | '/admin/_app/import-sources/$sourceId'
     | '/admin/_app/import-sources/new'
+    | '/admin/_app/options/$optionId'
     | '/admin/_app/orders/$number'
     | '/admin/_app/pages/$page'
     | '/admin/_app/pages/new'
@@ -1134,6 +1145,7 @@ export interface FileRouteTypes {
     | '/admin/_app/contact/'
     | '/admin/_app/customers/'
     | '/admin/_app/import-sources/'
+    | '/admin/_app/options/'
     | '/admin/_app/orders/'
     | '/admin/_app/pages/'
     | '/admin/_app/product-classes/'
@@ -1406,13 +1418,6 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/admin/categories'
       preLoaderRoute: typeof AdminAppCategoriesRouteImport
-      parentRoute: typeof AdminAppRouteRoute
-    }
-    '/admin/_app/colours': {
-      id: '/admin/_app/colours'
-      path: '/colours'
-      fullPath: '/admin/colours'
-      preLoaderRoute: typeof AdminAppColoursRouteImport
       parentRoute: typeof AdminAppRouteRoute
     }
     '/admin/_app/export': {
@@ -1695,6 +1700,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppImportSourcesNewRouteImport
       parentRoute: typeof AdminAppRouteRoute
     }
+    '/admin/_app/options/': {
+      id: '/admin/_app/options/'
+      path: '/options'
+      fullPath: '/admin/options/'
+      preLoaderRoute: typeof AdminAppOptionsIndexRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
+    '/admin/_app/options/$optionId': {
+      id: '/admin/_app/options/$optionId'
+      path: '/options/$optionId'
+      fullPath: '/admin/options/$optionId'
+      preLoaderRoute: typeof AdminAppOptionsOptionIdRouteImport
+      parentRoute: typeof AdminAppRouteRoute
+    }
     '/admin/_app/orders/': {
       id: '/admin/_app/orders/'
       path: '/orders'
@@ -1908,7 +1927,6 @@ interface AdminAppRouteRouteChildren {
   AdminAppAuditLogRoute: typeof AdminAppAuditLogRoute
   AdminAppBrandsRoute: typeof AdminAppBrandsRoute
   AdminAppCategoriesRoute: typeof AdminAppCategoriesRoute
-  AdminAppColoursRoute: typeof AdminAppColoursRoute
   AdminAppExportRoute: typeof AdminAppExportRoute
   AdminAppGoogleFeedRoute: typeof AdminAppGoogleFeedRoute
   AdminAppHomepageRoute: typeof AdminAppHomepageRoute
@@ -1936,6 +1954,7 @@ interface AdminAppRouteRouteChildren {
   AdminAppCustomersIdRoute: typeof AdminAppCustomersIdRoute
   AdminAppImportSourcesSourceIdRoute: typeof AdminAppImportSourcesSourceIdRoute
   AdminAppImportSourcesNewRoute: typeof AdminAppImportSourcesNewRoute
+  AdminAppOptionsOptionIdRoute: typeof AdminAppOptionsOptionIdRoute
   AdminAppOrdersNumberRoute: typeof AdminAppOrdersNumberRoute
   AdminAppPagesPageRoute: typeof AdminAppPagesPageRoute
   AdminAppPagesNewRoute: typeof AdminAppPagesNewRoute
@@ -1949,6 +1968,7 @@ interface AdminAppRouteRouteChildren {
   AdminAppContactIndexRoute: typeof AdminAppContactIndexRoute
   AdminAppCustomersIndexRoute: typeof AdminAppCustomersIndexRoute
   AdminAppImportSourcesIndexRoute: typeof AdminAppImportSourcesIndexRoute
+  AdminAppOptionsIndexRoute: typeof AdminAppOptionsIndexRoute
   AdminAppOrdersIndexRoute: typeof AdminAppOrdersIndexRoute
   AdminAppPagesIndexRoute: typeof AdminAppPagesIndexRoute
   AdminAppProductClassesIndexRoute: typeof AdminAppProductClassesIndexRoute
@@ -1965,7 +1985,6 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppAuditLogRoute: AdminAppAuditLogRoute,
   AdminAppBrandsRoute: AdminAppBrandsRoute,
   AdminAppCategoriesRoute: AdminAppCategoriesRoute,
-  AdminAppColoursRoute: AdminAppColoursRoute,
   AdminAppExportRoute: AdminAppExportRoute,
   AdminAppGoogleFeedRoute: AdminAppGoogleFeedRoute,
   AdminAppHomepageRoute: AdminAppHomepageRoute,
@@ -1994,6 +2013,7 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppCustomersIdRoute: AdminAppCustomersIdRoute,
   AdminAppImportSourcesSourceIdRoute: AdminAppImportSourcesSourceIdRoute,
   AdminAppImportSourcesNewRoute: AdminAppImportSourcesNewRoute,
+  AdminAppOptionsOptionIdRoute: AdminAppOptionsOptionIdRoute,
   AdminAppOrdersNumberRoute: AdminAppOrdersNumberRoute,
   AdminAppPagesPageRoute: AdminAppPagesPageRoute,
   AdminAppPagesNewRoute: AdminAppPagesNewRoute,
@@ -2007,6 +2027,7 @@ const AdminAppRouteRouteChildren: AdminAppRouteRouteChildren = {
   AdminAppContactIndexRoute: AdminAppContactIndexRoute,
   AdminAppCustomersIndexRoute: AdminAppCustomersIndexRoute,
   AdminAppImportSourcesIndexRoute: AdminAppImportSourcesIndexRoute,
+  AdminAppOptionsIndexRoute: AdminAppOptionsIndexRoute,
   AdminAppOrdersIndexRoute: AdminAppOrdersIndexRoute,
   AdminAppPagesIndexRoute: AdminAppPagesIndexRoute,
   AdminAppProductClassesIndexRoute: AdminAppProductClassesIndexRoute,

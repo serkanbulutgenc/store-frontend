@@ -2352,6 +2352,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/option-values/{value_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Option Value
+         * @description Refused while a Variant or Photo uses the value: deactivate it instead.
+         */
+        delete: operations["catalog_delete_option_value"];
+        options?: never;
+        head?: never;
+        /** Update Option Value */
+        patch: operations["catalog_update_option_value"];
+        trace?: never;
+    };
+    "/api/admin/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Options */
+        get: operations["catalog_list_options"];
+        put?: never;
+        /** Create Option */
+        post: operations["catalog_create_option"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/options/{option_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Option
+         * @description Refused while a Product class or a Variant uses the Option.
+         */
+        delete: operations["catalog_delete_option"];
+        options?: never;
+        head?: never;
+        /** Update Option */
+        patch: operations["catalog_update_option"];
+        trace?: never;
+    };
+    "/api/admin/options/{option_id}/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Option Value */
+        post: operations["catalog_create_option_value"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/options/{option_id}/values/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder Option Values */
+        put: operations["catalog_reorder_option_values"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/orders": {
         parameters: {
             query?: never;
@@ -2847,6 +2941,26 @@ export interface paths {
         put?: never;
         /** Create Attribute */
         post: operations["catalog_create_attribute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/product-classes/{class_id}/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Class Options
+         * @description Owner only. Refused once the class has Products.
+         */
+        put: operations["catalog_set_class_options"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5204,6 +5318,16 @@ export interface components {
             /** Values */
             values: components["schemas"]["ClassOptionValueOut"][];
         };
+        /** ClassOptionPickIn */
+        ClassOptionPickIn: {
+            /**
+             * Changes Photos
+             * @default false
+             */
+            changes_photos: boolean;
+            /** Option Id */
+            option_id: number;
+        };
         /** ClassOptionValueOut */
         ClassOptionValueOut: {
             /**
@@ -5229,6 +5353,14 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /** ClassOptionsIn */
+        ClassOptionsIn: {
+            /**
+             * Options
+             * @description Zero to three Options, in order; at most one changes the Photos.
+             */
+            options: components["schemas"]["ClassOptionPickIn"][];
         };
         /** CollectionIn */
         CollectionIn: {
@@ -6511,6 +6643,102 @@ export interface components {
             /** Value Ids */
             value_ids: number[];
         };
+        /** OptionIn */
+        OptionIn: {
+            /**
+             * Meaning
+             * @default
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+        };
+        /** OptionOut */
+        OptionOut: {
+            /**
+             * Class Count
+             * @description Product classes that pick it.
+             */
+            class_count: number;
+            /** Id */
+            id: number;
+            /**
+             * Meaning
+             * @description colour, size, material, pattern or empty.
+             */
+            meaning: string;
+            /** Name */
+            name: string;
+            /**
+             * Values
+             * @description In display order.
+             */
+            values: components["schemas"]["OptionValueOut"][];
+        };
+        /** OptionPatch */
+        OptionPatch: {
+            /** Meaning */
+            meaning?: string | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** OptionValueIn */
+        OptionValueIn: {
+            /**
+             * Code
+             * @description Made from the name if empty.
+             */
+            code?: string | null;
+            /** Hex Code */
+            hex_code?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** OptionValueOut */
+        OptionValueOut: {
+            /**
+             * Code
+             * @description Joined into SKUs; fixed once a Variant uses it.
+             */
+            code: string;
+            /**
+             * Hex Code
+             * @description The swatch; colour Options only.
+             */
+            hex_code: string | null;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+            /** Photo Count */
+            photo_count: number;
+            /** Variant Count */
+            variant_count: number;
+        };
+        /** OptionValuePatch */
+        OptionValuePatch: {
+            /** Code */
+            code?: string | null;
+            /**
+             * Hex Code
+             * @description Empty clears the swatch.
+             */
+            hex_code?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** OptionValuesOrderIn */
+        OptionValuesOrderIn: {
+            /**
+             * Ids
+             * @description Every value of the Option, in the new order.
+             */
+            ids: number[];
+        };
         /** OrderAuditOut */
         OrderAuditOut: {
             /** Action */
@@ -7256,8 +7484,16 @@ export interface components {
             is_hygiene: boolean;
             /** Name */
             name: string;
-            /** Size Scheme */
-            size_scheme: string;
+            /**
+             * Options
+             * @description The class's Options; left out, the old mirror picks them.
+             */
+            options?: components["schemas"]["ClassOptionPickIn"][] | null;
+            /**
+             * Size Scheme
+             * @description Kept for imports until the old columns go; empty is letters.
+             */
+            size_scheme?: string | null;
         };
         /** ProductClassOut */
         ProductClassOut: {
@@ -12661,6 +12897,194 @@ export interface operations {
             };
         };
     };
+    catalog_delete_option_value: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                value_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    catalog_update_option_value: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                value_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionValuePatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionValueOut"];
+                };
+            };
+        };
+    };
+    catalog_list_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionOut"][];
+                };
+            };
+        };
+    };
+    catalog_create_option: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionOut"];
+                };
+            };
+        };
+    };
+    catalog_delete_option: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    catalog_update_option: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionOut"];
+                };
+            };
+        };
+    };
+    catalog_create_option_value: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionValueIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionValueOut"];
+                };
+            };
+        };
+    };
+    catalog_reorder_option_values: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionValuesOrderIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionOut"];
+                };
+            };
+        };
+    };
     orders_list: {
         parameters: {
             query?: {
@@ -13363,6 +13787,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttributeOut"];
+                };
+            };
+        };
+    };
+    catalog_set_class_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassOptionsIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductClassOut"];
                 };
             };
         };

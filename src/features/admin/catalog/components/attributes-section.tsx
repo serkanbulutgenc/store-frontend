@@ -120,7 +120,7 @@ function AttributeField({
             </label>
           ))}
           {a.options.length === 0 && (
-            <span className="text-muted-foreground">Bu özellik için henüz seçenek yok.</span>
+            <span className="text-muted-foreground">Bu özellik için henüz seçim yok.</span>
           )}
         </div>
       </fieldset>

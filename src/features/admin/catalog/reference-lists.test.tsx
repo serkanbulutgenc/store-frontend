@@ -105,7 +105,7 @@ describe("Colours list", () => {
 });
 
 const classes = twelve({
-  size_scheme: "letters",
+  options: [],
   default_kdv_rate: "10.00",
   is_hygiene: true,
   default_desi: 3,
@@ -119,7 +119,7 @@ describe("Product classes list", () => {
     expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual([
       "", // the tick boxes
       "Sınıf",
-      "Beden düzeni",
+      "Seçenekler",
       "KDV",
       "Hijyenik",
       "Desi",

@@ -5,22 +5,6 @@ import { ageGroupSchema, genderSchema } from "./audience";
 
 type ProductClassOut = components["schemas"]["ProductClassOut"];
 
-const SCHEMES = {
-  letters: "Harf (XS–XXL)",
-  numbers: "Sayı (34–50)",
-  shoes: "Ayakkabı (35–42)",
-  bra: "Sütyen (70A–100D)",
-  one_size: "Tek ebat",
-} as const;
-
-export const CLASS_SCHEME_OPTIONS = Object.entries(SCHEMES).map(([value, label]) => ({
-  value,
-  label,
-}));
-
-export const schemeLabel = (scheme: string) =>
-  (SCHEMES as Record<string, string>)[scheme] ?? scheme;
-
 /** A KDV percentage typed as "10", "20,5" or "7.5": 0 to 100, at most two decimals. */
 export function kdvError(value: string): string | null {
   const v = value.trim().replace(",", ".");
@@ -30,9 +14,8 @@ export function kdvError(value: string): string | null {
 
 export const classFormSchema = z.object({
   name: z.string().trim().min(1, "Ad gerekli.").max(128, "En fazla 128 karakter."),
-  size_scheme: z.enum(Object.keys(SCHEMES) as [string, ...string[]], {
-    message: "Beden düzeni seçin.",
-  }),
+  /** The picked Options as JSON: `[{ option_id, changes_photos }]`, in order. */
+  options: z.string(),
   default_kdv_rate: z
     .string()
     .trim()
@@ -59,7 +42,6 @@ export type ProductClassForm = z.infer<typeof classFormSchema>;
 export function toClassBody(v: ProductClassForm) {
   return {
     name: v.name,
-    size_scheme: v.size_scheme,
     default_kdv_rate: v.default_kdv_rate,
     is_hygiene: v.is_hygiene === "true",
     default_desi: Number(v.default_desi),
@@ -68,9 +50,9 @@ export function toClassBody(v: ProductClassForm) {
   };
 }
 
-/** The size scheme cannot change once the class has Products (the API refuses it too). */
+/** The Options cannot change once the class has Products (the API refuses it too). */
 export function classLocks(row: ProductClassOut): Record<string, string> {
   return row.product_count
-    ? { size_scheme: `Bu sınıfta ${row.product_count} ürün var; beden düzeni değiştirilemez.` }
+    ? { options: `Bu sınıfta ${row.product_count} ürün var; seçenekler değiştirilemez.` }
     : {};
 }
