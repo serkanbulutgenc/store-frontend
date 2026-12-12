@@ -18,7 +18,9 @@ export type FieldDef = {
   name: string;
   label: string;
   /** A "switch" is a checkbox; its value is "true" or "false", like every value here. */
-  kind?: "text" | "select" | "colour" | "switch";
+  kind?: "text" | "select" | "colour" | "switch" | "custom";
+  /** For a "custom" field: the control, bound to a string value like every other. */
+  render?: (bound: ReturnType<typeof bind>, disabled: boolean) => ReactNode;
   options?: { value: string; label: string }[];
   hint?: string;
   /** Only shown when creating (the API cannot change it afterwards). */
@@ -233,6 +235,8 @@ function RefForm<Row extends { id: number; name: string }>({
                         </option>
                       ))}
                     </Select>
+                  ) : def.kind === "custom" ? (
+                    def.render?.(bind(f), def.name in locked)
                   ) : def.kind === "colour" ? (
                     <ColourField bound={bind(f)} disabled={def.name in locked} />
                   ) : (

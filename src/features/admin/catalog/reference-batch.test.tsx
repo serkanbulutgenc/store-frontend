@@ -171,7 +171,7 @@ async function deleteAll(screenFor: ReactNode, rows: object[], question: string)
 const productClass = {
   id: 1,
   name: "Giyim",
-  size_scheme: "letters",
+  options: [],
   default_kdv_rate: "10.00",
   is_hygiene: false,
   default_desi: 1,
