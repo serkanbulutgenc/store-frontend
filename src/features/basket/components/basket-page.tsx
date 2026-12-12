@@ -4,6 +4,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ProductImage } from "@/features/catalog/components/product-image";
 import { formatTry } from "@/lib/format";
+import { optionsText } from "@/lib/option-text";
 import { cn } from "@/lib/utils";
 import { problemText } from "../problems";
 import {
@@ -39,9 +40,7 @@ function LineRow({ line }: { line: BasketLine }) {
             >
               {line.title}
             </Link>
-            <p className="text-muted-foreground">
-              {line.colour.name} · {line.size}
-            </p>
+            <p className="text-muted-foreground">{optionsText(line.options)}</p>
           </div>
           <p className="font-semibold">{formatTry(line.line_total)}</p>
         </div>

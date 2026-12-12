@@ -5,6 +5,7 @@ import { type PointerEvent, useEffect, useId, useLayoutEffect, useRef, useState 
 import { buttonVariants } from "@/components/ui/button";
 import { ProductImage } from "@/features/catalog/components/product-image";
 import { formatTry } from "@/lib/format";
+import { optionsText } from "@/lib/option-text";
 import { useOnlyPopover } from "@/lib/use-only-popover";
 import { cn } from "@/lib/utils";
 import { problemText } from "../problems";
@@ -192,9 +193,7 @@ function Row({ line, onFocusedGone }: { line: BasketLine; onFocusedGone: () => v
             <Trash2 className="size-4" aria-hidden="true" />
           </button>
         </div>
-        <p className="text-muted-foreground">
-          {line.colour.name} · {line.size}
-        </p>
+        <p className="text-muted-foreground">{optionsText(line.options)}</p>
         <div className="flex justify-between gap-3">
           <span className="text-muted-foreground">{line.quantity} adet</span>
           <span className="font-semibold">{formatTry(line.line_total)}</span>

@@ -28,6 +28,10 @@ const DRESS: BasketLine = {
   title: "Keten Elbise",
   colour: { name: "Bej", hex_code: "#d9c7a7" },
   size: "S",
+  options: [
+    { name: "Renk", value: "Bej", hex_code: "#d9c7a7" },
+    { name: "Beden", value: "S", hex_code: null },
+  ],
   quantity: 2,
   unit_price: "349.90",
   line_total: "699.80",
@@ -47,6 +51,10 @@ const SHIRT: BasketLine = {
   title: "Poplin Gömlek",
   colour: { name: "Beyaz", hex_code: "#ffffff" },
   size: "M",
+  options: [
+    { name: "Renk", value: "Beyaz", hex_code: "#ffffff" },
+    { name: "Beden", value: "M", hex_code: null },
+  ],
   quantity: 1,
   unit_price: "200.00",
   line_total: "200.00",
